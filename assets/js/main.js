@@ -153,7 +153,7 @@ if (settled) {
 // chapter palette stays (a colour change, not motion), and the CSS gate
 // stills the rest. The reverse change boots what a settled start skipped.
 const REVEAL_TARGETS = [
-  '.hero .eyebrow .line', '.hero .eyebrow .mono', '.hero p.lede', '.hero-meta-row .item',
+  '.hero .eyebrow .line', '.hero .eyebrow .mono', '.hero p.lede', '.doors .door',
   '.specimens .specimen', '.chapter-head > *', '.app-card .copy > *', '.app-card .screen',
   '.app-card .shutter-line', '.app-card .frame', '.catalog .book', '.stickers .stk',
   '.about-text .big-quote div', '.about-collage .card',

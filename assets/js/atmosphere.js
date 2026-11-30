@@ -2,7 +2,8 @@
    atmosphere.js — the one canvas, four worlds.
    A single persistent THREE.Points field behind the page whose character
    morphs per chapter: warm fluff (Pomagotchi) → starfield (The Device) →
-   near-stillness (Hush Hush Snap Snap) → quiet editorial dust.
+   near-stillness (Hush Hush Snap Snap) → orderly cool drift (Tools) →
+   a faint green hush (Social) → quiet editorial dust.
    All motion params live in a "world state" lerped toward chapter targets
    each frame, so transitions are continuous no matter how fast you scroll.
    ======================================================================== */
@@ -38,6 +39,19 @@ const WORLDS = {
     speed: 0.12, driftX: 0.002, driftY: 0.004, density: 0.18, twinkle: 0.06,
     softness: 0.85, scale: 0.8,
     colorA: new THREE.Color('#e8869a'), colorB: new THREE.Color('#9a6a78'),
+  },
+  // Tools wing: slow, sparse, orderly. Pinpoint particles on a gentle
+  // sideways drift, cool periwinkle.
+  tools: {
+    speed: 0.3, driftX: 0.007, driftY: 0.0, density: 0.22, twinkle: 0.08,
+    softness: 0.18, scale: 0.7,
+    colorA: new THREE.Color('#8fa8ff'), colorB: new THREE.Color('#d6deff'),
+  },
+  // Social wing: near-still, a faint green tint.
+  social: {
+    speed: 0.08, driftX: 0.001, driftY: 0.002, density: 0.15, twinkle: 0.04,
+    softness: 0.85, scale: 0.75,
+    colorA: new THREE.Color('#7fff6b'), colorB: new THREE.Color('#3f7a3a'),
   },
   editorial: {
     speed: 0.5, driftX: 0.008, driftY: 0.012, density: 0.35, twinkle: 0.2,

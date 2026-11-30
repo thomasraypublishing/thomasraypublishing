@@ -343,7 +343,8 @@ describe('craft (Playwright)', () => {
 
   describe('press feedback and hover-lift are real, not just present in the CSS (QA round 3 LOW-1: the prior version of this test passed even with the clearProps fix reverted, since it only checked that a GSAP reveal settles to an identity transform, never that press/hover actually still moves anything)', () => {
     const cases = [
-      { path: 'index.html', selector: '.specimens .specimen' },
+      // scrolled to: the three wing doors sit above the specimens now
+      { path: 'index.html', selector: '.specimens .specimen', scrollTo: '.specimens' },
       { path: 'index.html', selector: '.catalog .book', liftSelector: '.catalog .book .cover', scrollTo: '.catalog' },
       { path: 'index.html', selector: '.stickers .stk', scrollTo: '.stickers' },
       { path: 'pomagotchi/index.html', selector: '.card', scrollTo: '.card' },
