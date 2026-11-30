@@ -744,7 +744,10 @@
             // The document-level capture listener above already cleared any
             // stale name (it runs first: capture reaches document before
             // this bubble-phase listener on the element itself).
-            var target = el.querySelector('.stage') || el;
+            // Morph from the picture, not from a line of link text: the
+            // specimen's stage, the coming tile, or the Colophon ledger.
+            var target = el.querySelector('.stage') || el.closest('.coming-tile') ||
+                (el.closest('#colophon') && document.querySelector('#colophon .ledger')) || el;
             target.style.viewTransitionName = 'hero-work';
             // The interactive specimens' own handlers run after this one and
             // preventDefault for a demo click; once dispatch has finished, a

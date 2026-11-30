@@ -1161,4 +1161,146 @@ describe('behavior (Playwright)', () => {
       });
     }
   });
+
+  describe('wings: the rail, nested-world palettes, and the Colophon stepper', () => {
+    const hexOrRgba = (value, hex) => {
+      const v = value.replace(/\s+/g, '').toLowerCase();
+      const n = hex.replace('#', '');
+      const rgba = `rgba(${parseInt(n.slice(0, 2), 16)},${parseInt(n.slice(2, 4), 16)},${parseInt(n.slice(4, 6), 16)},1)`;
+      const rgb = rgba.replace('rgba', 'rgb').replace(',1)', ')');
+      return v === hex.toLowerCase() || v === rgba || v === rgb;
+    };
+
+    async function openFull() {
+      return newPage(browser, site.url, { viewport: { width: 1366, height: 768 } });
+    }
+
+    const scrollTop = (page, selector, offset) =>
+      page.evaluate(
+        ([sel, off]) => {
+          const el = document.querySelector(sel);
+          window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY + off);
+        },
+        [selector, offset],
+      );
+
+    async function waitForPaper(page, hex, label) {
+      try {
+        await page.waitForFunction(
+          ([h]) => {
+            const v = getComputedStyle(document.body).getPropertyValue('--paper').replace(/\s+/g, '').toLowerCase();
+            const n = h.replace('#', '');
+            const r = `rgba(${parseInt(n.slice(0, 2), 16)},${parseInt(n.slice(2, 4), 16)},${parseInt(n.slice(4, 6), 16)},1)`;
+            return v === h.toLowerCase() || v === r || v === r.replace('rgba', 'rgb').replace(',1)', ')');
+          },
+          [hex],
+          { timeout: 8000, polling: 100 },
+        );
+      } catch {
+        const seen = await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--paper').trim());
+        assert.fail(`${label}: --paper never became ${hex}; last seen "${seen}"`);
+      }
+    }
+
+    async function waitForRail(page, label, expected) {
+      try {
+        await page.waitForFunction(
+          (want) => {
+            const a = document.querySelector('#chapter-rail a.active');
+            return Boolean(a) && a.getAttribute('aria-label') === want;
+          },
+          expected,
+          { timeout: 8000, polling: 100 },
+        );
+      } catch {
+        const seen = await page.evaluate(() => {
+          const a = document.querySelector('#chapter-rail a.active');
+          return a ? a.getAttribute('aria-label') : null;
+        });
+        assert.fail(`${label}: active rail entry never became "${expected}"; last seen ${JSON.stringify(seen)}`);
+      }
+    }
+
+    it('the-device card: the active rail entry is "I, Play" with aria-current="location", on exactly one link', async () => {
+      const { context, page } = await openFull();
+      try {
+        await page.goto(`${site.url}/index.html`, { waitUntil: 'networkidle' });
+        await scrollTop(page, '#the-device', -100);
+        await waitForRail(page, 'the-device', 'I, Play');
+        const state = await page.evaluate(() => ({
+          current: document.querySelector('#chapter-rail a.active').getAttribute('aria-current'),
+          carriers: document.querySelectorAll('#chapter-rail a[aria-current]').length,
+        }));
+        assert.equal(state.current, 'location');
+        assert.equal(state.carriers, 1, 'exactly one rail link should carry aria-current');
+      } finally {
+        await context.close();
+      }
+    });
+
+    it('leaving a card upward restores the Tools wing palette and rail entry', async () => {
+      const { context, page } = await openFull();
+      try {
+        await page.goto(`${site.url}/index.html`, { waitUntil: 'networkidle' });
+        await scrollTop(page, '#hush-hush-snap-snap', 200);
+        await waitForPaper(page, '#170D17', 'inside hush-hush-snap-snap');
+        await scrollTop(page, '#tools', -300);
+        await waitForPaper(page, '#0B0E22', 'tools wing');
+        await waitForRail(page, 'tools wing', 'II, Tools');
+        assert.ok(hexOrRgba('rgba(11, 14, 34, 1)', '#0B0E22'), 'normaliser self-check');
+      } finally {
+        await context.close();
+      }
+    });
+
+    it('leaving a card upward restores the Play wing palette and rail entry', async () => {
+      const { context, page } = await openFull();
+      try {
+        await page.goto(`${site.url}/index.html`, { waitUntil: 'networkidle' });
+        await scrollTop(page, '#books', 200);
+        await waitForPaper(page, '#0F0C1F', 'inside books (editorial world)');
+        await scrollTop(page, '#play', -300);
+        await waitForPaper(page, '#181023', 'play wing');
+        await waitForRail(page, 'play wing', 'I, Play');
+      } finally {
+        await context.close();
+      }
+    });
+
+    it('Colophon stepper: one aria-current button, it follows a click, and focus lands on the Review heading when it collapses', async () => {
+      const { context, page } = await newPage(browser, site.url, { viewport: { width: 1280, height: 800 } });
+      try {
+        await page.goto(`${site.url}/apps/colophon/index.html`, { waitUntil: 'networkidle' });
+        const steps = page.locator('button', { hasText: 'show illustration' });
+        assert.ok((await steps.count()) >= 2, 'expected at least two step buttons');
+        assert.equal(await page.locator('button[aria-current="true"]').count(), 1, 'exactly one button should be current');
+        await steps.nth(1).focus();
+        await steps.nth(1).click();
+        await page.waitForFunction(
+          () => document.querySelectorAll('button[aria-current="true"]').length === 1,
+          null,
+          { timeout: 8000 },
+        );
+        assert.equal(await steps.nth(1).getAttribute('aria-current'), 'true', 'the second step should be current');
+        assert.equal(await steps.nth(0).getAttribute('aria-current'), null, 'the first step should no longer be current');
+        assert.equal(await page.locator('button[aria-current="true"]').count(), 1);
+
+        await page.setViewportSize({ width: 800, height: 800 });
+        await page.waitForFunction(
+          () => document.activeElement && document.activeElement.tagName === 'H3',
+          null,
+          { timeout: 8000 },
+        );
+        const heading = await page.evaluate(() => document.activeElement.textContent.trim());
+        assert.equal(heading, 'Review');
+        await page.evaluate(() => document.activeElement.blur());
+        const hasTabindex = await page.evaluate(
+          () => [...document.querySelectorAll('h3')].filter((h) => h.textContent.trim() === 'Review').some((h) => h.hasAttribute('tabindex')),
+        );
+        assert.equal(hasTabindex, false, 'the Review heading should drop its tabindex on blur');
+      } finally {
+        await context.close();
+      }
+    });
+  });
 });

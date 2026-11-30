@@ -44,8 +44,12 @@ export function initChapters({ atmosphere, motion }) {
   const rail = document.getElementById('chapter-rail');
   function syncRail(world) {
     if (!rail) return;
-    rail.querySelectorAll('a').forEach((a) =>
-      a.classList.toggle('active', a.dataset.world === world));
+    rail.querySelectorAll('a').forEach((a) => {
+      const on = a.dataset.world === world;
+      a.classList.toggle('active', on);
+      if (on) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    });
   }
 
   function enter(world, el) {
@@ -67,16 +71,28 @@ export function initChapters({ atmosphere, motion }) {
   // never overwrite what a trigger sets while being created.
   syncRail(railFor(current, null));
 
+  /* Worlds nest (a card inside its wing). Leaving a card while still inside
+     the wing fires nothing on the wing, which was never left, and a jump
+     across several boundaries fires callbacks in an order we do not
+     control. So every toggle re-resolves from trigger state: triggers are
+     in document order, so the last active one is the innermost world. */
+  const triggers = [];
+  function resolve() {
+    let hit = null;
+    triggers.forEach((t) => { if (t.isActive) hit = t; });
+    if (hit) enter(hit.trigger.dataset.world, hit.trigger);
+  }
   sections.forEach((el) => {
-    ScrollTrigger.create({
+    triggers.push(ScrollTrigger.create({
       id: 'chapter:' + el.dataset.world,
       trigger: el,
       start: 'top 55%',
       end: 'bottom 55%',
-      onEnter: () => enter(el.dataset.world, el),
-      onEnterBack: () => enter(el.dataset.world, el),
-    });
+      onToggle: resolve,
+    }));
   });
+  // Toggles fired during creation saw a partial list.
+  resolve();
 
   // Feed raw scroll position to the canvas for parallax.
   if (atmosphere) {

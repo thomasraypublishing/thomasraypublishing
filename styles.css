@@ -697,6 +697,8 @@ nav.top { z-index: 70; }
 #chapter-rail a.active {
     color: var(--chapter-accent);
     border-right-color: var(--chapter-accent);
+    /* A thicker bar, so the current entry is not marked by colour alone. */
+    box-shadow: 2px 0 0 0 var(--chapter-accent);
 }
 @media (max-width: 1100px) { #chapter-rail { display: none; } }
 

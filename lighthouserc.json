@@ -13,7 +13,9 @@
         "http://127.0.0.1:8080/trade-rc/index.html?static=1",
         "http://127.0.0.1:8080/pomagotchi/index.html?static=1",
         "http://127.0.0.1:8080/thedevice/index.html?static=1",
-        "http://127.0.0.1:8080/hush-hush-snap-snap/index.html?static=1"
+        "http://127.0.0.1:8080/hush-hush-snap-snap/index.html?static=1",
+        "http://127.0.0.1:8080/ant-garden/index.html?static=1",
+        "http://127.0.0.1:8080/apps/colophon/index.html?static=1"
       ],
       "settings": {
         "preset": "desktop"

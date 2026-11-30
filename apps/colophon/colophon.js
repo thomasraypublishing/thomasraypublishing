@@ -98,6 +98,7 @@ function initStepper() {
       if (heading) {
         heading.setAttribute('tabindex', '-1');
         heading.focus();
+        heading.addEventListener('blur', () => heading.removeAttribute('tabindex'), { once: true });
       }
     }
   }
