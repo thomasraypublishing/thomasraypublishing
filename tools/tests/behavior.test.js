@@ -11,7 +11,7 @@
    built — not something this ticket's tests should freeze against the
    older shape. So this file asserts the invariant probe.cjs actually cared
    about (a focus trap that never leaks tab focus outside the dialog, plus
-   role=dialog, inert, Escape, and the #books hash) rather than a literal
+   role=dialog, inert, Escape, and the #play hash) rather than a literal
    element-by-element sequence, which stays true across that kind of
    internal refactor by construction. */
 
@@ -78,7 +78,7 @@ describe('behavior (Playwright)', () => {
   });
 
   describe('menu: focus-contained dialog on index.html', () => {
-    it('never leaks Tab focus outside the dialog, applies/clears inert, Escape closes, #books sets the hash', async () => {
+    it('never leaks Tab focus outside the dialog, applies/clears inert, Escape closes, #play sets the hash', async () => {
       const { context, page, errors } = await newPage(browser, site.url, {
         viewport: { width: 375, height: 812 },
       });
@@ -129,14 +129,14 @@ describe('behavior (Playwright)', () => {
 
         await page.locator('#menu-btn').click();
         await page.waitForTimeout(300);
-        await page.locator('#menu-overlay a[href="#books"]').click();
+        await page.locator('#menu-overlay a[href="#play"]').click();
         await page.waitForTimeout(1200);
         const afterLink = await page.evaluate(() => ({
           hash: location.hash,
           expanded: document.getElementById('menu-btn').getAttribute('aria-expanded'),
           inertLeft: document.querySelectorAll('[inert]').length,
         }));
-        assert.equal(afterLink.hash, '#books', 'choosing the Books link should set the URL hash to #books');
+        assert.equal(afterLink.hash, '#play', 'choosing the Play link should set the URL hash to #play');
         assert.equal(afterLink.expanded, 'false', 'choosing a link should close the menu');
         assert.equal(afterLink.inertLeft, 0, 'choosing a link should leave no [inert] behind');
 

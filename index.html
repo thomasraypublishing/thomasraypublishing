@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
     <script src="assets/js/paw-head.js"></script>
-    <title>Thomas Ray Publishing LLC &mdash; Stories, Art &amp; Digital Companions</title>
-    <meta name="description" content="Thomas Ray Publishing LLC is an independent publisher of illustrated books, curated art collections, iOS apps including Pomagotchi and The Device, and iMessage sticker packs.">
+    <title>Thomas Ray Publishing LLC &mdash; Games, Tools, Books &amp; Art</title>
+    <meta name="description" content="Thomas Ray Publishing LLC is an independent publisher of games, tools, illustrated books, art collections and iMessage sticker packs, including Pomagotchi, The Device and Hush Hush Snap Snap.">
     <meta name="author" content="Thomas Ray Publishing LLC">
     <meta name="theme-color" content="#0F0C1F">
     <link rel="canonical" href="https://thomasraypublishing.com/">
@@ -15,14 +15,14 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Thomas Ray Publishing LLC">
     <meta property="og:title" content="Thomas Ray Publishing LLC">
-    <meta property="og:description" content="Illustrated books, art collections, iOS apps, and iMessage sticker packs from Thomas Ray Publishing LLC.">
+    <meta property="og:description" content="Games, tools, illustrated books, art collections and iMessage sticker packs from Thomas Ray Publishing LLC.">
     <meta property="og:url" content="https://thomasraypublishing.com/">
     <meta property="og:image" content="https://thomasraypublishing.com/images/og-card.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Thomas Ray Publishing LLC">
-    <meta name="twitter:description" content="Illustrated books, art collections, iOS apps, and iMessage sticker packs from Thomas Ray Publishing LLC.">
+    <meta name="twitter:description" content="Games, tools, illustrated books, art collections and iMessage sticker packs from Thomas Ray Publishing LLC.">
     <meta name="twitter:image" content="https://thomasraypublishing.com/images/og-card.jpg">
     <link rel="preload" href="assets/fonts/newsreader-normal-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/inter-tight-normal-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -42,7 +42,7 @@
           "logo": "https://thomasraypublishing.com/images/logo.jpg",
           "image": "https://thomasraypublishing.com/images/og-card.jpg",
           "email": "contact@thomasraypublishing.com",
-          "description": "Independent publisher of illustrated books, curated art collections, iOS apps, and iMessage sticker packs.",
+          "description": "Independent publisher of games, tools, illustrated books, art collections and iMessage sticker packs.",
           "foundingLocation": "California, USA"
         },
         {
@@ -139,9 +139,9 @@
             <span class="small">Est. Indie</span>
         </a>
         <div class="navlinks">
-            <a href="#apps">Apps</a>
-            <a href="#books">Books</a>
-            <a href="#stickers">Stickers</a>
+            <a href="#play">Play</a>
+            <a href="#tools">Tools</a>
+            <a href="#social">Social</a>
             <a href="#about">About</a>
             <a href="mailto:contact@thomasraypublishing.com">Contact</a>
         </div>
@@ -164,9 +164,9 @@
 
 <div class="menu-overlay" id="menu-overlay">
     <div class="close-hint">Esc to close</div>
-    <a href="#apps"><em>I</em> &mdash; Apps</a>
-    <a href="#books"><em>II</em> &mdash; Books</a>
-    <a href="#stickers"><em>III</em> &mdash; Stickers</a>
+    <a href="#play"><em>I</em> &mdash; Play</a>
+    <a href="#tools"><em>II</em> &mdash; Tools</a>
+    <a href="#social"><em>III</em> &mdash; Social</a>
     <a href="#about"><em>IV</em> &mdash; About</a>
     <a href="mailto:contact@thomasraypublishing.com">Contact</a>
     <div class="menu-foot">
@@ -179,10 +179,10 @@
 
 <nav id="chapter-rail" aria-label="Chapters">
     <a href="#hero" data-world="hero" aria-label="Top">&#9678;</a>
-    <a href="#pomagotchi" data-world="pom" aria-label="Pomagotchi">I</a>
-    <a href="#the-device" data-world="device" aria-label="The Device">II</a>
-    <a href="#hush-hush-snap-snap" data-world="hhss" aria-label="Hush Hush Snap Snap">III</a>
-    <a href="#books" data-world="editorial" aria-label="Books and more">IV</a>
+    <a href="#play" data-world="pom" aria-label="Play">I</a>
+    <a href="#tools" data-world="hhss" aria-label="Tools">II</a>
+    <a href="#social" data-world="social" aria-label="Social">III</a>
+    <a href="#about" data-world="editorial" aria-label="About">IV</a>
 </nav>
 
 <header class="hero" id="hero" data-world="hero">
@@ -197,17 +197,32 @@
             little Pomeranian.
         </h1>
         <p class="lede">
-            An independent publisher of illustrated books, curated art volumes, and
-            three iOS companions &mdash; one fluffy, one oracular, one blissfully silent.
+            An independent publisher of games, tools, illustrated books and art volumes
+            &mdash; made by hand, native to Apple devices, private by design.
         </p>
 
-        <div class="hero-meta-row">
-            <div class="item"><div class="sq" aria-hidden="true"></div><span>Pomagotchi &mdash; virtual pet</span></div>
-            <div class="item"><div class="sq cos" aria-hidden="true"></div><span>The Device &mdash; cosmic pyramid</span></div>
-            <div class="item"><div class="sq hhss" aria-hidden="true"></div><span>Hush Hush Snap Snap &mdash; silent camera</span></div>
-            <div class="item"><span class="mono">Four titles, three apps, five stickers</span></div>
-        </div>
+        <nav class="doors" aria-label="Catalog wings">
+            <a class="door door--play" href="#play">
+                <span class="door__top"><span class="door__num" aria-hidden="true">I</span><span class="door__arrow" aria-hidden="true">&darr;</span></span>
+                <span class="door__name">Play</span>
+                <span class="door__line">Games, books and stickers.</span>
+                <span class="door__list">Pomagotchi &middot; The Device &middot; Ant Garden &middot; four books &middot; five packs</span>
+            </a>
+            <a class="door door--tools" href="#tools">
+                <span class="door__top"><span class="door__num" aria-hidden="true">II</span><span class="door__arrow" aria-hidden="true">&darr;</span></span>
+                <span class="door__name">Tools</span>
+                <span class="door__line">Quiet, exact things for real work.</span>
+                <span class="door__list">Hush Hush Snap Snap &middot; Colophon</span>
+            </a>
+            <a class="door door--social" href="#social">
+                <span class="door__top"><span class="door__num" aria-hidden="true">III</span><span class="door__arrow" aria-hidden="true">&darr;</span></span>
+                <span class="door__name">Social</span>
+                <span class="door__line">Talk first, match later.</span>
+                <span class="door__list">Trade RC <span class="door__age">18+</span></span>
+            </a>
+        </nav>
 
+        <div class="specimens-label mono">Out now</div>
         <div class="specimens">
             <a class="specimen spec-pom" href="pomagotchi/">
                 <div class="meta">
@@ -286,29 +301,21 @@
             </a>
         </div>
 
-        <a class="irc-line" href="trade-rc/">
-            <span class="sig" aria-hidden="true">***</span>
-            <span class="txt">Now joining <span class="chan">#trade-rc</span> &mdash; gay chat rooms &amp; daily matches<span class="more"> &middot; talk first, match later</span></span>
-            <span class="age">18+</span>
-            <span class="cur" aria-hidden="true"></span>
-            <span class="arrow" aria-hidden="true">&rarr;</span>
-        </a>
-
-        <a class="coming-line" href="coming-soon.html">Coming next: Aunt Martha's Ant Farm &amp; Nanometer <span class="arrow" aria-hidden="true">&rarr;</span></a>
     </div>
 </header>
 
 <main id="main">
 
-<section class="chapter" id="apps">
+<section class="chapter wing wing--play" id="play" aria-labelledby="play-title">
+    <span id="apps"></span>
     <div class="wrap">
         <div class="chapter-head">
-            <div class="num">I<span>Digital Companions</span></div>
+            <div class="num">I<span>Play</span></div>
             <div>
-                <h2>Three small <em>companions</em><br>for your pocket.</h2>
+                <h2 id="play-title">Small worlds<br>to <em>keep you company</em>.</h2>
                 <div class="blurb">
-                    Built with care, native to iOS, private by design. One raises a fluffy
-                    friend; one whispers forecasts from the stars; one captures the moment without a sound.
+                    Games and curiosities &mdash; a fluffy friend, a pyramid that reads the sky,
+                    and a colony on the way. Then the bookshelf and the sticker drawer.
                 </div>
             </div>
         </div>
@@ -384,6 +391,136 @@
             </div>
         </article>
 
+        <div class="coming-row">
+            <article class="coming-tile">
+                <div class="mono">Game &middot; Coming soon</div>
+                <h3>Aunt Martha&rsquo;s Ant Garden</h3>
+                <p>A living colony in your hands.</p>
+                <a class="coming-tile__link" href="ant-garden/">See the garden <span aria-hidden="true">&rarr;</span></a>
+            </article>
+            <article class="coming-tile">
+                <div class="mono">Game &middot; In development</div>
+                <h3>Nanometer</h3>
+                <p>A slow-burn journal game.</p>
+            </article>
+        </div>
+    </div>
+
+    <section class="wing-sub" id="books" data-world="editorial">
+        <div class="wrap">
+            <div class="sub-head">
+                <div class="mono">Books &amp; Art Volumes</div>
+                <div>
+                    <h3>Four titles &mdash; two <em>adventures</em>,<br>two art collections.</h3>
+                    <div class="blurb">
+                        Illustrated children's tales starring a brave Pomeranian, alongside
+                        curated visual volumes exploring color and form.
+                    </div>
+                </div>
+            </div>
+
+            <div class="catalog">
+                <a class="book" href="https://a.co/d/05y3gYO0" target="_blank" rel="noopener">
+                    <div class="cover"><img src="images/opt/adventure-pom.webp" width="640" height="467" loading="lazy" decoding="async" alt="Adventure Pom! Captain Henry Gingersnaps cover"></div>
+                    <div class="meta">
+                        <div class="num">Title &middot; 01 &middot; 2026</div>
+                        <h4>Adventure Pom! <br>Captain Henry Gingersnaps</h4>
+                        <div class="by">by Sean Dryden &amp; Jerry Seguin</div>
+                        <p>A swashbuckling tale across the high seas with Captain Henry Gingersnaps, a brave little Pomeranian.</p>
+                        <span class="buy">Buy on Amazon &rarr;</span>
+                    </div>
+                </a>
+
+                <a class="book" href="https://a.co/d/0dqSnOU4" target="_blank" rel="noopener">
+                    <div class="cover"><img src="images/opt/fluffy-thoughts.webp" width="640" height="636" loading="lazy" decoding="async" alt="Fluffy Thoughts cover"></div>
+                    <div class="meta">
+                        <div class="num">Title &middot; 02 &middot; 2026</div>
+                        <h4>Fluffy Thoughts</h4>
+                        <div class="by">by Sean Dryden</div>
+                        <p>A Pomeranian activity journal &mdash; creative prompts and delightful activities starring Henry, Harper, and Bear.</p>
+                        <span class="buy">Buy on Amazon &rarr;</span>
+                    </div>
+                </a>
+
+                <a class="book" href="https://a.co/d/02FaZKXb" target="_blank" rel="noopener">
+                    <div class="cover"><img src="images/opt/100-xiv.webp" width="640" height="837" loading="lazy" decoding="async" alt="100 XIV cover"></div>
+                    <div class="meta">
+                        <div class="num">Title &middot; 03 &middot; 2026</div>
+                        <h4>100 XIV</h4>
+                        <div class="by">by Jerry Seguin &amp; Sean Dryden</div>
+                        <p>A curated visual collection exploring form, composition, and artistic expression in one hundred works.</p>
+                        <span class="buy">Buy on Amazon &rarr;</span>
+                    </div>
+                </a>
+
+                <a class="book" href="https://a.co/d/05cxxosX" target="_blank" rel="noopener">
+                    <div class="cover"><img src="images/opt/100-ryb.webp" width="640" height="965" loading="lazy" decoding="async" alt="100 RYB cover"></div>
+                    <div class="meta">
+                        <div class="num">Title &middot; 04 &middot; 2026</div>
+                        <h4>100 RYB</h4>
+                        <div class="by">by Jerry Seguin</div>
+                        <p>Color studied through the Red-Yellow-Blue model &mdash; one hundred vibrant works on the foundational palette.</p>
+                        <span class="buy">Buy on Amazon &rarr;</span>
+                    </div>
+                </a>
+            </div>
+            </div>
+    </section>
+
+    <section class="wing-sub" id="stickers">
+        <div class="wrap">
+            <div class="sub-head">
+                <div class="mono">Sticker Packs</div>
+                <div>
+                    <h3>iMessage packs<br>for <em>everyday</em> delight.</h3>
+                    <div class="blurb">Five packs on the iOS App Store. Press one.</div>
+                </div>
+            </div>
+
+            <div class="stickers">
+                <a class="stk" href="https://apps.apple.com/us/app/captain-henry-gingersnaps/id1154389474" target="_blank" rel="noopener">
+                    <div class="icn"><img src="images/opt/sticker-captainhenry.webp" width="480" height="360" loading="lazy" decoding="async" alt="Captain Henry Gingersnaps sticker pack icon"></div>
+                    <div class="name">Captain Henry<br>Gingersnaps</div>
+                    <div class="plat">iMessage &middot; Pack 01</div>
+                </a>
+                <a class="stk" href="https://apps.apple.com/us/app/wigstaglam/id1257484846" target="_blank" rel="noopener">
+                    <div class="icn"><img src="images/opt/sticker-wigstaglam.webp" width="480" height="360" loading="lazy" decoding="async" alt="Wigstaglam sticker pack icon"></div>
+                    <div class="name">Wigstaglam</div>
+                    <div class="plat">iMessage &middot; Pack 02</div>
+                </a>
+                <a class="stk" href="https://apps.apple.com/us/app/the-fear-of/id1223865077" target="_blank" rel="noopener">
+                    <div class="icn"><img src="images/opt/sticker-fearof.webp" width="480" height="360" loading="lazy" decoding="async" alt="The Fear Of sticker pack icon"></div>
+                    <div class="name">The Fear Of</div>
+                    <div class="plat">iMessage &middot; Pack 03</div>
+                </a>
+                <a class="stk" href="https://apps.apple.com/us/app/magic-b-ball/id1163553465" target="_blank" rel="noopener">
+                    <div class="icn"><img src="images/opt/sticker-magicbball.webp" width="480" height="480" loading="lazy" decoding="async" alt="Magic B-Ball sticker pack icon"></div>
+                    <div class="name">Magic B-Ball</div>
+                    <div class="plat">iMessage &middot; Pack 04</div>
+                </a>
+                <a class="stk" href="https://apps.apple.com/us/app/100-stk/id1155768710" target="_blank" rel="noopener">
+                    <div class="icn"><img src="images/opt/sticker-100stk.webp" width="480" height="360" loading="lazy" decoding="async" alt="100 STK sticker pack icon"></div>
+                    <div class="name">100 STK</div>
+                    <div class="plat">iMessage &middot; Pack 05</div>
+                </a>
+            </div>
+            </div>
+    </section>
+</section>
+
+<section class="chapter wing wing--tools" id="tools" data-world="tools" aria-labelledby="tools-title">
+    <div class="wrap">
+        <div class="chapter-head">
+            <div class="num">II<span>Tools</span></div>
+            <div>
+                <h2 id="tools-title">Quiet, <em>exact</em> things<br>for real work.</h2>
+                <div class="blurb">
+                    A camera that never makes a sound, and bookkeeping for a business of one.
+                    Both keep your data on your own devices.
+                </div>
+            </div>
+        </div>
+
         <article class="app-card hhss" id="hush-hush-snap-snap" data-world="hhss">
             <div class="copy">
                 <div class="mono">App III &middot; iOS</div>
@@ -419,111 +556,62 @@
                 </div>
             </div>
         </article>
+
+        <article class="app-card reverse colophon" id="colophon" data-world="tools">
+            <div class="screen">
+                <div class="ledger" aria-hidden="true">
+                    <div class="ledger__bar"><span>Sample ledger</span><span>USD</span></div>
+                    <div class="ledger__row ledger__row--head"><span>Entry</span><span>Amount</span></div>
+                    <div class="ledger__row"><span>Printer paper</span><span>24.18</span></div>
+                    <div class="ledger__row"><span>Studio coffee</span><span>4.75</span></div>
+                    <div class="ledger__row"><span>Shipping tape</span><span>9.60</span></div>
+                </div>
+            </div>
+            <div class="copy">
+                <div class="mono">Tool &middot; Coming soon &middot; iPhone, iPad, Mac, Apple Watch</div>
+                <h3>Colophon <em>&mdash; the books, kept.</em></h3>
+                <p class="lede">Bookkeeping and tax prep for a business of one &mdash; built for independent publishers, authors and other very small US businesses.</p>
+                <h4 class="how-label">How it works</h4>
+                <ol class="steps" role="list">
+                    <li><span class="steps__n" aria-hidden="true">1</span><span><strong>Capture.</strong> Enter an expense, scan a receipt, or log a trip.</span></li>
+                    <li><span class="steps__n" aria-hidden="true">2</span><span><strong>Review.</strong> See your expenses, mileage and deductions in one place.</span></li>
+                    <li><span class="steps__n" aria-hidden="true">3</span><span><strong>Export.</strong> Hand your tax preparer a Schedule C summary and a mileage report.</span></li>
+                </ol>
+                <p class="fineprint fineprint--card">Colophon organises your records. It is not tax, legal or accounting advice.</p>
+                <a class="card-more" href="apps/colophon/">Visit the Colophon page <span aria-hidden="true">&rarr;</span></a>
+            </div>
+        </article>
     </div>
 </section>
 
-<section class="chapter" id="books" data-world="editorial">
+<section class="chapter wing wing--social" id="social" data-world="social" aria-labelledby="social-title">
     <div class="wrap">
         <div class="chapter-head">
-            <div class="num">II<span>Books &amp; Art Volumes</span></div>
+            <div class="num">III<span>Social</span></div>
             <div>
-                <h2>Four titles &mdash; two <em>adventures</em>,<br>two art collections.</h2>
-                <div class="blurb">
-                    Illustrated children's tales starring a brave Pomeranian, alongside
-                    curated visual volumes exploring color and form.
-                </div>
+                <h2 id="social-title">Talk first.<br><em>Match</em> later.</h2>
             </div>
         </div>
 
-        <div class="catalog">
-            <a class="book" href="https://a.co/d/05y3gYO0" target="_blank" rel="noopener">
-                <div class="cover"><img src="images/opt/adventure-pom.webp" width="640" height="467" loading="lazy" decoding="async" alt="Adventure Pom! Captain Henry Gingersnaps cover"></div>
-                <div class="meta">
-                    <div class="num">Title &middot; 01 &middot; 2026</div>
-                    <h3>Adventure Pom! <br>Captain Henry Gingersnaps</h3>
-                    <div class="by">by Sean Dryden &amp; Jerry Seguin</div>
-                    <p>A swashbuckling tale across the high seas with Captain Henry Gingersnaps, a brave little Pomeranian.</p>
-                    <span class="buy">Buy on Amazon &rarr;</span>
-                </div>
-            </a>
-
-            <a class="book" href="https://a.co/d/0dqSnOU4" target="_blank" rel="noopener">
-                <div class="cover"><img src="images/opt/fluffy-thoughts.webp" width="640" height="636" loading="lazy" decoding="async" alt="Fluffy Thoughts cover"></div>
-                <div class="meta">
-                    <div class="num">Title &middot; 02 &middot; 2026</div>
-                    <h3>Fluffy Thoughts</h3>
-                    <div class="by">by Sean Dryden</div>
-                    <p>A Pomeranian activity journal &mdash; creative prompts and delightful activities starring Henry, Harper, and Bear.</p>
-                    <span class="buy">Buy on Amazon &rarr;</span>
-                </div>
-            </a>
-
-            <a class="book" href="https://a.co/d/02FaZKXb" target="_blank" rel="noopener">
-                <div class="cover"><img src="images/opt/100-xiv.webp" width="640" height="837" loading="lazy" decoding="async" alt="100 XIV cover"></div>
-                <div class="meta">
-                    <div class="num">Title &middot; 03 &middot; 2026</div>
-                    <h3>100 XIV</h3>
-                    <div class="by">by Jerry Seguin &amp; Sean Dryden</div>
-                    <p>A curated visual collection exploring form, composition, and artistic expression in one hundred works.</p>
-                    <span class="buy">Buy on Amazon &rarr;</span>
-                </div>
-            </a>
-
-            <a class="book" href="https://a.co/d/05cxxosX" target="_blank" rel="noopener">
-                <div class="cover"><img src="images/opt/100-ryb.webp" width="640" height="965" loading="lazy" decoding="async" alt="100 RYB cover"></div>
-                <div class="meta">
-                    <div class="num">Title &middot; 04 &middot; 2026</div>
-                    <h3>100 RYB</h3>
-                    <div class="by">by Jerry Seguin</div>
-                    <p>Color studied through the Red-Yellow-Blue model &mdash; one hundred vibrant works on the foundational palette.</p>
-                    <span class="buy">Buy on Amazon &rarr;</span>
-                </div>
-            </a>
-        </div>
-    </div>
-</section>
-
-<section class="chapter" id="stickers">
-    <div class="wrap">
-        <div class="chapter-head">
-            <div class="num">III<span>Sticker Packs</span></div>
-            <div>
-                <h2>iMessage packs<br>for <em>everyday</em> delight.</h2>
-                <div class="blurb">Five packs on the iOS App Store. Press one.</div>
+        <div class="channel">
+            <div class="channel__bar" aria-hidden="true">
+                <span class="channel__dots"><i></i><i></i><i></i></span>
+                <span class="channel__title">#trade-rc</span>
+            </div>
+            <div class="channel__log">
+                <p class="log log--sys"><span aria-hidden="true">*** </span>Now joining #trade-rc</p>
+                <p class="log"><span class="nick"><span aria-hidden="true">&lt;</span>trade-rc<span aria-hidden="true">&gt;</span></span> Gay chat rooms and daily matches. Talk first, match later.</p>
+                <p class="log"><span class="nick"><span aria-hidden="true">&lt;</span>trade-rc<span aria-hidden="true">&gt;</span></span> Public beta on TestFlight for iPhone and Mac. Adults only.<span class="cursor" aria-hidden="true"></span></p>
+            </div>
+            <div class="channel__foot">
+                <span class="age-badge">18+</span>
+                <a class="chan-link" href="trade-rc/">Enter #trade-rc <span class="arrow" aria-hidden="true">&rarr;</span></a>
             </div>
         </div>
-
-        <div class="stickers">
-            <a class="stk" href="https://apps.apple.com/us/app/captain-henry-gingersnaps/id1154389474" target="_blank" rel="noopener">
-                <div class="icn"><img src="images/opt/sticker-captainhenry.webp" width="480" height="360" loading="lazy" decoding="async" alt="Captain Henry Gingersnaps sticker pack icon"></div>
-                <div class="name">Captain Henry<br>Gingersnaps</div>
-                <div class="plat">iMessage &middot; Pack 01</div>
-            </a>
-            <a class="stk" href="https://apps.apple.com/us/app/wigstaglam/id1257484846" target="_blank" rel="noopener">
-                <div class="icn"><img src="images/opt/sticker-wigstaglam.webp" width="480" height="360" loading="lazy" decoding="async" alt="Wigstaglam sticker pack icon"></div>
-                <div class="name">Wigstaglam</div>
-                <div class="plat">iMessage &middot; Pack 02</div>
-            </a>
-            <a class="stk" href="https://apps.apple.com/us/app/the-fear-of/id1223865077" target="_blank" rel="noopener">
-                <div class="icn"><img src="images/opt/sticker-fearof.webp" width="480" height="360" loading="lazy" decoding="async" alt="The Fear Of sticker pack icon"></div>
-                <div class="name">The Fear Of</div>
-                <div class="plat">iMessage &middot; Pack 03</div>
-            </a>
-            <a class="stk" href="https://apps.apple.com/us/app/magic-b-ball/id1163553465" target="_blank" rel="noopener">
-                <div class="icn"><img src="images/opt/sticker-magicbball.webp" width="480" height="480" loading="lazy" decoding="async" alt="Magic B-Ball sticker pack icon"></div>
-                <div class="name">Magic B-Ball</div>
-                <div class="plat">iMessage &middot; Pack 04</div>
-            </a>
-            <a class="stk" href="https://apps.apple.com/us/app/100-stk/id1155768710" target="_blank" rel="noopener">
-                <div class="icn"><img src="images/opt/sticker-100stk.webp" width="480" height="360" loading="lazy" decoding="async" alt="100 STK sticker pack icon"></div>
-                <div class="name">100 STK</div>
-                <div class="plat">iMessage &middot; Pack 05</div>
-            </a>
-        </div>
     </div>
 </section>
 
-<section class="chapter" id="about">
+<section class="chapter" id="about" data-world="editorial">
     <div class="wrap">
         <div class="chapter-head">
             <div class="num">IV<span>About the House</span></div>
@@ -548,14 +636,14 @@
                 <p>
                     Rooted in a love for Pomeranians, art, and storytelling, our catalog
                     spans the playful adventures of Captain Henry Gingersnaps, curated
-                    visual art collections, our virtual pet companion <em>Pomagotchi</em>, the mystical <em>The Device</em>,
+                    visual art collections, games like <em>Pomagotchi</em> and <em>The Device</em>,
                     the silent camera <em>Hush Hush Snap Snap</em>, and a lineup of iMessage sticker packs
                     for everyday delight.
                 </p>
 
                 <div class="about-stats">
                     <div class="stat"><div class="n" data-count="04">04</div><div class="l">Published titles</div></div>
-                    <div class="stat"><div class="n" data-count="03">03</div><div class="l">iOS apps</div></div>
+                    <div class="stat"><div class="n" data-count="03">03</div><div class="l">Apps on the App Store</div></div>
                     <div class="stat"><div class="n" data-count="05">05</div><div class="l">Sticker packs</div></div>
                     <div class="stat"><div class="n" data-count="33">33</div><div class="l">Pomagotchi levels</div></div>
                 </div>
@@ -589,6 +677,8 @@
                 <a href="thedevice/">The Device</a>
                 <a href="hush-hush-snap-snap/">Hush Hush Snap Snap</a>
                 <a href="trade-rc/">Trade RC</a>
+                <a href="ant-garden/">Ant Garden</a>
+                <a href="apps/colophon/">Colophon</a>
                 <a href="#books">Books</a>
                 <a href="#stickers">Stickers</a>
                 <a href="#about">About</a>
@@ -625,7 +715,7 @@
 </footer>
 
 <script type="speculationrules">
-{ "prerender": [ { "urls": ["pomagotchi/", "thedevice/", "hush-hush-snap-snap/", "trade-rc/"], "eagerness": "moderate" } ] }
+{ "prerender": [ { "urls": ["pomagotchi/", "thedevice/", "hush-hush-snap-snap/", "trade-rc/", "ant-garden/", "apps/colophon/"], "eagerness": "moderate" } ] }
 </script>
 <script>
 // Name the morph pair at activation time so exactly one element carries
@@ -646,7 +736,7 @@
     // catches the same restore with no click at all in between.
     document.addEventListener('click', clearStaleNames, true);
     window.addEventListener('pageshow', function (e) { if (e.persisted) { clearStaleNames(); } });
-    ['.spec-pom', '.spec-dev', '.spec-hhss', '.irc-line'].forEach(function (sel) {
+    ['.spec-pom', '.spec-dev', '.spec-hhss', '.chan-link'].forEach(function (sel) {
         var el = document.querySelector(sel);
         if (!el) { return; }
         el.addEventListener('click', function (e) {

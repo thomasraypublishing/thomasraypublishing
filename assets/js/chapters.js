@@ -1,6 +1,6 @@
 /* ========================================================================
    chapters.js — chapter palette state machine.
-   Sections carry data-world="hero|pom|device|hhss|editorial". As each
+   Sections carry data-world="hero|pom|device|hhss|tools|social|editorial". As each
    enters the viewport center, the page's CSS custom properties tween to
    that chapter's undertone and the WebGL atmosphere is told to morph.
    Also drives the desktop progress rail.
@@ -14,7 +14,20 @@ const PALETTES = {
   device:    { '--paper': '#0C0A26', '--paper-2': '#141133', '--cream-hi': '#1A163C', '--chapter-accent': '#8478D8' },
   hhss:      { '--paper': '#170D17', '--paper-2': '#211421', '--cream-hi': '#281A28', '--chapter-accent': '#E8869A' },
   editorial: { '--paper': '#0F0C1F', '--paper-2': '#17122B', '--cream-hi': '#1B1632', '--chapter-accent': '#F5B07A' },
+  // Tools wing: cool and exact. A bluer paper, periwinkle accent.
+  tools:     { '--paper': '#0B0E22', '--paper-2': '#121634', '--cream-hi': '#171C3E', '--chapter-accent': '#8FA8FF' },
+  // Social wing: the channel. Dark plum, acid green (the Trade RC identity).
+  social:    { '--paper': '#1F0A28', '--paper-2': '#2A1036', '--cream-hi': '#32143F', '--chapter-accent': '#7FFF6B' },
 };
+
+/* The progress rail has one entry per wing, keyed by data-world (hero, pom,
+   hhss, social, editorial). Every other world folds into the wing it lives
+   in: The Device sits in Play, the tools card in Tools. */
+const RAIL_WORLD = { device: 'pom', tools: 'hhss' };
+/* Books and Stickers carry the editorial palette but live inside the Play
+   wing, so the wing the element sits in decides which rail entry lights. */
+const WING_RAIL = { play: 'pom', tools: 'hhss', social: 'social' };
+const railFor = (world, el) => WING_RAIL[el?.closest('.wing')?.id] ?? RAIL_WORLD[world] ?? world;
 
 export function initChapters({ atmosphere, motion }) {
   const motionOn = () => (typeof motion === 'function' ? motion() : Boolean(motion));
@@ -35,7 +48,10 @@ export function initChapters({ atmosphere, motion }) {
       a.classList.toggle('active', a.dataset.world === world));
   }
 
-  function enter(world) {
+  function enter(world, el) {
+    // The rail follows the element even when the palette is already right
+    // (Books and Stickers share the editorial palette with About).
+    syncRail(railFor(world, el));
     if (world === current || !PALETTES[world]) return;
     current = world;
     atmosphere?.setWorld(world);
@@ -45,7 +61,6 @@ export function initChapters({ atmosphere, motion }) {
       ease: 'power2.out',
       overwrite: 'auto',
     });
-    syncRail(world);
   }
 
   sections.forEach((el) => {
@@ -54,8 +69,8 @@ export function initChapters({ atmosphere, motion }) {
       trigger: el,
       start: 'top 55%',
       end: 'bottom 55%',
-      onEnter: () => enter(el.dataset.world),
-      onEnterBack: () => enter(el.dataset.world),
+      onEnter: () => enter(el.dataset.world, el),
+      onEnterBack: () => enter(el.dataset.world, el),
     });
   });
 

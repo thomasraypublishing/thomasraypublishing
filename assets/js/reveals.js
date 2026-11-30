@@ -56,7 +56,12 @@ export function initReveals() {
       .from('.hero .eyebrow .line', { scaleX: 0, transformOrigin: 'left', duration: 0.7 }, 0.1)
       .from('.hero .eyebrow .mono', { opacity: 0, x: -8, duration: 0.6 }, 0.3)
       .from('.hero p.lede', { opacity: 0, y: 18, duration: 0.8 }, 0.55)
-      .from('.hero-meta-row .item', { opacity: 0, y: 12, stagger: 0.07, duration: 0.5 }, 0.7)
+      .from('.doors .door', {
+        opacity: 0, y: 14, stagger: 0.08, duration: 0.6,
+        // same GSAP 3.13 note as the specimens below: hand the independent
+        // scale/translate/rotate properties back to CSS (press + hover lift).
+        clearProps: 'transform,translate,scale,rotate',
+      }, 0.7)
       .from('.specimens .specimen', {
         opacity: 0, y: 36, stagger: 0.12, duration: 0.9,
         // GSAP 3.13 zeroes the independent scale/translate/rotate
@@ -66,7 +71,7 @@ export function initReveals() {
         // now, not `transform`) never fires again on these cards.
         clearProps: 'transform,translate,scale,rotate',
       }, 0.8);
-    track('.hero .eyebrow .mono, .hero p.lede, .hero-meta-row .item, .specimens .specimen', tl);
+    track('.hero .eyebrow .mono, .hero p.lede, .doors .door, .specimens .specimen', tl);
   }
 
   // ---- chapter heads -------------------------------------------------------
@@ -96,8 +101,9 @@ export function initReveals() {
     }
 
     // Screenshot micro-parallax while the card crosses the viewport.
-    if (screen) {
-      gsap.fromTo(screen.querySelector('.frame'), { y: 26 }, {
+    const frame = screen && screen.querySelector('.frame');
+    if (frame) {
+      gsap.fromTo(frame, { y: 26 }, {
         y: -26, ease: 'none',
         scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: 0.6 },
       });
