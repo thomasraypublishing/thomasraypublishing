@@ -27,6 +27,23 @@
     }
     root.dataset.motion = computeMotionState();
 
+    /* Arriving at a #fragment: land at once. Under the stylesheet's smooth
+       scrolling Chromium animates the arrival jump, and ScrollTrigger's
+       start-up refresh (scrollTo(0,0), then restore) cancels that animation
+       mid-flight, leaving the visitor at the top of the page. Holding
+       scroll-behavior at auto until after load makes the jump instant;
+       in-page links glide again once it is released. */
+    if (root.dataset.motion === 'full' && location.hash.length > 1) {
+        root.style.scrollBehavior = 'auto';
+        var release = function () {
+            requestAnimationFrame(function () {
+                requestAnimationFrame(function () { root.style.removeProperty('scroll-behavior'); });
+            });
+        };
+        if (document.readyState === 'complete') release();
+        else window.addEventListener('load', release, { once: true });
+    }
+
     var pawms = parseInt(params.get('pawms'), 10);
     if (isFinite(pawms) && pawms > 0) root.style.setProperty('--paw-duration', pawms + 'ms');
 

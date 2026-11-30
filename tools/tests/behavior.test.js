@@ -1303,4 +1303,140 @@ describe('behavior (Playwright)', () => {
       }
     });
   });
+
+  describe('deep links: arriving at a #fragment lands on the section', () => {
+    const HERO_IMAGES = [
+      '**/pomagotchi/images/app/home-backyard-{603,1206}.webp',
+      '**/thedevice/images/app/home-hub-{603,1206}.webp',
+    ];
+
+    // A fresh context per load, with the two eager hero images held back
+    // 400 ms so `load` fires late (the condition that made the old code
+    // lose the arrival jump every time, not just on a bad roll).
+    async function arrive(path, { delay = true } = {}) {
+      const { context, page } = await newPage(browser, site.url, { viewport: { width: 1366, height: 768 } });
+      if (delay) {
+        for (const pattern of HERO_IMAGES) {
+          await page.route(pattern, (route) => setTimeout(() => route.continue().catch(() => {}), 400));
+        }
+      }
+      await page.goto(`${site.url}/${path}`, { waitUntil: 'load' });
+      return { context, page };
+    }
+
+    // scrollY unchanged across two checks 250 ms apart.
+    async function settled(page) {
+      await page.evaluate(() => {
+        window.__dl = { last: -1, stable: false };
+        const tick = () => {
+          const y = window.scrollY;
+          window.__dl.stable = y === window.__dl.last;
+          window.__dl.last = y;
+        };
+        tick();
+        window.__dlTimer = setInterval(tick, 250);
+      });
+      await page.waitForFunction(() => window.__dl.stable && window.scrollY > 0, null, { timeout: 6000, polling: 100 }).catch(() => {});
+      // A settled page at scrollY 0 is the bug; give it the same window, then report what is there.
+      await page.waitForFunction(() => window.__dl.stable, null, { timeout: 6000, polling: 100 });
+      await page.evaluate(() => clearInterval(window.__dlTimer));
+    }
+
+    const measure = (page, id) =>
+      page.evaluate((target) => {
+        const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+        return {
+          y: window.scrollY,
+          top: document.getElementById(target).getBoundingClientRect().top,
+          pad: Number.isFinite(pad) ? pad : null,
+        };
+      }, id);
+
+    async function assertLanded(page, id, label) {
+      await settled(page);
+      const m = await measure(page, id);
+      assert.ok(m.y > 100, `${label}: scrollY ${m.y} - the page stayed at the top instead of reaching #${id}`);
+      assert.notEqual(m.pad, null, `${label}: html has no numeric scroll-padding-top`);
+      assert.ok(
+        Math.abs(m.top - m.pad) <= 16,
+        `${label}: #${id} top is ${m.top}px, scroll-padding-top is ${m.pad}px (scrollY ${m.y})`,
+      );
+    }
+
+    for (const id of ['the-device', 'books', 'tools', 'play']) {
+      it(`index.html#${id} lands on the section on every one of 3 delayed-load arrivals`, async () => {
+        for (let i = 1; i <= 3; i += 1) {
+          const { context, page } = await arrive(`index.html#${id}`);
+          try {
+            await assertLanded(page, id, `#${id} load ${i}`);
+          } finally {
+            await context.close();
+          }
+        }
+      });
+    }
+
+    it('the arrival hold is released afterwards: scroll-behavior is smooth again and in-page links glide', async () => {
+      const { context, page } = await arrive('index.html#tools');
+      try {
+        await assertLanded(page, 'tools', '#tools');
+        await page.waitForTimeout(300);
+        const state = await page.evaluate(() => ({
+          inline: document.documentElement.style.scrollBehavior,
+          computed: getComputedStyle(document.documentElement).scrollBehavior,
+        }));
+        assert.notEqual(state.inline, 'auto', `inline scroll-behavior is still "auto" - the hold was never released`);
+        assert.equal(state.computed, 'smooth', 'computed scroll-behavior should be smooth under full motion');
+
+        const start = await page.evaluate(() => window.scrollY);
+        await page.locator('nav.top .navlinks a[href="#social"]').click();
+        const samples = [];
+        for (let t = 0; t < 600; t += 40) {
+          samples.push(await page.evaluate(() => window.scrollY));
+          await page.waitForTimeout(40);
+        }
+        samples.push(await page.evaluate(() => window.scrollY));
+        const end = samples[samples.length - 1];
+        const lo = Math.min(start, end);
+        const hi = Math.max(start, end);
+        assert.notEqual(end, start, 'clicking the #social link should scroll the page');
+        const between = new Set(samples.filter((y) => y > lo && y < hi));
+        assert.ok(
+          between.size >= 3,
+          `expected a glide (>= 3 distinct scrollY values between ${start} and ${end}); saw ${[...new Set(samples)].join(', ')}`,
+        );
+      } finally {
+        await context.close();
+      }
+    });
+
+    it('?static=1 control: index.html?static=1#tools lands the same way and stays at scroll-behavior auto', async () => {
+      const { context, page } = await arrive('index.html?static=1#tools');
+      try {
+        await assertLanded(page, 'tools', '?static=1 #tools');
+        const computed = await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior);
+        assert.equal(computed, 'auto');
+      } finally {
+        await context.close();
+      }
+    });
+
+    it('thedevice/index.html#instruments lands on the section on 3 fresh loads', async () => {
+      for (let i = 1; i <= 3; i += 1) {
+        const { context, page } = await arrive('thedevice/index.html#instruments');
+        try {
+          await settled(page);
+          const m = await measure(page, 'instruments');
+          assert.ok(m.y > 100, `thedevice load ${i}: scrollY ${m.y} - stayed at the top`);
+          if (m.pad !== null && m.pad > 0) {
+            assert.ok(Math.abs(m.top - m.pad) <= 16, `thedevice load ${i}: top ${m.top}px vs scroll-padding-top ${m.pad}px`);
+          } else {
+            assert.ok(m.top >= 0 && m.top <= 200, `thedevice load ${i}: #instruments top is ${m.top}px`);
+          }
+        } finally {
+          await context.close();
+        }
+      }
+    });
+  });
 });

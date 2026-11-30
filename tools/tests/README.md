@@ -177,6 +177,16 @@ stop it.
     and the stacked query pane (`#query-scene .q-dm`) sheds the 44px
     slide-in offset it carries in the side-by-side layout.
     `routes.test.js` only measures fresh loads, which never caught this.
+  - *deep links*: arriving at `index.html#the-device`, `#books`, `#tools`
+    and `#play`, and at `thedevice/index.html#instruments`, under full
+    motion at 1366px, lands on the section (scrolled, and the target's top
+    within 16px of the page's `scroll-padding-top`) on three fresh loads
+    each, with the two hero images delayed 400ms so `load` fires late. That
+    delay made the old code fail every time: Chromium animated the arrival
+    jump and ScrollTrigger's start-up refresh cancelled it, leaving the
+    page at the top. It also checks `paw-head.js` releases its hold so
+    scroll-behavior is `smooth` again and a top-nav link still glides, and
+    that `?static=1` lands the same way with scroll-behavior `auto`.
 
 - **`reset.test.js`** — `reset-password.html` never leaks a recovery code
   or access token, however the link is shaped or however its Supabase call
