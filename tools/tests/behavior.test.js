@@ -26,6 +26,8 @@ const LANDINGS = [
   'pomagotchi/index.html',
   'thedevice/index.html',
   'trade-rc/index.html',
+  'ant-garden/index.html',
+  'apps/colophon/index.html',
 ];
 
 describe('behavior (Playwright)', () => {
@@ -450,7 +452,7 @@ describe('behavior (Playwright)', () => {
   });
 
   describe('paused: a stored pause from localStorage applies before first paint', () => {
-    for (const route of ['index.html', 'hush-hush-snap-snap/index.html', 'thedevice/index.html']) {
+    for (const route of ['index.html', 'hush-hush-snap-snap/index.html', 'thedevice/index.html', 'ant-garden/index.html', 'apps/colophon/index.html']) {
       it(route, async () => {
         const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
         const errors = [];

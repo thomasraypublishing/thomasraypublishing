@@ -1,5 +1,5 @@
 {
-  "_comment": "The manifest of every public route on the site. routes.test.js fails the build if a tracked *.html file (outside tools/) is missing from this list, so a new page can't ship uncovered. Flags: static = the page accepts ?static=1 and settles under it (the five landings); sharedNav = the page carries the shared nav.top bar and #menu-btn/#menu-overlay dialog; motion = the page has ambient motion plus the [data-motion-toggle] control (the five landings).",
+  "_comment": "The manifest of every public route on the site. routes.test.js fails the build if a tracked *.html file (outside tools/) is missing from this list, so a new page can't ship uncovered. Flags: static = the page accepts ?static=1 and settles under it (the seven landings); sharedNav = the page carries the shared nav.top bar and #menu-btn/#menu-overlay dialog; motion = the page has ambient motion plus the [data-motion-toggle] control (the seven landings).",
   "routes": [
     { "path": "404.html", "static": false, "sharedNav": true, "motion": false },
     { "path": "accessibility.html", "static": false, "sharedNav": true, "motion": false },

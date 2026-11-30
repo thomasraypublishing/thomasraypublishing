@@ -585,8 +585,9 @@ html[data-motion="full"] .skip-link {
 a:focus-visible, button:focus-visible {
     outline: 2px solid var(--chapter-accent);
     outline-offset: 3px;
-    border-radius: 2px;
 }
+/* Zero-specificity default radius so component radii (.door, .chan-link) win. */
+:where(a:focus-visible, button:focus-visible) { border-radius: 2px; }
 
 /* -------- Condensed nav -------- */
 nav.top { transition: background-color .3s ease; }
@@ -985,7 +986,7 @@ html[data-motion="full"] .door:active { scale: var(--press-scale); transition: s
 .coming-tile:hover .coming-tile__link { color: var(--ink); }
 .coming-tile__link:focus-visible { outline: none; }
 .coming-tile__link:focus-visible::after { outline: 2px solid var(--ginger); outline-offset: 4px; }
-.coming-tile:is(:hover, :focus-within) { rotate: 0deg; }
+.coming-tile:has(a):is(:hover, :focus-within) { rotate: 0deg; }
 html[data-motion="full"] .coming-tile { transition: rotate var(--press-out) var(--spring); }
 
 /* Sub-sections of the Play wing: the bookshelf and the sticker drawer */
@@ -1115,9 +1116,9 @@ html[data-motion="full"] .cursor { animation: chan-blink 1.1s steps(1) infinite;
     font-size: 0.875rem; letter-spacing: .03em;
     transition: background .25s ease, border-color .25s ease;
 }
-.chan-link .arrow { transition: transform .25s ease; }
+html[data-motion="full"] .chan-link .arrow { transition: transform .25s ease; }
 .chan-link:hover, .chan-link:focus-visible { background: #2A1833; }
-.chan-link:hover .arrow { transform: translateX(3px); }
+html[data-motion="full"] .chan-link:hover .arrow { transform: translateX(3px); }
 .chan-link:focus-visible { outline: 2px solid #7FFF6B; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
     .chan-link .arrow, .door--social .door__name::after, .cursor { transition: none; animation: none; }

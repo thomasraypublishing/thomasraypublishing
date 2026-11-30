@@ -179,10 +179,10 @@
 
 <nav id="chapter-rail" aria-label="Chapters">
     <a href="#hero" data-world="hero" aria-label="Top">&#9678;</a>
-    <a href="#play" data-world="pom" aria-label="Play">I</a>
-    <a href="#tools" data-world="hhss" aria-label="Tools">II</a>
-    <a href="#social" data-world="social" aria-label="Social">III</a>
-    <a href="#about" data-world="editorial" aria-label="About">IV</a>
+    <a href="#play" data-world="pom" aria-label="I, Play">I</a>
+    <a href="#tools" data-world="hhss" aria-label="II, Tools">II</a>
+    <a href="#social" data-world="social" aria-label="III, Social">III</a>
+    <a href="#about" data-world="editorial" aria-label="IV, About">IV</a>
 </nav>
 
 <header class="hero" id="hero" data-world="hero">
@@ -306,7 +306,7 @@
 
 <main id="main">
 
-<section class="chapter wing wing--play" id="play" aria-labelledby="play-title">
+<section class="chapter wing wing--play" id="play" data-world="pom" aria-labelledby="play-title">
     <span id="apps"></span>
     <div class="wrap">
         <div class="chapter-head">
@@ -467,7 +467,7 @@
             </div>
     </section>
 
-    <section class="wing-sub" id="stickers">
+    <section class="wing-sub" id="stickers" data-world="editorial">
         <div class="wrap">
             <div class="sub-head">
                 <div class="mono">Sticker Packs</div>
@@ -697,11 +697,11 @@
             </div>
         </div>
         <div class="colophon">
-            <div class="mono">Colophon</div>
+            <div class="mono">About this site</div>
             <p>
                 Set in <em>Newsreader</em>, <em>Inter Tight</em> &amp; <em>JetBrains Mono</em>,
                 served from our own shelf. The sky overhead is drawn live in WebGL &mdash;
-                2,400 particles, four weathers, one per chapter. No trackers, no cookies,
+                2,400 particles, a weather for every wing. No trackers, no cookies,
                 no third-party requests: the only one watching you here is the little dog.
                 Built by hand in California.
             </p>
@@ -736,7 +736,7 @@
     // catches the same restore with no click at all in between.
     document.addEventListener('click', clearStaleNames, true);
     window.addEventListener('pageshow', function (e) { if (e.persisted) { clearStaleNames(); } });
-    ['.spec-pom', '.spec-dev', '.spec-hhss', '.chan-link'].forEach(function (sel) {
+    ['.spec-pom', '.spec-dev', '.spec-hhss', '.chan-link', '.card-more[href="apps/colophon/"]', '.coming-tile__link[href="ant-garden/"]'].forEach(function (sel) {
         var el = document.querySelector(sel);
         if (!el) { return; }
         el.addEventListener('click', function (e) {

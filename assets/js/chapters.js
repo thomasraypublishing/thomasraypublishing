@@ -63,6 +63,10 @@ export function initChapters({ atmosphere, motion }) {
     });
   }
 
+  // Initial state first, mapped exactly as the triggers map it, so it can
+  // never overwrite what a trigger sets while being created.
+  syncRail(railFor(current, null));
+
   sections.forEach((el) => {
     ScrollTrigger.create({
       id: 'chapter:' + el.dataset.world,
@@ -83,8 +87,6 @@ export function initChapters({ atmosphere, motion }) {
       onUpdate: (self) => atmosphere.setScroll(self.scroll()),
     });
   }
-
-  syncRail(current);
 
   return { getWorld: () => current };
 }

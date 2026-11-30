@@ -7,7 +7,7 @@
    choose. Without JS (or on a narrow screen) each step simply carries
    its own illustration beneath its text.
 
-   The stepper is a set of toggle buttons (aria-pressed), native Tab and
+   The stepper is a set of buttons, the active one marked aria-current, native Tab and
    Enter/Space. Choosing a step is a user action, so it works in static
    mode too; only the short fade is motion, and CSS gates that on
    html[data-motion="full"].
@@ -27,6 +27,7 @@ function initStepper() {
 
   const wide = window.matchMedia('(min-width: 900px)');
   const buttons = [];
+  const labels = [];
   let stage = null;
   let active = 0;
 
@@ -36,7 +37,9 @@ function initStepper() {
       const on = i === index;
       li.classList.toggle('is-active', on);
       figs[i].classList.toggle('is-active', on);
-      if (buttons[i]) buttons[i].setAttribute('aria-pressed', String(on));
+      if (!buttons[i]) return;
+      if (on) buttons[i].setAttribute('aria-current', 'true');
+      else buttons[i].removeAttribute('aria-current');
     });
   }
 
@@ -55,8 +58,12 @@ function initStepper() {
       button.type = 'button';
       button.className = 'step-btn';
       button.textContent = heading.textContent;
-      button.setAttribute('aria-pressed', 'false');
+      const hint = document.createElement('span');
+      hint.className = 'visually-hidden';
+      hint.textContent = ' (show illustration)';
+      button.appendChild(hint);
       button.addEventListener('click', () => select(i));
+      labels[i] = heading.textContent;
       heading.textContent = '';
       heading.appendChild(button);
       buttons[i] = button;
@@ -71,17 +78,28 @@ function initStepper() {
 
   function leave() {
     if (!stage) return;
+    const focused = buttons.findIndex((b) => b === document.activeElement);
     root.classList.remove('is-stage', 'is-live');
     steps.forEach((li, i) => {
       li.classList.remove('is-active');
       figs[i].classList.remove('is-active');
       const heading = li.querySelector('.step-h');
-      if (heading && buttons[i]) heading.textContent = buttons[i].textContent;
+      if (heading && buttons[i]) heading.textContent = labels[i];
       li.appendChild(figs[i]);
     });
     buttons.length = 0;
+    labels.length = 0;
     stage.remove();
     stage = null;
+    // The focused button was just replaced by plain heading text; hand focus
+    // to that step's heading so it is not dropped to <body>.
+    if (focused >= 0) {
+      const heading = steps[focused].querySelector('.step-h');
+      if (heading) {
+        heading.setAttribute('tabindex', '-1');
+        heading.focus();
+      }
+    }
   }
 
   function sync() {

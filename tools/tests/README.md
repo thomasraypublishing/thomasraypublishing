@@ -129,7 +129,7 @@ stop it.
     animations and `scroll-behavior` only run when
     `html[data-motion="full"]` — every other value (absent, `static`,
     `reduced`, `paused`) settles.
-  - *live*: emulating `prefers-reduced-motion: reduce` on each of the five
+  - *live*: emulating `prefers-reduced-motion: reduce` on each of the seven
     landings (without a reload) lands on `data-motion="reduced"` and 0
     running animations.
   - *paused*: seeding `localStorage.trp-motion=paused` before first paint

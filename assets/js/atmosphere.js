@@ -1,5 +1,5 @@
 /* ========================================================================
-   atmosphere.js — the one canvas, four worlds.
+   atmosphere.js — the one canvas, a world per wing.
    A single persistent THREE.Points field behind the page whose character
    morphs per chapter: warm fluff (Pomagotchi) → starfield (The Device) →
    near-stillness (Hush Hush Snap Snap) → orderly cool drift (Tools) →
