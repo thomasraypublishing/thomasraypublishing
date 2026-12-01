@@ -172,10 +172,10 @@ describe('craft (Playwright)', () => {
   });
 
   describe('full motion: GSAP reveals settle to identity instead of fighting the craft press/lift transitions', () => {
-    async function assertSettled(browser, { scrollTo, selector }) {
+    async function assertSettled(browser, { path: route, scrollTo, selector }) {
       const { context, page, errors } = await newPage(browser, site.url, { viewport: VIEWPORT });
       try {
-        await page.goto(`${site.url}/index.html`, { waitUntil: 'networkidle' });
+        await page.goto(`${site.url}/${route}`, { waitUntil: 'networkidle' });
         if (scrollTo) {
           await page.evaluate((sel) => document.querySelector(sel).scrollIntoView({ block: 'center', behavior: 'instant' }), scrollTo);
         }
@@ -193,7 +193,7 @@ describe('craft (Playwright)', () => {
           transform: getComputedStyle(el).transform,
           opacity: getComputedStyle(el).opacity,
         })), selector);
-        assert.ok(results.length > 0, `expected at least one ${selector} on index.html`);
+        assert.ok(results.length > 0, `expected at least one ${selector} on ${route}`);
         for (const [i, r] of results.entries()) {
           assert.ok(isIdentity(r.transform), `${selector} ${i}: expected identity transform, got ${r.transform}`);
           assert.equal(r.opacity, '1', `${selector} ${i}: expected opacity 1, got ${r.opacity}`);
@@ -204,84 +204,82 @@ describe('craft (Playwright)', () => {
       }
     }
 
-    it('home .specimen cards settle within 3s — Chromium', async () => {
-      await assertSettled(chromiumBrowser, { selector: '.specimens .specimen' });
-    });
-
-    it('home .specimen cards settle within 3s — WebKit', async () => {
-      await assertSettled(webkitBrowser, { selector: '.specimens .specimen' });
-    });
-
-    it('catalog books settle after their reveal — Chromium', async () => {
-      await assertSettled(chromiumBrowser, { scrollTo: '.catalog', selector: '.catalog .book' });
-    });
-
-    it('catalog books settle after their reveal — WebKit', async () => {
-      await assertSettled(webkitBrowser, { scrollTo: '.catalog', selector: '.catalog .book' });
-    });
-
-    it('stickers settle after their reveal — Chromium', async () => {
-      await assertSettled(chromiumBrowser, { scrollTo: '.stickers', selector: '.stickers .stk' });
-    });
-
-    it('stickers settle after their reveal — WebKit', async () => {
-      await assertSettled(webkitBrowser, { scrollTo: '.stickers', selector: '.stickers .stk' });
-    });
+    // The home page was split: the Out-now specimens live on their wing's
+    // page (two on play/, one on tools/), and the catalog and stickers are
+    // on play/.
+    for (const [label, route, selector, scrollTo] of [
+      ['play .specimen cards settle within 3s', 'play/index.html', '.specimens .specimen', null],
+      ['tools .specimen card settles within 3s', 'tools/index.html', '.specimens .specimen', null],
+      ['catalog books settle after their reveal', 'play/index.html', '.catalog .book', '.catalog'],
+      ['stickers settle after their reveal', 'play/index.html', '.stickers .stk', '.stickers'],
+    ]) {
+      it(`${label} — Chromium`, async () => {
+        await assertSettled(chromiumBrowser, { path: route, selector, scrollTo });
+      });
+      it(`${label} — WebKit`, async () => {
+        await assertSettled(webkitBrowser, { path: route, selector, scrollTo });
+      });
+    }
   });
 
   describe('craft-fade cleans up after itself', () => {
-    it('no image keeps .craft-fade or a non-transparent background-color after load', async () => {
-      const { context, page, errors } = await newPage(chromiumBrowser, site.url, { viewport: VIEWPORT });
-      try {
-        await page.goto(`${site.url}/index.html`, { waitUntil: 'networkidle' });
-        // Force every loading="lazy" image into the viewport so it actually
-        // starts loading — otherwise a far-below-the-fold image legitimately
-        // never fires `load` and would fail this assertion for the wrong
-        // reason (its craft-fade is correctly still pending, not stuck).
-        await page.evaluate(async () => {
-          const step = window.innerHeight * 0.8;
-          for (let y = 0; y <= document.documentElement.scrollHeight; y += step) {
-            window.scrollTo(0, y);
-            await new Promise((r) => requestAnimationFrame(r));
-          }
-        });
-        await page.waitForFunction(
-          () => [...document.querySelectorAll('img')].every((img) => img.complete),
-          null,
-          { timeout: 10000 },
-        );
-        // Poll for craft.js's fade cleanup instead of sleeping its nominal
-        // duration: settleFade() itself races a transitionend against a
-        // 100ms safety-net timeout, so a fixed sleep here would race the
-        // same clock twice removed. Mirrors the assertion below exactly.
-        await page.waitForFunction(
-          () => [...document.querySelectorAll('img')].every((img) => {
-            const cs = getComputedStyle(img);
-            const transparent = cs.backgroundColor === 'rgba(0, 0, 0, 0)' || cs.backgroundColor === 'transparent';
-            return !img.classList.contains('craft-fade') && !img.classList.contains('craft-loaded') && transparent;
-          }),
-          null,
-          { timeout: 10000, polling: 100 },
-        ).catch(() => { /* fall through to the precise assertions below */ });
-        const results = await page.evaluate(() => [...document.querySelectorAll('img')].map((img) => ({
-          src: img.currentSrc || img.src,
-          craftFade: img.classList.contains('craft-fade'),
-          craftLoaded: img.classList.contains('craft-loaded'),
-          backgroundColor: getComputedStyle(img).backgroundColor,
-        })));
-        assert.ok(results.length > 0, 'expected at least one img on index.html');
-        for (const r of results) {
-          assert.ok(!r.craftFade && !r.craftLoaded, `${r.src}: expected craft-fade/craft-loaded to be cleared, got fade=${r.craftFade} loaded=${r.craftLoaded}`);
-          assert.ok(
-            r.backgroundColor === 'rgba(0, 0, 0, 0)' || r.backgroundColor === 'transparent',
-            `${r.src}: expected a transparent background-color (a non-transparent one paints a visible square behind transparent art), got ${r.backgroundColor}`,
+    // The home page's images moved with the wings: play/ holds the specimens,
+    // books, stickers and app screens, tools/ the Hush Hush specimen and
+    // screens. The landing page and social/ carry no images.
+    for (const route of ['play/index.html', 'tools/index.html']) {
+      it(`${route}: no image keeps .craft-fade or a non-transparent background-color after load`, async () => {
+        const { context, page, errors } = await newPage(chromiumBrowser, site.url, { viewport: VIEWPORT });
+        try {
+          await page.goto(`${site.url}/${route}`, { waitUntil: 'networkidle' });
+          // Force every loading="lazy" image into the viewport so it actually
+          // starts loading — otherwise a far-below-the-fold image legitimately
+          // never fires `load` and would fail this assertion for the wrong
+          // reason (its craft-fade is correctly still pending, not stuck).
+          await page.evaluate(async () => {
+            const step = window.innerHeight * 0.8;
+            for (let y = 0; y <= document.documentElement.scrollHeight; y += step) {
+              window.scrollTo(0, y);
+              await new Promise((r) => requestAnimationFrame(r));
+            }
+          });
+          await page.waitForFunction(
+            () => [...document.querySelectorAll('img')].every((img) => img.complete),
+            null,
+            { timeout: 10000 },
           );
+          // Poll for craft.js's fade cleanup instead of sleeping its nominal
+          // duration: settleFade() itself races a transitionend against a
+          // 100ms safety-net timeout, so a fixed sleep here would race the
+          // same clock twice removed. Mirrors the assertion below exactly.
+          await page.waitForFunction(
+            () => [...document.querySelectorAll('img')].every((img) => {
+              const cs = getComputedStyle(img);
+              const transparent = cs.backgroundColor === 'rgba(0, 0, 0, 0)' || cs.backgroundColor === 'transparent';
+              return !img.classList.contains('craft-fade') && !img.classList.contains('craft-loaded') && transparent;
+            }),
+            null,
+            { timeout: 10000, polling: 100 },
+          ).catch(() => { /* fall through to the precise assertions below */ });
+          const results = await page.evaluate(() => [...document.querySelectorAll('img')].map((img) => ({
+            src: img.currentSrc || img.src,
+            craftFade: img.classList.contains('craft-fade'),
+            craftLoaded: img.classList.contains('craft-loaded'),
+            backgroundColor: getComputedStyle(img).backgroundColor,
+          })));
+          assert.ok(results.length > 0, `expected at least one img on ${route}`);
+          for (const r of results) {
+            assert.ok(!r.craftFade && !r.craftLoaded, `${r.src}: expected craft-fade/craft-loaded to be cleared, got fade=${r.craftFade} loaded=${r.craftLoaded}`);
+            assert.ok(
+              r.backgroundColor === 'rgba(0, 0, 0, 0)' || r.backgroundColor === 'transparent',
+              `${r.src}: expected a transparent background-color (a non-transparent one paints a visible square behind transparent art), got ${r.backgroundColor}`,
+            );
+          }
+          assert.deepEqual(errors, [], `page/console error(s):\n  ${errors.join('\n  ')}`);
+        } finally {
+          await context.close();
         }
-        assert.deepEqual(errors, [], `page/console error(s):\n  ${errors.join('\n  ')}`);
-      } finally {
-        await context.close();
-      }
-    });
+      });
+    }
   });
 
   describe('paw vs hero-work exclusivity', () => {
@@ -289,7 +287,7 @@ describe('craft (Playwright)', () => {
     // cross-document view-transition opt-in on that Cache-Control — see
     // that file's header) but adds its own pagereveal capture, since this
     // test also needs each animation's pseudo-element, not just the type set.
-    const { newLocalPage, loadFromPage } = require('./lib/paw.js');
+    const { newLocalPage } = require('./lib/paw.js');
 
     let pawSite;
 
@@ -316,7 +314,9 @@ describe('craft (Playwright)', () => {
             }).catch(() => {});
           });
         });
-        await loadFromPage(pawSite, page);
+        // The specimens live on play/ now (they were on the one-page home),
+        // one level down, so the footer link reads ../privacy.html.
+        await page.goto(`${pawSite.url}/play/index.html`, { waitUntil: 'networkidle' });
         // What a bfcache restore leaves behind: an earlier specimen click
         // named its stage, and the navigation that followed never cleared
         // it (the transition it named played out on the way OUT).
@@ -325,7 +325,7 @@ describe('craft (Playwright)', () => {
         });
         await Promise.all([
           page.waitForURL('**/privacy.html*'),
-          page.click('footer a[href="privacy.html"]'),
+          page.click('footer a[href="../privacy.html"]'),
         ]);
         await page.waitForFunction(() => window.__vt && window.__vt.types, null, { timeout: 5000 });
         const vt = await page.evaluate(() => window.__vt);
@@ -343,10 +343,12 @@ describe('craft (Playwright)', () => {
 
   describe('press feedback and hover-lift are real, not just present in the CSS (QA round 3 LOW-1: the prior version of this test passed even with the clearProps fix reverted, since it only checked that a GSAP reveal settles to an identity transform, never that press/hover actually still moves anything)', () => {
     const cases = [
-      // scrolled to: the three wing doors sit above the specimens now
-      { path: 'index.html', selector: '.specimens .specimen', scrollTo: '.specimens' },
-      { path: 'index.html', selector: '.catalog .book', liftSelector: '.catalog .book .cover', scrollTo: '.catalog' },
-      { path: 'index.html', selector: '.stickers .stk', scrollTo: '.stickers' },
+      // The home page was split: the specimens, books and stickers are on
+      // play/, and the Hush Hush specimen on tools/.
+      { path: 'play/index.html', selector: '.specimens .specimen', scrollTo: '.specimens' },
+      { path: 'tools/index.html', selector: '.specimens .specimen', scrollTo: '.specimens' },
+      { path: 'play/index.html', selector: '.catalog .book', liftSelector: '.catalog .book .cover', scrollTo: '.catalog' },
+      { path: 'play/index.html', selector: '.stickers .stk', scrollTo: '.stickers' },
       { path: 'pomagotchi/index.html', selector: '.card', scrollTo: '.card' },
       { path: 'thedevice/index.html', selector: '.instrument', scrollTo: '.instrument' },
       { path: 'thedevice/index.html', selector: '.plan', scrollTo: '.plan' },

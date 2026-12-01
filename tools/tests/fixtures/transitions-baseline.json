@@ -229,6 +229,48 @@
         "delay": "0s"
       }
     },
+    "#contact": {
+      "background-color": {
+        "duration": "1.2s",
+        "timingFunction": "ease",
+        "delay": "0s"
+      }
+    }
+  },
+  "play/index.html": {
+    "body > a.skip-link": {
+      "top": {
+        "duration": "0.15s",
+        "timingFunction": "ease",
+        "delay": "0s"
+      }
+    },
+    "body > nav.top:nth-of-type(1)": {
+      "background-color": {
+        "duration": "0.3s",
+        "timingFunction": "ease",
+        "delay": "0s"
+      }
+    },
+    "body > nav.top:nth-of-type(1) > div.wrap": {
+      "min-height": {
+        "duration": "0.3s",
+        "timingFunction": "ease",
+        "delay": "0s"
+      }
+    },
+    "#chapter-rail > a:nth-of-type(1)": {
+      "color": {
+        "duration": "0.3s",
+        "timingFunction": "ease",
+        "delay": "0s"
+      },
+      "border-color": {
+        "duration": "0.3s",
+        "timingFunction": "ease",
+        "delay": "0s"
+      }
+    },
     "#chapter-rail > a:nth-of-type(2)": {
       "color": {
         "duration": "0.3s",
@@ -265,26 +307,14 @@
         "delay": "0s"
       }
     },
-    "#chapter-rail > a:nth-of-type(5)": {
-      "color": {
-        "duration": "0.3s",
-        "timingFunction": "ease",
-        "delay": "0s"
-      },
-      "border-color": {
-        "duration": "0.3s",
-        "timingFunction": "ease",
-        "delay": "0s"
-      }
-    },
-    "#hero > div.wrap > div.specimens:nth-of-type(3) > a.specimen.spec-pom:nth-of-type(1)": {
+    "#hero > div.specimens > a.specimen.spec-pom:nth-of-type(1)": {
       "background-color": {
         "duration": "1.2s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "div.wrap > div.specimens:nth-of-type(3) > a.specimen.spec-pom:nth-of-type(1) > div.meta:nth-of-type(1) > div.cta:nth-of-type(3) > span.arrow:nth-of-type(2)": {
+    "#hero > div.specimens > a.specimen.spec-pom:nth-of-type(1) > div.meta:nth-of-type(1) > div.cta:nth-of-type(3) > span.arrow:nth-of-type(2)": {
       "transform": {
         "duration": "0.25s",
         "timingFunction": "ease",
@@ -317,27 +347,6 @@
         "delay": "0s"
       }
     },
-    "#hhss-specimen": {
-      "background-color": {
-        "duration": "1.2s",
-        "timingFunction": "ease",
-        "delay": "0s"
-      }
-    },
-    "#hhss-specimen > div.meta:nth-of-type(1) > div.cta:nth-of-type(3) > span.arrow:nth-of-type(2)": {
-      "transform": {
-        "duration": "0.25s",
-        "timingFunction": "ease",
-        "delay": "0s"
-      }
-    },
-    "#hhss-stage": {
-      "filter": {
-        "duration": "0.14s",
-        "timingFunction": "ease",
-        "delay": "0s"
-      }
-    },
     "#pomagotchi > div.copy:nth-of-type(1) > div.actions:nth-of-type(2) > a.app-store-badge": {
       "transform": {
         "duration": "0.2s",
@@ -346,13 +355,6 @@
       }
     },
     "#the-device > div.copy:nth-of-type(2) > div.actions:nth-of-type(2) > a.app-store-badge": {
-      "transform": {
-        "duration": "0.2s",
-        "timingFunction": "ease",
-        "delay": "0s"
-      }
-    },
-    "#hush-hush-snap-snap > div.copy:nth-of-type(1) > div.actions:nth-of-type(3) > a.app-store-badge": {
       "transform": {
         "duration": "0.2s",
         "timingFunction": "ease",
@@ -464,13 +466,6 @@
       }
     },
     "#stickers > div.wrap > div.stickers:nth-of-type(2) > a.stk:nth-of-type(5)": {
-      "background-color": {
-        "duration": "1.2s",
-        "timingFunction": "ease",
-        "delay": "0s"
-      }
-    },
-    "#about > div.wrap > div.about-grid:nth-of-type(2) > div.about-collage:nth-of-type(2)": {
       "background-color": {
         "duration": "1.2s",
         "timingFunction": "ease",
@@ -1008,6 +1003,36 @@
       }
     }
   },
+  "social/index.html": {
+    "body > a.skip-link": {
+      "top": {
+        "duration": "0.15s",
+        "timingFunction": "ease",
+        "delay": "0s"
+      }
+    },
+    "body > nav.top:nth-of-type(1)": {
+      "background-color": {
+        "duration": "0.3s",
+        "timingFunction": "ease",
+        "delay": "0s"
+      }
+    },
+    "body > nav.top:nth-of-type(1) > div.wrap": {
+      "min-height": {
+        "duration": "0.3s",
+        "timingFunction": "ease",
+        "delay": "0s"
+      }
+    },
+    "#contact": {
+      "background-color": {
+        "duration": "1.2s",
+        "timingFunction": "ease",
+        "delay": "0s"
+      }
+    }
+  },
   "support.html": {
     "body > a.skip-link": {
       "top": {
@@ -1478,6 +1503,112 @@
     "#starchart > a:nth-of-type(6) > span.sc-label:nth-of-type(2)": {
       "opacity": {
         "duration": "0.15s",
+        "timingFunction": "ease",
+        "delay": "0s"
+      }
+    }
+  },
+  "tools/index.html": {
+    "body > a.skip-link": {
+      "top": {
+        "duration": "0.15s",
+        "timingFunction": "ease",
+        "delay": "0s"
+      }
+    },
+    "body > nav.top:nth-of-type(1)": {
+      "background-color": {
+        "duration": "0.3s",
+        "timingFunction": "ease",
+        "delay": "0s"
+      }
+    },
+    "body > nav.top:nth-of-type(1) > div.wrap": {
+      "min-height": {
+        "duration": "0.3s",
+        "timingFunction": "ease",
+        "delay": "0s"
+      }
+    },
+    "#chapter-rail > a:nth-of-type(1)": {
+      "color": {
+        "duration": "0.3s",
+        "timingFunction": "ease",
+        "delay": "0s"
+      },
+      "border-color": {
+        "duration": "0.3s",
+        "timingFunction": "ease",
+        "delay": "0s"
+      }
+    },
+    "#chapter-rail > a:nth-of-type(2)": {
+      "color": {
+        "duration": "0.3s",
+        "timingFunction": "ease",
+        "delay": "0s"
+      },
+      "border-color": {
+        "duration": "0.3s",
+        "timingFunction": "ease",
+        "delay": "0s"
+      }
+    },
+    "#chapter-rail > a:nth-of-type(3)": {
+      "color": {
+        "duration": "0.3s",
+        "timingFunction": "ease",
+        "delay": "0s"
+      },
+      "border-color": {
+        "duration": "0.3s",
+        "timingFunction": "ease",
+        "delay": "0s"
+      }
+    },
+    "#hhss-specimen": {
+      "background-color": {
+        "duration": "1.2s",
+        "timingFunction": "ease",
+        "delay": "0s"
+      }
+    },
+    "#hhss-specimen > div.meta:nth-of-type(1) > div.cta:nth-of-type(3) > span.arrow:nth-of-type(2)": {
+      "transform": {
+        "duration": "0.25s",
+        "timingFunction": "ease",
+        "delay": "0s"
+      }
+    },
+    "#hhss-stage": {
+      "filter": {
+        "duration": "0.14s",
+        "timingFunction": "ease",
+        "delay": "0s"
+      }
+    },
+    "#hush-hush-snap-snap > div.copy:nth-of-type(1) > div.actions:nth-of-type(3) > a.app-store-badge": {
+      "transform": {
+        "duration": "0.2s",
+        "timingFunction": "ease",
+        "delay": "0s"
+      }
+    },
+    "#contact": {
+      "background-color": {
+        "duration": "1.2s",
+        "timingFunction": "ease",
+        "delay": "0s"
+      }
+    },
+    "#chapter-rail a.active": {
+      "color": {
+        "duration": "0.3s",
+        "timingFunction": "ease",
+        "delay": "0s"
+      },
+      "border-color": {
+        "duration": "0.3s",
         "timingFunction": "ease",
         "delay": "0s"
       }

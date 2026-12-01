@@ -79,8 +79,9 @@ stop it.
   - *menu*: on `index.html`, Tab focus never leaves the open dialog's own
     controls, `role="dialog"`/`aria-modal="true"` are set, background
     content is marked `inert` while open and un-marked on close, Escape
-    closes it and returns focus to `#menu-btn`, and choosing the Books
-    link sets `location.hash` to `#books`.
+    closes it and returns focus to `#menu-btn`, and choosing the Play
+    link navigates to `play/` (the home page's wings are pages now, so the
+    old `#books` / `#play` hash assertion became a navigation assertion).
     **Note:** this checks the invariant (a focus trap that never leaks
     focus outside the dialog), not a hardcoded element-by-element Tab
     sequence. `assets/js/nav.js` grew a dedicated in-dialog Close button
@@ -129,12 +130,13 @@ stop it.
     animations and `scroll-behavior` only run when
     `html[data-motion="full"]` — every other value (absent, `static`,
     `reduced`, `paused`) settles.
-  - *live*: emulating `prefers-reduced-motion: reduce` on each of the ten
-    landings (without a reload) lands on `data-motion="reduced"` and 0
-    running animations.
+  - *live*: emulating `prefers-reduced-motion: reduce` on each landing
+    (the home page and the Play, Tools and Social pages included; no reload)
+    lands on `data-motion="reduced"` and 0 running animations.
   - *paused*: seeding `localStorage.trp-motion=paused` before first paint
-    (on `index.html`, the Hush Hush Snap Snap page, and The Device) settles
-    the page before any content ever moves.
+    (on `index.html`, `play/`, `tools/`, `social/`, the Hush Hush Snap Snap
+    page, The Device, Ant Garden and Colophon) settles the page before any
+    content ever moves.
   - *quiet*: the "Pause motion" / "Play motion" control — present and
     labeled correctly, pauses and resumes site-wide, survives a reload,
     hides under `?static=1` and under Reduce Motion (nothing left to
@@ -177,8 +179,10 @@ stop it.
     and the stacked query pane (`#query-scene .q-dm`) sheds the 44px
     slide-in offset it carries in the side-by-side layout.
     `routes.test.js` only measures fresh loads, which never caught this.
-  - *deep links*: arriving at `play/#the-device`, `play/#books`, `tools/`
-    and `play/`, and at `thedevice/index.html#instruments`, under full
+  - *deep links*: arriving at `play/#the-device`, `play/#books`,
+    `play/#apps-shelf` and `tools/#hush-hush-snap-snap` (the first shelf of
+    each wing; the wing tops themselves have nothing to scroll to), and at
+    `thedevice/index.html#instruments`, under full
     motion at 1366px, lands on the section (scrolled, and the target's top
     within 16px of the page's `scroll-padding-top`) on three fresh loads
     each, with the two hero images delayed 400ms so `load` fires late. That
@@ -187,6 +191,25 @@ stop it.
     page at the top. It also checks `paw-head.js` releases its hold so
     scroll-behavior is `smooth` again and a top-nav link still glides, and
     that `?static=1` lands the same way with scroll-behavior `auto`.
+  - *split: landing doors, wing pages, and old-link forwarding*: the home
+    page was split into a doors-only landing page plus `play/`, `tools/` and
+    `social/`. The three doors sit fully inside the first screen with no
+    scrolling at 1366x768 and 375x812 (full motion and `?static=1`), live
+    inside `main#main`, and each opens its page. The inline forwarder in
+    `index.html` sends the old `#books`, `#the-device`, `#colophon` (and
+    every other old id) to the page that holds it, under full motion with a
+    delayed load, three arrivals each, with the target's top in the upper
+    half of the viewport; `#social` ends on `/social/` with no hash,
+    `?static=1` survives the forward, `#about` stays on the landing page,
+    and the old URL is replaced rather than pushed (Back leaves the site).
+    Each wing page rests in its own palette with JavaScript off, under
+    `?static=1`, under Reduce Motion and when paused; makes zero failed
+    same-origin requests (a wrong `../`) and zero console errors in full
+    motion; marks its own nav link `aria-current="page"` exactly once in
+    the bar and once in the menu with a visible underline; and its moved
+    specimens still work (the Device fortune on `play/`, the Hush Hush
+    polaroid on `tools/`). The chapter-rail and wing-palette checks sit in
+    the *wings* group, on `play/` and `tools/` (the rail exists only there).
 
 - **`reset.test.js`** — `reset-password.html` never leaks a recovery code
   or access token, however the link is shaped or however its Supabase call
