@@ -54,7 +54,10 @@ jobs:
             --max-retries 3
             --retry-wait-time 2
             --accept 200,206,301,302,307,308,403,429
-            --exclude-path tools
+            --exclude-path tools/tests
+            --exclude-path tools/qr
+            --exclude-path tools/transfer-hush
+            --exclude-path tools/og-card.html
             --exclude 'mailto:'
             --exclude 'cai\.gouv\.qc\.ca'
             "**/*.html"

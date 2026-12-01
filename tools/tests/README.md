@@ -129,7 +129,7 @@ stop it.
     animations and `scroll-behavior` only run when
     `html[data-motion="full"]` — every other value (absent, `static`,
     `reduced`, `paused`) settles.
-  - *live*: emulating `prefers-reduced-motion: reduce` on each of the seven
+  - *live*: emulating `prefers-reduced-motion: reduce` on each of the ten
     landings (without a reload) lands on `data-motion="reduced"` and 0
     running animations.
   - *paused*: seeding `localStorage.trp-motion=paused` before first paint
@@ -177,8 +177,8 @@ stop it.
     and the stacked query pane (`#query-scene .q-dm`) sheds the 44px
     slide-in offset it carries in the side-by-side layout.
     `routes.test.js` only measures fresh loads, which never caught this.
-  - *deep links*: arriving at `index.html#the-device`, `#books`, `#tools`
-    and `#play`, and at `thedevice/index.html#instruments`, under full
+  - *deep links*: arriving at `play/#the-device`, `play/#books`, `tools/`
+    and `play/`, and at `thedevice/index.html#instruments`, under full
     motion at 1366px, lands on the section (scrolled, and the target's top
     within 16px of the page's `scroll-padding-top`) on three fresh loads
     each, with the two hero images delayed 400ms so `load` fires late. That
@@ -242,7 +242,7 @@ stop it.
   products' slugs, wherever it appears (an `href`, a JSON-LD `installUrl`
   string) — it must match that product's canonical URL exactly, catching a
   wrong id or a country/locale drift anywhere on the site. Out of scope on
-  purpose: the five iMessage sticker packs on `index.html` (different Apple
+  purpose: the five iMessage sticker packs on `play/index.html` (different Apple
   apps entirely) and Apple's own generic destinations
   (`apps.apple.com/redeem`, `apps.apple.com/account/subscriptions`) — see
   the comment at the top of `products.json`.
