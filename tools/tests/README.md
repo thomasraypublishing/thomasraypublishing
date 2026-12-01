@@ -185,12 +185,18 @@ stop it.
     `thedevice/index.html#instruments`, under full
     motion at 1366px, lands on the section (scrolled, and the target's top
     within 16px of the page's `scroll-padding-top`) on three fresh loads
-    each, with the two hero images delayed 400ms so `load` fires late. That
-    delay made the old code fail every time: Chromium animated the arrival
+    each, with each page's eager images (and two stylesheet-referenced
+    fonts) held 400ms so `load` fires late. Every delayed arrival asserts
+    that something was held and that `load` really fired after the hold, so
+    a hold that matches nothing fails instead of passing vacuously. That
+    delay made the old code fail: Chromium animated the arrival
     jump and ScrollTrigger's start-up refresh cancelled it, leaving the
-    page at the top. It also checks `paw-head.js` releases its hold so
-    scroll-behavior is `smooth` again and a top-nav link still glides, and
-    that `?static=1` lands the same way with scroll-behavior `auto`.
+    page at the top (with the guard removed from `paw-head.js` the Play and
+    `thedevice/` arrivals fail; the short Tools scroll finishes inside the
+    hold, so there it only proves the late-load path runs). It also checks
+    `paw-head.js` releases its hold so scroll-behavior is `smooth` again
+    and a rail link on `play/` still glides, and that `?static=1` lands the
+    same way with scroll-behavior `auto`.
   - *split: landing doors, wing pages, and old-link forwarding*: the home
     page was split into a doors-only landing page plus `play/`, `tools/` and
     `social/`. The three doors sit fully inside the first screen with no
@@ -198,8 +204,8 @@ stop it.
     inside `main#main`, and each opens its page. The inline forwarder in
     `index.html` sends the old `#books`, `#the-device`, `#colophon` (and
     every other old id) to the page that holds it, under full motion with a
-    delayed load, three arrivals each, with the target's top in the upper
-    half of the viewport; `#social` ends on `/social/` with no hash,
+    delayed load, three arrivals each, landing precisely (the same
+    scroll-padding-top check as a direct arrival); `#social` ends on `/social/` with no hash,
     `?static=1` survives the forward, `#about` stays on the landing page,
     and the old URL is replaced rather than pushed (Back leaves the site).
     Each wing page rests in its own palette with JavaScript off, under

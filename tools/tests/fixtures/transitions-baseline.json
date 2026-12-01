@@ -307,14 +307,14 @@
         "delay": "0s"
       }
     },
-    "#hero > div.specimens > a.specimen.spec-pom:nth-of-type(1)": {
+    "#play > div.wrap > div.specimens > a.specimen.spec-pom:nth-of-type(1)": {
       "background-color": {
         "duration": "1.2s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#hero > div.specimens > a.specimen.spec-pom:nth-of-type(1) > div.meta:nth-of-type(1) > div.cta:nth-of-type(3) > span.arrow:nth-of-type(2)": {
+    "#play > div.wrap > div.specimens > a.specimen.spec-pom:nth-of-type(1) > div.meta:nth-of-type(1) > div.cta:nth-of-type(3) > span.arrow:nth-of-type(2)": {
       "transform": {
         "duration": "0.25s",
         "timingFunction": "ease",

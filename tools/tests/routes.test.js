@@ -70,29 +70,65 @@ test('routes.json covers every public route (tracked *.html, except tools/og-car
   );
 });
 
-test('robots.txt does not Disallow any route that the sitemap advertises', () => {
-  const robots = fs.readFileSync(path.join(ROOT, 'robots.txt'), 'utf8');
-  const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
-  const disallows = robots
-    .split('\n')
-    .map((l) => l.match(/^\s*Disallow:\s*(\S+)/i))
-    .filter(Boolean)
-    .map((m) => m[1]);
-  const locs = new Set(
-    [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname),
-  );
-  const offenders = [];
-  for (const route of routes) {
-    const urls = ['/' + route.path];
-    if (route.path.endsWith('index.html')) urls.push('/' + route.path.slice(0, -'index.html'.length));
-    for (const url of urls) {
-      if (!locs.has(url)) continue;
-      for (const rule of disallows) {
-        if (url.startsWith(rule)) offenders.push(`${url} blocked by Disallow: ${rule}`);
-      }
+/* Is `pathname` blocked for `User-agent: *` by this robots.txt text? Google's
+   rule: of the Allow/Disallow patterns that match the path (prefix match,
+   with `*` and a trailing `$`), the longest one wins; on a tie Allow wins; an
+   empty Disallow matches nothing. No matching rule means allowed. */
+function robotsBlocks(robotsText, pathname) {
+  const rules = [];
+  let inStarGroup = false;
+  let inAgentRun = false;
+  for (const raw of robotsText.split(/\r?\n/)) {
+    const line = raw.replace(/#.*/, '').trim();
+    if (!line) continue;
+    const m = line.match(/^([A-Za-z-]+)\s*:\s*(.*)$/);
+    if (!m) continue;
+    const field = m[1].toLowerCase();
+    const value = m[2].trim();
+    if (field === 'user-agent') {
+      // Consecutive User-agent lines share one group.
+      inStarGroup = (inAgentRun ? inStarGroup : false) || value === '*';
+      inAgentRun = true;
+    } else {
+      inAgentRun = false;
+      if (inStarGroup && (field === 'allow' || field === 'disallow') && value) rules.push({ allow: field === 'allow', value });
     }
   }
+  let best = null;
+  for (const rule of rules) {
+    const source = rule.value.replace(/[.+?^{}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\$$/, '$');
+    if (!new RegExp('^' + source).test(pathname)) continue;
+    const len = rule.value.length;
+    if (!best || len > best.len || (len === best.len && rule.allow)) best = { len, allow: rule.allow, value: rule.value };
+  }
+  return Boolean(best) && !best.allow;
+}
+
+test('robotsBlocks: longest match wins, Allow wins a tie, unrelated agents and empty rules are ignored', () => {
+  const robots = [
+    'User-agent: Googlebot-News', 'Disallow: /', '',
+    'User-agent: *', 'Allow: /', 'Disallow: /private/', 'Allow: /private/press/', 'Disallow: /tie', 'Allow: /tie', 'Disallow:', '',
+  ].join('\n');
+  assert.equal(robotsBlocks(robots, '/'), false);
+  assert.equal(robotsBlocks(robots, '/about/'), false, 'Allow: / and the other agent\'s Disallow: / must not block');
+  assert.equal(robotsBlocks(robots, '/private/x.html'), true, 'a Disallow longer than Allow: / blocks');
+  assert.equal(robotsBlocks(robots, '/private/press/kit.html'), false, 'a longer Allow beats a shorter Disallow');
+  assert.equal(robotsBlocks(robots, '/tie'), false, 'on a tie Allow wins');
+  assert.equal(robotsBlocks('User-agent: *\nDisallow: /', '/anything'), true);
+  assert.equal(robotsBlocks('User-agent: *\nDisallow: /*.pdf$', '/a/b.pdf'), true, '* and $ are honoured');
+  assert.equal(robotsBlocks('User-agent: *\nDisallow: /*.pdf$', '/a/b.pdf.html'), false);
+});
+
+test('robots.txt does not block any URL the sitemap advertises (Allow/Disallow, longest match)', () => {
+  const robots = fs.readFileSync(path.join(ROOT, 'robots.txt'), 'utf8');
+  const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
+  const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+  assert.ok(urls.length > 0, 'sitemap.xml lists no <loc> URLs - the parse found nothing to check');
+  const offenders = urls.filter((pathname) => robotsBlocks(robots, pathname));
   assert.deepEqual(offenders, [], 'robots.txt blocks a URL the sitemap lists as public');
+  // The check bites: the same sitemap against a robots.txt that blocks one of its URLs.
+  const victim = urls.find((u) => u !== '/') || urls[0];
+  assert.equal(robotsBlocks(`User-agent: *\nAllow: /\nDisallow: ${victim}`, victim), true, 'a Disallow for a sitemap URL must be reported');
 });
 
 describe('route rendering (Playwright)', () => {

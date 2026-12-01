@@ -133,6 +133,28 @@ describe('behavior (Playwright)', () => {
         assert.equal(afterEsc.inertLeft, 0, 'Escape should clear every [inert] left over from the open dialog');
         assert.ok(afterEsc.activeIsMenuBtn, 'Escape should return focus to #menu-btn');
 
+        // Same-document link: choosing About must close the menu and clear
+        // every [inert] on THIS document (the document the menu lives in).
+        await page.locator('#menu-btn').click();
+        await page.waitForTimeout(300);
+        assert.ok(
+          (await page.evaluate(() => document.querySelectorAll('[inert]').length)) > 0,
+          'reopening the menu should mark background content inert again',
+        );
+        await page.locator('#menu-overlay a[href="#about"]').click();
+        await page.waitForTimeout(600);
+        const afterAbout = await page.evaluate(() => ({
+          pathname: location.pathname,
+          hash: location.hash,
+          expanded: document.getElementById('menu-btn').getAttribute('aria-expanded'),
+          inertLeft: document.querySelectorAll('[inert]').length,
+        }));
+        assert.equal(afterAbout.pathname, '/index.html', 'choosing About should stay on the landing page');
+        assert.equal(afterAbout.hash, '#about', 'choosing About should move to #about');
+        assert.equal(afterAbout.expanded, 'false', 'choosing a same-document link should close the menu');
+        assert.equal(afterAbout.inertLeft, 0, 'choosing a same-document link should clear every [inert]');
+
+        // Cross-document link: choosing Play navigates to the Play page.
         await page.locator('#menu-btn').click();
         await page.waitForTimeout(300);
         await Promise.all([
@@ -1268,30 +1290,118 @@ describe('behavior (Playwright)', () => {
       }
     });
 
-    it('tools/ the gap between two cards keeps exactly one aria-current rail entry', async () => {
+    // Document-space geometry of the Tools page, and the 55% trigger line
+    // (the line chapters.js's ScrollTriggers use) in the same space.
+    const toolsGeometry = (page) =>
+      page.evaluate(() => {
+        const y = window.scrollY;
+        const doc = (sel, edge) => document.querySelector(sel).getBoundingClientRect()[edge] + y;
+        return {
+          line: y + window.innerHeight * 0.55,
+          heroBottom: doc('#tools', 'bottom'),
+          shelfTop: doc('#tools-shelf', 'top'),
+          hhssTop: doc('#hush-hush-snap-snap', 'top'),
+          hhssBottom: doc('#hush-hush-snap-snap', 'bottom'),
+          colophonTop: doc('#colophon', 'top'),
+        };
+      });
+    // Scroll (instantly) so the 55% line sits at document y `docY`.
+    const putLineAt = (page, docY) =>
+      page.evaluate((y) => window.scrollTo({ top: y - window.innerHeight * 0.55, behavior: 'instant' }), docY);
+    // Aim the 55% line into the open interval range(geometry) and hold it
+    // there. The page settles a few px after the first scroll (the hero
+    // finishes laying out), so re-read the geometry and re-aim until the line
+    // is inside the range on two reads 400 ms apart. Gives up (loudly) after
+    // 6 passes.
+    async function aimLine(page, range, what) {
+      for (let pass = 0; pass < 6; pass += 1) {
+        const g = await toolsGeometry(page);
+        const [lo, hi] = range(g);
+        assert.ok(hi - lo > 0, `${what}: expected room for the line, got ${hi - lo}px (${lo}..${hi})`);
+        if (g.line > lo && g.line < hi) {
+          await page.waitForTimeout(400);
+          const again = await toolsGeometry(page);
+          const [lo2, hi2] = range(again);
+          if (again.line > lo2 && again.line < hi2) return again;
+        } else {
+          await putLineAt(page, (lo + hi) / 2);
+          await page.waitForTimeout(400);
+        }
+      }
+      assert.fail(`${what}: could not hold the 55% line inside the target range`);
+    }
+    const railState = (page) =>
+      page.evaluate(() => ({
+        carriers: document.querySelectorAll('#chapter-rail a[aria-current="location"]').length,
+        active: document.querySelectorAll('#chapter-rail a.active').length,
+        label: (() => {
+          const a = document.querySelector('#chapter-rail a.active');
+          return a ? (a.getAttribute('aria-label') || a.textContent.trim()) : null;
+        })(),
+      }));
+
+    it('tools/ the gap between two cards lights the entry above the line, on exactly one aria-current link', async () => {
       const { context, page } = await openFull();
       try {
         await page.goto(`${site.url}/tools/index.html`, { waitUntil: 'networkidle' });
-        await scrollTop(page, '#hush-hush-snap-snap', 200);
+        await aimLine(page, (g) => [g.hhssTop, g.hhssBottom], 'inside the HHSS card');
         await waitForRail(page, 'inside hush-hush-snap-snap', 'Hush Hush Snap Snap');
         // Put the 55% trigger line in the middle of the gap between the cards.
-        const gap = await page.evaluate(() => {
-          const a = document.querySelector('#hush-hush-snap-snap').getBoundingClientRect();
-          const b = document.querySelector('#colophon').getBoundingClientRect();
-          const bottom = a.bottom + window.scrollY;
-          const top = b.top + window.scrollY;
-          const mid = (bottom + top) / 2;
-          window.scrollTo(0, mid - window.innerHeight * 0.55);
-          return top - bottom;
-        });
-        assert.ok(gap > 0, `expected a gap between the two cards, got ${gap}px`);
+        const g = await aimLine(page, (x) => [x.hhssBottom, x.colophonTop], 'the gap between the cards');
         await page.waitForTimeout(600);
-        const state = await page.evaluate(() => ({
-          carriers: document.querySelectorAll('#chapter-rail a[aria-current="location"]').length,
-          active: document.querySelectorAll('#chapter-rail a.active').length,
-        }));
+        assert.ok(
+          g.hhssBottom < g.line && g.line < g.colophonTop,
+          `the 55% line (${g.line}) is not between the HHSS card bottom (${g.hhssBottom}) and the Colophon top (${g.colophonTop})`,
+        );
+        const state = await railState(page);
         assert.equal(state.carriers, 1, 'exactly one rail entry should carry aria-current="location" in the gap');
         assert.equal(state.active, 1, 'exactly one rail entry should be .active in the gap');
+        assert.equal(state.label, 'Hush Hush Snap Snap', 'in the gap the last entry above the line is lit');
+      } finally {
+        await context.close();
+      }
+    });
+
+    it('tools/ a fresh load scrolled straight into the gap lights Hush Hush Snap Snap, not Top', async () => {
+      const { context, page } = await openFull();
+      try {
+        await page.goto(`${site.url}/tools/index.html`, { waitUntil: 'networkidle' });
+        // Nothing has lit HHSS yet: the load state is the first section's entry.
+        assert.equal((await railState(page)).label, 'Top', 'a fresh load rests on Top');
+        const g = await aimLine(page, (x) => [x.hhssBottom, x.colophonTop], 'the gap between the cards');
+        await page.waitForTimeout(600);
+        assert.ok(
+          g.hhssBottom < g.line && g.line < g.colophonTop,
+          `the 55% line (${g.line}) is not between the HHSS card bottom (${g.hhssBottom}) and the Colophon top (${g.colophonTop})`,
+        );
+        const state = await railState(page);
+        assert.equal(state.label, 'Hush Hush Snap Snap', 'the gap result depends on position, not on what was lit before');
+        assert.equal(state.carriers, 1);
+        assert.equal(state.active, 1);
+      } finally {
+        await context.close();
+      }
+    });
+
+    it('tools/ scrolling up from inside the HHSS card into the shelf padding above it lights Top', async () => {
+      const { context, page } = await openFull();
+      try {
+        await page.goto(`${site.url}/tools/index.html`, { waitUntil: 'networkidle' });
+        await aimLine(page, (g) => [g.hhssTop, g.hhssBottom], 'inside the HHSS card');
+        await waitForRail(page, 'inside hush-hush-snap-snap', 'Hush Hush Snap Snap');
+        // The padding between the hero's bottom (or the shelf's top, whichever
+        // is lower) and the HHSS card's top: the shelf is the innermost active
+        // section there, and it has no rail entry of its own.
+        const g = await aimLine(page, (x) => [Math.max(x.heroBottom, x.shelfTop), x.hhssTop], 'the shelf padding above the HHSS card');
+        await page.waitForTimeout(600);
+        assert.ok(
+          Math.max(g.heroBottom, g.shelfTop) < g.line && g.line < g.hhssTop,
+          `the 55% line (${g.line}) is not in the shelf padding above the HHSS card (${Math.max(g.heroBottom, g.shelfTop)}..${g.hhssTop})`,
+        );
+        const state = await railState(page);
+        assert.equal(state.label, 'Top', 'scrolling up out of the card into the padding must not leave Hush Hush Snap Snap lit');
+        assert.equal(state.carriers, 1);
+        assert.equal(state.active, 1);
       } finally {
         await context.close();
       }
@@ -1350,22 +1460,65 @@ describe('behavior (Playwright)', () => {
   });
 
   // Arrival helpers shared by the "deep links" and "split" groups below.
-  const HERO_IMAGES = [
+  //
+  // `load` has to fire late for these tests to mean anything: the old code
+  // lost the arrival jump because ScrollTrigger's start-up refresh (run on
+  // `load`) cancelled a smooth scroll still in flight. A hold that matches
+  // nothing makes a "delayed-load" test vacuous without any failure, so every
+  // delayed arrival asserts that something was held AND that `load` really
+  // fired after the hold (assertLoadWasLate). What is held:
+  //  - the two eager hero images of play/, and thedevice/'s own eager images;
+  //  - the two stylesheet-referenced fonts that every wing page requests
+  //    just after first layout (not the two preloaded ones: holding those
+  //    delays first layout and the arrival lands without the guard, 24 of 24).
+  //    tools/ loads no eager image, so these fonts are what hold its `load`
+  //    (measured: load at 66 ms unheld, 418 ms with these held).
+  // Whether the arrival guard is load-bearing depends on the scroll distance:
+  // on play/ it is (guard removed: 8 of 8 arrivals missed the section); on
+  // tools/#hush-hush-snap-snap, a short scroll, the animation finishes inside
+  // the hold, so a 400 ms hold on Tools proves the late-load path runs but
+  // does not by itself bite - the Play arrivals and the hold-release test do.
+  const DELAYED = [
     '**/pomagotchi/images/app/home-backyard-{603,1206}.webp',
     '**/thedevice/images/app/home-hub-{603,1206}.webp',
+    '**/assets/fonts/{jetbrains-mono-normal-400,newsreader-italic-400}.woff2',
+    // thedevice/ has its own images (it never loaded the home hero images, so
+    // its arrival test delayed nothing before this list named them).
+    '**/thedevice/images/{webb-deep,webb-nebula,pyramid}.webp',
+    '**/thedevice/images/glyph-*.webp',
+    '**/thedevice/images/app/pyramid-at-rest-775.webp',
   ];
+  const DELAY_MS = 400;
 
-  // A fresh context per load, with the two eager hero images held back
-  // 400 ms so `load` fires late (the condition that made the old code
-  // lose the arrival jump every time, not just on a bad roll).
+  // Hold DELAYED back DELAY_MS so `load` fires late (the condition that made
+  // the old code lose the arrival jump every time, not just on a bad roll).
+  // Returns the live count of held requests.
+  async function holdLoad(page) {
+    const held = { hits: 0 };
+    for (const pattern of DELAYED) {
+      await page.route(pattern, (route) => {
+        held.hits += 1;
+        setTimeout(() => route.continue().catch(() => {}), DELAY_MS);
+      });
+    }
+    return held;
+  }
+
+  // A delayed-load arrival must really have a late load: something was held
+  // AND the load event fired after the hold (not merely "a route matched").
+  // Called once the page has reached `load`.
+  async function assertLoadWasLate(page, held, label) {
+    assert.ok(held.hits > 0, `${label}: no request matched DELAYED - the delayed-load arrival delayed nothing (load at ${Math.round(await page.evaluate(() => performance.getEntriesByType('navigation')[0].loadEventStart))} ms)`);
+    const loadAt = await page.evaluate(() => performance.getEntriesByType('navigation')[0].loadEventStart);
+    assert.ok(loadAt >= DELAY_MS * 0.9, `${label}: load fired at ${Math.round(loadAt)} ms, before the ${DELAY_MS} ms hold ended`);
+  }
+
+  // A fresh context per load; with delay (the default) `load` fires late.
   async function arrive(path, { delay = true } = {}) {
     const { context, page } = await newPage(browser, site.url, { viewport: { width: 1366, height: 768 } });
-    if (delay) {
-      for (const pattern of HERO_IMAGES) {
-        await page.route(pattern, (route) => setTimeout(() => route.continue().catch(() => {}), 400));
-      }
-    }
+    const held = delay ? await holdLoad(page) : null;
     await page.goto(`${site.url}/${path}`, { waitUntil: 'load' });
+    if (held) await assertLoadWasLate(page, held, `arrive(${path})`);
     return { context, page };
   }
 
@@ -1397,18 +1550,21 @@ describe('behavior (Playwright)', () => {
       };
     }, id);
 
-  describe('deep links: arriving at a #fragment lands on the section', () => {
-    async function assertLanded(page, id, label) {
-      await settled(page);
-      const m = await measure(page, id);
-      assert.ok(m.y > 100, `${label}: scrollY ${m.y} - the page stayed at the top instead of reaching #${id}`);
-      assert.notEqual(m.pad, null, `${label}: html has no numeric scroll-padding-top`);
-      assert.ok(
-        Math.abs(m.top - m.pad) <= 16,
-        `${label}: #${id} top is ${m.top}px, scroll-padding-top is ${m.pad}px (scrollY ${m.y})`,
-      );
-    }
+  // The precise landing: the section's top sits at the page's
+  // scroll-padding-top (within 16 px). Direct and forwarded arrivals both
+  // use it.
+  async function assertLanded(page, id, label) {
+    await settled(page);
+    const m = await measure(page, id);
+    assert.ok(m.y > 100, `${label}: scrollY ${m.y} - the page stayed at the top instead of reaching #${id}`);
+    assert.notEqual(m.pad, null, `${label}: html has no numeric scroll-padding-top`);
+    assert.ok(
+      Math.abs(m.top - m.pad) <= 16,
+      `${label}: #${id} top is ${m.top}px, scroll-padding-top is ${m.pad}px (scrollY ${m.y})`,
+    );
+  }
 
+  describe('deep links: arriving at a #fragment lands on the section', () => {
     // The wings are pages now. #the-device and #books moved to play/;
     // the old #tools and #play (wing starts, mid-page on the one-page home)
     // are the tops of tools/ and play/, which a scroll-arrival test cannot
@@ -1435,9 +1591,9 @@ describe('behavior (Playwright)', () => {
     }
 
     it('the arrival hold is released afterwards: scroll-behavior is smooth again and in-page links glide', async () => {
-      const { context, page } = await arrive('tools/index.html#hush-hush-snap-snap');
+      const { context, page } = await arrive('play/index.html#books');
       try {
-        await assertLanded(page, 'hush-hush-snap-snap', 'tools/#hush-hush-snap-snap');
+        await assertLanded(page, 'books', 'play/#books');
         await page.waitForTimeout(300);
         const state = await page.evaluate(() => ({
           inline: document.documentElement.style.scrollBehavior,
@@ -1448,7 +1604,7 @@ describe('behavior (Playwright)', () => {
 
         const start = await page.evaluate(() => window.scrollY);
         // The chapter rail (visible from 1260 px wide) holds the in-page links.
-        await page.locator('#chapter-rail a[href="#colophon"]').click();
+        await page.locator('#chapter-rail a[href="#stickers"]').click();
         const samples = [];
         for (let t = 0; t < 600; t += 40) {
           samples.push(await page.evaluate(() => window.scrollY));
@@ -1458,7 +1614,7 @@ describe('behavior (Playwright)', () => {
         const end = samples[samples.length - 1];
         const lo = Math.min(start, end);
         const hi = Math.max(start, end);
-        assert.notEqual(end, start, 'clicking the #colophon rail link should scroll the page');
+        assert.notEqual(end, start, 'clicking the #stickers rail link should scroll the page');
         const between = new Set(samples.filter((y) => y > lo && y < hi));
         assert.ok(
           between.size >= 3,
@@ -1469,10 +1625,10 @@ describe('behavior (Playwright)', () => {
       }
     });
 
-    it('?static=1 control: tools/index.html?static=1#hush-hush-snap-snap lands the same way and stays at scroll-behavior auto', async () => {
-      const { context, page } = await arrive('tools/index.html?static=1#hush-hush-snap-snap');
+    it('?static=1 control: play/index.html?static=1#books lands the same way and stays at scroll-behavior auto', async () => {
+      const { context, page } = await arrive('play/index.html?static=1#books');
       try {
-        await assertLanded(page, 'hush-hush-snap-snap', '?static=1 #hush-hush-snap-snap');
+        await assertLanded(page, 'books', '?static=1 #books');
         const computed = await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior);
         assert.equal(computed, 'auto');
       } finally {
@@ -1523,7 +1679,7 @@ describe('behavior (Playwright)', () => {
         const doors = [...document.querySelectorAll('main#main .doors .door')];
         return doors.length === 3 && doors.every((d) => {
           const r = d.getBoundingClientRect();
-          return r.width > 0 && r.height > 0 && r.top >= 0 && r.left >= 0 && r.bottom <= window.innerHeight && r.right <= window.innerWidth;
+          return r.width > 0 && r.height > 0 && r.top >= 0 && r.left >= 0 && r.bottom <= window.innerHeight && r.right <= window.innerWidth && getComputedStyle(d).opacity === '1';
         });
       };
 
@@ -1552,6 +1708,9 @@ describe('behavior (Playwright)', () => {
                   d.top >= 0 && d.left >= 0 && d.bottom <= state.viewport.h && d.right <= state.viewport.w,
                   `door ${d.href} is not fully inside the ${state.viewport.w}x${state.viewport.h} first screen: top ${d.top}, bottom ${d.bottom}, left ${d.left}, right ${d.right}`,
                 );
+              }
+              for (const d of state.doors) {
+                assert.equal(d.opacity, '1', `door ${d.href} is not fully opaque in the first screen (opacity ${d.opacity})`);
               }
               assert.equal(state.h1, 1, 'the landing page should have exactly one h1');
               assert.deepEqual(errors, [], `page/console error(s):\n  ${errors.join('\n  ')}`);
@@ -1611,37 +1770,22 @@ describe('behavior (Playwright)', () => {
       // The forwarder replaces the document before load; goto() can be
       // interrupted by that navigation, so commit and then wait for the
       // destination instead.
-      async function arriveForwarded(pathAndHash, expectedPathname) {
+      async function arriveForwarded(pathAndHash, expectedPathname, { late = true } = {}) {
         const { context, page, errors } = await newPage(browser, site.url, { viewport: { width: 1366, height: 768 } });
-        for (const pattern of HERO_IMAGES) {
-          await page.route(pattern, (route) => setTimeout(() => route.continue().catch(() => {}), 400));
-        }
+        const held = await holdLoad(page);
         await page.goto(`${site.url}/${pathAndHash}`, { waitUntil: 'commit' }).catch(() => { /* interrupted by the forward */ });
         await page.waitForURL((u) => u.pathname === expectedPathname, { waitUntil: 'load', timeout: 10000 });
+        if (late) await assertLoadWasLate(page, held, `arriveForwarded(${pathAndHash})`);
         return { context, page, errors };
       }
 
-      const upperHalf = (page, id) =>
-        page.evaluate((target) => ({
-          y: window.scrollY,
-          top: document.getElementById(target).getBoundingClientRect().top,
-          half: window.innerHeight / 2,
-          hash: location.hash,
-        }), id);
-
       for (const [hash, pathname] of [['books', '/play/'], ['the-device', '/play/'], ['colophon', '/tools/']]) {
-        it(`index.html#${hash} -> ${pathname}#${hash}, section top in the upper half, on 3 delayed-load arrivals`, async () => {
+        it(`index.html#${hash} -> ${pathname}#${hash}, lands precisely on the section, on 3 delayed-load arrivals`, async () => {
           for (let i = 1; i <= 3; i += 1) {
             const { context, page, errors } = await arriveForwarded(`index.html#${hash}`, pathname);
             try {
-              await settled(page);
-              const m = await upperHalf(page, hash);
-              assert.equal(m.hash, `#${hash}`, `arrival ${i}: the hash should be kept`);
-              assert.ok(m.y > 100, `arrival ${i}: scrollY ${m.y} - the page stayed at the top instead of reaching #${hash}`);
-              assert.ok(
-                m.top >= -1 && m.top <= m.half,
-                `arrival ${i}: #${hash} top is ${m.top}px, outside the upper half of the viewport (0..${m.half}px; scrollY ${m.y})`,
-              );
+              assert.equal(await page.evaluate(() => location.hash), `#${hash}`, `arrival ${i}: the hash should be kept`);
+              await assertLanded(page, hash, `index.html#${hash} forwarded, arrival ${i}`);
               assert.deepEqual(errors, [], `arrival ${i}: page/console error(s):\n  ${errors.join('\n  ')}`);
             } finally {
               await context.close();
@@ -1658,7 +1802,7 @@ describe('behavior (Playwright)', () => {
           ['social', '/social/', ''],
         ];
         for (const [id, pathname, hash] of table) {
-          const { context, page } = await arriveForwarded(`index.html#${id}`, pathname);
+          const { context, page } = await arriveForwarded(`index.html#${id}`, pathname, { late: hash !== '' });
           try {
             const now = await page.evaluate(() => ({ pathname: location.pathname, hash: location.hash, search: location.search }));
             assert.deepEqual(now, { pathname, hash, search: '' }, `index.html#${id} should end at ${pathname}${hash}`);
@@ -1682,7 +1826,7 @@ describe('behavior (Playwright)', () => {
       });
 
       it('index.html#social ends on /social/ with no hash', async () => {
-        const { context, page } = await arriveForwarded('index.html#social', '/social/');
+        const { context, page } = await arriveForwarded('index.html#social', '/social/', { late: false });
         try {
           assert.equal(await page.evaluate(() => location.hash), '');
           assert.equal(await page.evaluate(() => document.body.dataset.wing), 'social');
@@ -1696,17 +1840,14 @@ describe('behavior (Playwright)', () => {
         try {
           const now = await page.evaluate(() => ({ search: location.search, hash: location.hash, motion: document.documentElement.dataset.motion }));
           assert.deepEqual(now, { search: '?static=1', hash: '#stickers', motion: 'static' });
-          await settled(page);
-          const m = await upperHalf(page, 'stickers');
-          assert.ok(m.y > 100, `scrollY ${m.y} - stayed at the top`);
-          assert.ok(m.top >= -1 && m.top <= m.half, `#stickers top is ${m.top}px, outside the upper half (0..${m.half}px)`);
+          await assertLanded(page, 'stickers', 'index.html?static=1#stickers forwarded');
         } finally {
           await context.close();
         }
       });
 
       it('index.html#about stays on the landing page', async () => {
-        const { context, page } = await arrive('index.html#about');
+        const { context, page } = await arrive('index.html#about', { delay: false });
         try {
           await page.waitForTimeout(1000); // long enough for a wrong forward to happen
           const now = await page.evaluate(() => ({ pathname: location.pathname, hash: location.hash, about: Boolean(document.getElementById('about')) }));

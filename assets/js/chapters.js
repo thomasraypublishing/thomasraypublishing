@@ -56,10 +56,17 @@ export function initChapters({ atmosphere, motion }) {
     for (let node = el; node && !active; node = node.parentElement) {
       active = railLinks.find((entry) => entry.target === node) ?? null;
     }
-    // A gap between rail targets inside main (the wing shelf between two
-    // cards) keeps the last lit entry; only the footer and anything outside
-    // main clears the rail.
-    if (!active && el && el.closest('main')) return;
+    // The active section has no rail target of its own. Inside main (the
+    // wing shelf's padding between two cards) the answer depends on position
+    // alone, never on which entry was lit before: light the LAST rail entry,
+    // in document order, whose target's top is at or above the 55% trigger
+    // line. Outside main (the footer) the rail clears.
+    if (!active && el && el.closest('main')) {
+      const line = window.innerHeight * 0.55;
+      for (const entry of railLinks) {
+        if (entry.target.getBoundingClientRect().top <= line) active = entry;
+      }
+    }
     railLinks.forEach((entry) => {
       const on = entry === active;
       entry.a.classList.toggle('active', on);

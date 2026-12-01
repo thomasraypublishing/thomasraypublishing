@@ -468,6 +468,15 @@ describe('craft (Playwright)', () => {
     // satisfied by `translate` + `rotate` together, each carrying that same
     // timing — see satisfiesBaseline above for why that split is
     // intentional, not a loss.
+    //
+    // Provenance note (2026-11-30, the home-page split): the per-page
+    // entries for index.html / play/ / tools/ / social/ were re-keyed by
+    // split_baseline.py from the pre-split home page's entries. Timings
+    // were carried over verbatim from the pre-split home-page rules and the
+    // wing-page shell entries (menu, rail, footer) were copied from the
+    // home page, not freshly recorded on a pre-craft commit; the two
+    // Play-hero specimen selectors were re-written from "#hero > ..." to
+    // "#play > div.wrap > ..." so the hero's inner wrap no longer needs an id.
     const fixturePath = path.join(__dirname, 'fixtures', 'transitions-baseline.json');
     const baseline = JSON.parse(fs.readFileSync(fixturePath, 'utf8'));
 
