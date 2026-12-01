@@ -615,7 +615,7 @@ h1, h2, h3, .lede { overflow-wrap: break-word; }
 
 
 /* ---------- Motion tokens + cross-document view transition ----------
-   The page hero receives the shared morph name; the home page assigns
+   The page hero receives the shared morph name; the wing page assigns
    the same name to the clicked card at activation time. Opt-in exists
    only when motion is allowed; suppression is the second guard. */
 :root {
@@ -630,7 +630,7 @@ h1, h2, h3, .lede { overflow-wrap: break-word; }
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
   /* Suppressed during a paw transition (assets/css/reveals.css) — the paw
-     only ever detects an inline view-transition-name (the home page's
+     only ever detects an inline view-transition-name (the wing page's
      specimen click), and this stylesheet rule would otherwise still
      name the pyramid button and layer the hero-work morph on top of it. */
   html:not(:active-view-transition-type(paw)) .pyramid-btn { view-transition-name: hero-work; }

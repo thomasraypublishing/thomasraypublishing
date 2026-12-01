@@ -56,6 +56,10 @@ export function initChapters({ atmosphere, motion }) {
     for (let node = el; node && !active; node = node.parentElement) {
       active = railLinks.find((entry) => entry.target === node) ?? null;
     }
+    // A gap between rail targets inside main (the wing shelf between two
+    // cards) keeps the last lit entry; only the footer and anything outside
+    // main clears the rail.
+    if (!active && el && el.closest('main')) return;
     railLinks.forEach((entry) => {
       const on = entry === active;
       entry.a.classList.toggle('active', on);

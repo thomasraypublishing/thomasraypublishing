@@ -26,10 +26,14 @@ jobs:
       - name: Assert App Store links point at the correct apps
         run: |
           set -e
-          assert() { grep -qF "$1" index.html || { echo "::error::Expected App Store link '$1' missing from index.html"; exit 1; }; }
-          assert 'apps.apple.com/us/app/pomagotchi/id6759592794'
-          assert 'apps.apple.com/us/app/the-device-cosmic-pyramid/id6759922897'
-          assert 'apps.apple.com/us/app/hush-hush-snap-snap/id6763808286'
+          assert() { grep -qF "$2" "$1" || { echo "::error::Expected App Store link '$2' missing from $1"; exit 1; }; }
+          assert index.html 'apps.apple.com/us/app/pomagotchi/id6759592794'
+          assert index.html 'apps.apple.com/us/app/the-device-cosmic-pyramid/id6759922897'
+          assert index.html 'apps.apple.com/us/app/hush-hush-snap-snap/id6763808286'
+          # The visible badges live on the wing pages since the home split.
+          assert play/index.html 'apps.apple.com/us/app/pomagotchi/id6759592794'
+          assert play/index.html 'apps.apple.com/us/app/the-device-cosmic-pyramid/id6759922897'
+          assert tools/index.html 'apps.apple.com/us/app/hush-hush-snap-snap/id6763808286'
           echo "All three App Store links verified."
 
   link-check:

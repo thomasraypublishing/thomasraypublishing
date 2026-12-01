@@ -70,6 +70,31 @@ test('routes.json covers every public route (tracked *.html, except tools/og-car
   );
 });
 
+test('robots.txt does not Disallow any route that the sitemap advertises', () => {
+  const robots = fs.readFileSync(path.join(ROOT, 'robots.txt'), 'utf8');
+  const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
+  const disallows = robots
+    .split('\n')
+    .map((l) => l.match(/^\s*Disallow:\s*(\S+)/i))
+    .filter(Boolean)
+    .map((m) => m[1]);
+  const locs = new Set(
+    [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname),
+  );
+  const offenders = [];
+  for (const route of routes) {
+    const urls = ['/' + route.path];
+    if (route.path.endsWith('index.html')) urls.push('/' + route.path.slice(0, -'index.html'.length));
+    for (const url of urls) {
+      if (!locs.has(url)) continue;
+      for (const rule of disallows) {
+        if (url.startsWith(rule)) offenders.push(`${url} blocked by Disallow: ${rule}`);
+      }
+    }
+  }
+  assert.deepEqual(offenders, [], 'robots.txt blocks a URL the sitemap lists as public');
+});
+
 describe('route rendering (Playwright)', () => {
   let site;
   let browser;

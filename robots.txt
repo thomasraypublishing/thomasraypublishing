@@ -1,6 +1,9 @@
 User-agent: *
 Allow: /
-Disallow: /tools/
+Disallow: /tools/tests/
+Disallow: /tools/qr/
+Disallow: /tools/transfer-hush/
+Disallow: /tools/og-card.html
 Disallow: /reset-password.html
 Disallow: /email-confirmed.html
 

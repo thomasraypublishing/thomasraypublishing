@@ -1,5 +1,5 @@
 /* ========================================================================
-   specimen.js — Specimen 03: the silent capture.
+   specimen.js — Specimen 01: the silent capture.
    Tap the Hush Hush Snap Snap viewfinder and a photograph slides out as
    a small polaroid — one of the publisher's own Pomeranians, captured
    the way the app intends: without a sound. A shuffle bag guarantees no
@@ -37,8 +37,8 @@ export function initCaptureSpecimen({ motion }) {
     return bag.pop();
   }
 
-  // Root-relative: this runs on /tools/ now, not on the root page it started on.
-  function srcFor(name) { return `/images/photos/opt/${name}.webp`; }
+  // Module-relative, so the site works from any mount point and page depth.
+  function srcFor(name) { return new URL(`../../images/photos/opt/${name}.webp`, import.meta.url).href; }
 
   // Keep the upcoming shot warm so the first tap develops instantly.
   let upcoming = nextShot();

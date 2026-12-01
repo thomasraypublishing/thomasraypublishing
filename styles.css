@@ -130,6 +130,9 @@ nav.top .wrap {
 /* The current wing: a heavier underline that stays put (a shape, not just a colour). */
 .navlinks a[aria-current="page"] { color: var(--ink); }
 .navlinks a[aria-current="page"]::after { transform: scaleX(1); height: 2px; background: var(--chapter-accent); }
+@media (forced-colors: active) {
+    .navlinks a[aria-current="page"] { text-decoration: underline 2px; text-underline-offset: .3em; }
+}
 @media (max-width: 720px) { .navlinks { display: none; } }
 
 /* -------- Hero -------- */
@@ -689,6 +692,7 @@ nav.top { z-index: 70; }
     font-family: 'Newsreader', Georgia, serif; font-style: italic;
     font-size: 0.875rem; color: var(--ink-3);
     padding: 6px 10px; text-align: end; white-space: nowrap;
+    min-height: 44px; display: flex; align-items: center; justify-content: flex-end;
     border-right: 1px solid var(--rule);
     transition: color .3s ease, border-color .3s ease;
 }
@@ -716,7 +720,7 @@ nav.top { z-index: 70; }
 .app-card .frame { will-change: transform; }
 
 /* ========================================
-   Specimen 03 — the silent capture
+   Specimen 01 — the silent capture
    ======================================== */
 .spec-hhss {
     grid-column: 1 / -1;
@@ -952,12 +956,6 @@ html[data-motion="full"] .door:active { scale: var(--press-scale); transition: s
     background: radial-gradient(70% 36% at 92% 0%, rgba(245, 176, 122, .09), transparent 70%),
                 radial-gradient(60% 30% at 4% 100%, rgba(242, 155, 180, .06), transparent 70%);
 }
-.wing--play .chapter-head .num { font-size: 3.5rem; line-height: .9; color: var(--ginger); }
-.wing--play .chapter-head .num span {
-    display: inline-block; margin-top: 14px; padding: 5px 14px;
-    border: 1px solid rgba(245, 176, 122, .45); border-radius: 999px;
-    background: rgba(245, 176, 122, .14); color: var(--ink);
-}
 .wing--play .stk { border-radius: 22px; }
 .wing--play .book .cover { border-radius: 4px 12px 12px 4px; }
 
@@ -1027,18 +1025,6 @@ html[data-motion="full"] .coming-tile { transition: rotate var(--press-out) var(
         linear-gradient(90deg, rgba(143, 168, 255, .06) 1px, transparent 1px);
     background-size: 48px 48px;
 }
-.wing--tools .chapter-head .num {
-    font-family: 'JetBrains Mono', ui-monospace, monospace; font-style: normal;
-    font-size: 2.25rem; letter-spacing: .02em; color: #8FA8FF; font-variant-numeric: tabular-nums;
-}
-.wing--tools .chapter-head .num span {
-    margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(143, 168, 255, .55);
-    color: var(--ink-2); letter-spacing: .14em; text-transform: uppercase; max-width: 9rem;
-}
-.wing--tools .chapter-head h2 { letter-spacing: -0.03em; }
-.wing--tools .chapter-head h2 em {
-    font-style: normal; color: #8FA8FF; box-shadow: inset 0 -0.1em 0 rgba(143, 168, 255, .4);
-}
 .app-card.colophon { --chapter-accent: #8FA8FF; }
 .app-card.colophon h2 em { color: #8FA8FF; }
 .app-card.colophon .mono { color: var(--ink-2); }
@@ -1091,18 +1077,12 @@ html[data-motion="full"] .coming-tile { transition: rotate var(--press-out) var(
 /* Social: the channel */
 .wing--social { --chapter-accent: #7FFF6B; }
 .wing--social::before { background-color: rgba(31, 10, 40, .66); }
-.wing--social .chapter-head .num {
-    font-family: 'JetBrains Mono', ui-monospace, monospace; font-style: normal;
-    font-size: 2.25rem; letter-spacing: -.02em; color: #7FFF6B;
-}
-.wing--social .chapter-head h2 em { color: #7FFF6B; }
 .channel {
-    max-width: 800px; margin-inline-start: 212px; overflow: hidden;
+    overflow: hidden;
     border: 1px solid #3A2A45; border-radius: 8px; background: #1F0A28; color: #F6F0E0;
     font-family: 'JetBrains Mono', ui-monospace, monospace;
     box-shadow: 0 28px 48px -28px rgba(0, 0, 0, .8), 0 0 0 1px rgba(127, 255, 107, .05);
 }
-@media (max-width: 720px) { .channel { margin-inline-start: 0; } }
 .channel__bar {
     display: flex; align-items: center; gap: 14px; padding: 10px 16px;
     background: #2A1036; border-bottom: 1px solid #3A2A45;

@@ -1268,6 +1268,35 @@ describe('behavior (Playwright)', () => {
       }
     });
 
+    it('tools/ the gap between two cards keeps exactly one aria-current rail entry', async () => {
+      const { context, page } = await openFull();
+      try {
+        await page.goto(`${site.url}/tools/index.html`, { waitUntil: 'networkidle' });
+        await scrollTop(page, '#hush-hush-snap-snap', 200);
+        await waitForRail(page, 'inside hush-hush-snap-snap', 'Hush Hush Snap Snap');
+        // Put the 55% trigger line in the middle of the gap between the cards.
+        const gap = await page.evaluate(() => {
+          const a = document.querySelector('#hush-hush-snap-snap').getBoundingClientRect();
+          const b = document.querySelector('#colophon').getBoundingClientRect();
+          const bottom = a.bottom + window.scrollY;
+          const top = b.top + window.scrollY;
+          const mid = (bottom + top) / 2;
+          window.scrollTo(0, mid - window.innerHeight * 0.55);
+          return top - bottom;
+        });
+        assert.ok(gap > 0, `expected a gap between the two cards, got ${gap}px`);
+        await page.waitForTimeout(600);
+        const state = await page.evaluate(() => ({
+          carriers: document.querySelectorAll('#chapter-rail a[aria-current="location"]').length,
+          active: document.querySelectorAll('#chapter-rail a.active').length,
+        }));
+        assert.equal(state.carriers, 1, 'exactly one rail entry should carry aria-current="location" in the gap');
+        assert.equal(state.active, 1, 'exactly one rail entry should be .active in the gap');
+      } finally {
+        await context.close();
+      }
+    });
+
     it('play/ leaving a card upward restores the Play wing palette and rail entry', async () => {
       const { context, page } = await openFull();
       try {
@@ -1639,6 +1668,19 @@ describe('behavior (Playwright)', () => {
         }
       });
 
+      it('changing the hash on an already-open landing page forwards too (hashchange)', async () => {
+        const { context, page } = await newPage(browser, site.url, { viewport: { width: 1366, height: 768 } });
+        try {
+          await page.goto(`${site.url}/index.html`, { waitUntil: 'networkidle' });
+          assert.equal(await page.evaluate(() => location.pathname), '/index.html');
+          await page.evaluate(() => { location.hash = '#books'; });
+          await page.waitForURL((u) => u.pathname === '/play/', { waitUntil: 'load', timeout: 10000 });
+          assert.equal(await page.evaluate(() => location.hash), '#books');
+        } finally {
+          await context.close();
+        }
+      });
+
       it('index.html#social ends on /social/ with no hash', async () => {
         const { context, page } = await arriveForwarded('index.html#social', '/social/');
         try {
@@ -1844,7 +1886,7 @@ describe('behavior (Playwright)', () => {
           );
           const state = await page.evaluate(() => ({
             polaroids: document.querySelectorAll('#hhss-polaroids .polaroid').length,
-            src: document.querySelector('#hhss-polaroids .polaroid img').getAttribute('src'),
+            src: new URL(document.querySelector('#hhss-polaroids .polaroid img').src).pathname,
             caption: document.querySelector('#hhss-polaroids .polaroid figcaption').textContent,
             status: document.getElementById('hhss-status').textContent,
             pathname: location.pathname,
