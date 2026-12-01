@@ -18,7 +18,8 @@ export function initCameo({ motion }) {
   function ensureEl() {
     if (el) return el;
     el = document.createElement('img');
-    el.src = 'images/opt/henry-cameo.webp';
+    // Root-relative: the cameo runs on pages at every depth (/, /play/, /tools/ ...).
+    el.src = '/images/opt/henry-cameo.webp';
     el.alt = '';
     el.setAttribute('aria-hidden', 'true');
     el.className = 'henry-cameo';

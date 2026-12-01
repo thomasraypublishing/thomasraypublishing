@@ -5,6 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
     <script src="assets/js/paw-head.js"></script>
+<script>
+// Old-link forwarder. The wings used to be sections of this page; a visitor
+// arriving at an old fragment (/#books, /#colophon ...) is sent to the page
+// that holds it now, keeping the query string and the fragment. replace()
+// leaves no history entry behind, so Back does not bounce through here.
+(function () {
+    'use strict';
+    var WING_PAGE = {
+        play: 'play/', apps: 'play/', pomagotchi: 'play/', 'the-device': 'play/', books: 'play/', stickers: 'play/',
+        tools: 'tools/', 'hush-hush-snap-snap': 'tools/', colophon: 'tools/',
+        social: 'social/'
+    };
+    var id = location.hash.slice(1);
+    if (!id || !Object.prototype.hasOwnProperty.call(WING_PAGE, id)) { return; }
+    var page = WING_PAGE[id];
+    var own = page.slice(0, -1);
+    location.replace(page + location.search + (id === own ? '' : '#' + id));
+})();
+</script>
     <title>Thomas Ray Publishing LLC &mdash; Games, Tools, Books &amp; Art</title>
     <meta name="description" content="Thomas Ray Publishing LLC is an independent publisher of games, tools, illustrated books, art collections and iMessage sticker packs, including Pomagotchi, The Device and Hush Hush Snap Snap.">
     <meta name="author" content="Thomas Ray Publishing LLC">
@@ -139,9 +158,9 @@
             <span class="small">Est. Indie</span>
         </a>
         <div class="navlinks">
-            <a href="#play">Play</a>
-            <a href="#tools">Tools</a>
-            <a href="#social">Social</a>
+            <a href="play/">Play</a>
+            <a href="tools/">Tools</a>
+            <a href="social/">Social</a>
             <a href="#about">About</a>
             <a href="mailto:contact@thomasraypublishing.com">Contact</a>
         </div>
@@ -164,9 +183,9 @@
 
 <div class="menu-overlay" id="menu-overlay">
     <div class="close-hint">Esc to close</div>
-    <a href="#play"><em>I</em> &mdash; Play</a>
-    <a href="#tools"><em>II</em> &mdash; Tools</a>
-    <a href="#social"><em>III</em> &mdash; Social</a>
+    <a href="play/"><em>I</em> &mdash; Play</a>
+    <a href="tools/"><em>II</em> &mdash; Tools</a>
+    <a href="social/"><em>III</em> &mdash; Social</a>
     <a href="#about"><em>IV</em> &mdash; About</a>
     <a href="mailto:contact@thomasraypublishing.com">Contact</a>
     <div class="menu-foot">
@@ -177,15 +196,9 @@
     </div>
 </div>
 
-<nav id="chapter-rail" aria-label="Chapters">
-    <a href="#hero" data-world="hero" aria-label="Top">&#9678;</a>
-    <a href="#play" data-world="pom" aria-label="I, Play">I</a>
-    <a href="#tools" data-world="hhss" aria-label="II, Tools">II</a>
-    <a href="#social" data-world="social" aria-label="III, Social">III</a>
-    <a href="#about" data-world="editorial" aria-label="IV, About">IV</a>
-</nav>
+<main id="main">
 
-<header class="hero" id="hero" data-world="hero">
+<header class="hero hero--landing" id="hero" data-world="hero">
     <div class="wrap">
         <div class="eyebrow">
             <div class="line" aria-hidden="true"></div>
@@ -202,414 +215,27 @@
         </p>
 
         <nav class="doors" aria-label="Catalog wings">
-            <a class="door door--play" href="#play">
-                <span class="door__top"><span class="door__num" aria-hidden="true">I</span><span class="door__arrow" aria-hidden="true">&darr;</span></span>
+            <a class="door door--play" href="play/">
+                <span class="door__top"><span class="door__num" aria-hidden="true">I</span><span class="door__arrow" aria-hidden="true">&rarr;</span></span>
                 <span class="door__name">Play</span>
                 <span class="door__line">Games, books and stickers.</span>
                 <span class="door__list">Pomagotchi &middot; The Device &middot; Ant Garden &middot; four books &middot; five packs</span>
             </a>
-            <a class="door door--tools" href="#tools">
-                <span class="door__top"><span class="door__num" aria-hidden="true">II</span><span class="door__arrow" aria-hidden="true">&darr;</span></span>
+            <a class="door door--tools" href="tools/">
+                <span class="door__top"><span class="door__num" aria-hidden="true">II</span><span class="door__arrow" aria-hidden="true">&rarr;</span></span>
                 <span class="door__name">Tools</span>
                 <span class="door__line">Quiet, exact things for real work.</span>
                 <span class="door__list">Hush Hush Snap Snap &middot; Colophon</span>
             </a>
-            <a class="door door--social" href="#social">
-                <span class="door__top"><span class="door__num" aria-hidden="true">III</span><span class="door__arrow" aria-hidden="true">&darr;</span></span>
+            <a class="door door--social" href="social/">
+                <span class="door__top"><span class="door__num" aria-hidden="true">III</span><span class="door__arrow" aria-hidden="true">&rarr;</span></span>
                 <span class="door__name">Social</span>
                 <span class="door__line">Talk first, match later.</span>
                 <span class="door__list">Trade RC <span class="door__age">18+</span></span>
             </a>
         </nav>
-
-        <div class="specimens-label mono">Out now</div>
-        <div class="specimens">
-            <a class="specimen spec-pom" href="pomagotchi/">
-                <div class="meta">
-                    <div>
-                        <div class="mono">App &middot; Specimen 01</div>
-                        <div class="title"><em>Pomagotchi</em></div>
-                        <div class="tag">Your virtual Pomeranian.</div>
-                    </div>
-                    <div class="desc">
-                        Feed, play, and level your Pom from 1 &rarr; 33. Dog shows, AR teleport,
-                        and on-device Apple Intelligence dialogue.
-                    </div>
-                    <div class="cta">
-                        <span>Enter the Pom Pen</span>
-                        <span class="arrow" aria-hidden="true">&rarr;</span>
-                    </div>
-                </div>
-                <div class="stage" id="pom-stage">
-                    <img class="cap" src="pomagotchi/images/app/home-backyard-603.webp" srcset="pomagotchi/images/app/home-backyard-603.webp 603w, pomagotchi/images/app/home-backyard-1206.webp 1206w" sizes="(max-width: 700px) 200px, 260px" width="603" height="1311" alt="Pomagotchi home screen: Biscuit the pom in the backyard with hunger, happiness, energy and clean meters">
-                </div>
-            </a>
-
-            <a class="specimen spec-dev" href="thedevice/" id="device-specimen">
-                <div class="meta">
-                    <div>
-                        <div class="mono">App &middot; Specimen 02</div>
-                        <div class="title" style="color:var(--ink)"><em>The Device</em></div>
-                        <div class="tag">A cosmic fortune pyramid.</div>
-                    </div>
-                    <div class="desc">
-                        On-device horoscopes shaped by moon phase, weather, and numerology.
-                        Tap the pyramid for a reading.
-                    </div>
-                    <p class="fineprint">For entertainment only. Readings are not advice or predictions.</p>
-                    <div class="cta">
-                        <span>Ask the stars</span>
-                        <span class="arrow" aria-hidden="true">&rarr;</span>
-                    </div>
-                </div>
-                <div class="stage" id="device-stage">
-                    <div class="stars" aria-hidden="true"></div>
-                    <img class="cap" src="thedevice/images/app/home-hub-603.webp" srcset="thedevice/images/app/home-hub-603.webp 603w, thedevice/images/app/home-hub-1206.webp 1206w" sizes="(max-width: 700px) 200px, 260px" width="603" height="1311" alt="The Device home hub: Daily Challenge, Cosmic Readings, Cosmic Profile and Cosmic Compass tiles on a starfield">
-                    <div class="click-hint">Tap to divine</div>
-                    <div class="fortune" id="fortune-text">Press the glass.</div>
-                </div>
-            </a>
-
-            <a class="specimen spec-hhss" href="hush-hush-snap-snap/" id="hhss-specimen">
-                <div class="meta">
-                    <div>
-                        <div class="mono">App &middot; Specimen 03</div>
-                        <div class="title"><em>Hush Hush Snap Snap</em></div>
-                        <div class="tag">The quiet one.</div>
-                    </div>
-                    <div class="desc">
-                        A camera that never makes a sound &mdash; built for the moments a
-                        shutter click would ruin. Press the shutter and see what it caught.
-                    </div>
-                    <div class="cta">
-                        <span>Press the shutter</span>
-                        <span class="arrow" aria-hidden="true">&rarr;</span>
-                    </div>
-                </div>
-                <div class="stage" id="hhss-stage">
-                    <img class="vf-photo" src="hush-hush-snap-snap/images/photos/hero-pom-800.webp" width="800" height="533" loading="lazy" decoding="async" alt="A photograph of a Pomeranian asleep in a backpack, carried on someone's back in afternoon sun">
-                    <div class="viewfinder" aria-hidden="true">
-                        <span class="vf-line v1"></span><span class="vf-line v2"></span>
-                        <span class="vf-line h1"></span><span class="vf-line h2"></span>
-                        <span class="vf-corner tl"></span><span class="vf-corner tr"></span>
-                        <span class="vf-corner bl"></span><span class="vf-corner br"></span>
-                    </div>
-                    <div class="click-hint">Tap to capture &mdash; silently</div>
-                    <div class="polaroids" id="hhss-polaroids"></div>
-                    <span class="visually-hidden" id="hhss-status" role="status"></span>
-                </div>
-            </a>
-        </div>
-
     </div>
 </header>
-
-<main id="main">
-
-<section class="chapter wing wing--play" id="play" data-world="pom" aria-labelledby="play-title">
-    <span id="apps"></span>
-    <div class="wrap">
-        <div class="chapter-head">
-            <div class="num">I<span>Play</span></div>
-            <div>
-                <h2 id="play-title">Small worlds<br>to <em>keep you company</em>.</h2>
-                <div class="blurb">
-                    Games and curiosities &mdash; a fluffy friend, a pyramid that reads the sky,
-                    and a colony on the way. Then the bookshelf and the sticker drawer.
-                </div>
-            </div>
-        </div>
-
-        <article class="app-card" id="pomagotchi" data-world="pom">
-            <div class="copy">
-                <div class="mono">App I &middot; iOS</div>
-                <h3>Pomagotchi <em>&mdash; a virtual Pom.</em></h3>
-                <p class="lede">Adopt, feed, play, and bond with your very own virtual Pomeranian in the world of Thomas Ray Publishing.</p>
-                <ul class="features">
-                    <li><span>Raise, feed, and bond with your own virtual Pom</span></li>
-                    <li><span>Level 1 &rarr; 33 through mini-games, daily care, and trophies</span></li>
-                    <li><span>Dog Shows: Regional, State, National, International</span></li>
-                    <li><span>Teleport to AR &mdash; save Pom photos to your gallery</span></li>
-                    <li><span>On-device Apple Intelligence dialogue &amp; Photo Booth</span></li>
-                    <li><span>Puff Pop! match-3, 999 levels, Siri Shortcuts, iCloud sync</span></li>
-                </ul>
-                <a class="card-more" href="pomagotchi/">Visit the Pomagotchi page <span aria-hidden="true">&rarr;</span></a>
-                <div class="actions">
-                    <a href="https://apps.apple.com/us/app/pomagotchi/id6759592794" class="app-store-badge" target="_blank" rel="noopener" aria-label="Download Pomagotchi on the App Store">
-                        <svg class="apple" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.365 1.43c0 1.14-.43 2.25-1.2 3.06-.81.88-2.14 1.56-3.25 1.47-.14-1.1.4-2.24 1.16-3.03.85-.88 2.29-1.56 3.29-1.5zM21 17.28c-.37.85-.55 1.23-1.04 1.98-.68 1.04-1.64 2.34-2.83 2.35-1.06.01-1.33-.69-2.77-.68-1.44.01-1.74.69-2.8.68-1.19-.01-2.1-1.18-2.78-2.22-1.9-2.92-2.1-6.34-.93-8.16.83-1.29 2.14-2.05 3.37-2.05 1.26 0 2.05.69 3.09.69 1.01 0 1.62-.69 3.08-.69 1.1 0 2.27.6 3.1 1.64-2.73 1.5-2.29 5.39.51 6.46z"/></svg>
-                        <div class="lbl"><span class="t">Download on the</span><span class="b">App Store</span></div>
-                    </a>
-                    <div class="policy-links">
-                        <a href="privacy.html">Privacy</a>
-                        <a href="terms.html">Terms</a>
-                        <a href="support.html">Support</a>
-                    </div>
-                </div>
-            </div>
-            <div class="screen">
-                <div class="screen-bg-pom">
-                    <div class="frame frame--capture">
-                        <img src="pomagotchi/images/app/home-backyard-603.webp" srcset="pomagotchi/images/app/home-backyard-603.webp 603w, pomagotchi/images/app/home-backyard-1206.webp 1206w" sizes="(max-width: 520px) 300px, 340px" width="603" height="1311" alt="Pomagotchi home screen: Biscuit the pom in the backyard with hunger, happiness, energy and clean meters" loading="lazy" decoding="async">
-                    </div>
-                </div>
-            </div>
-        </article>
-
-        <article class="app-card reverse device" id="the-device" data-world="device">
-            <div class="screen">
-                <div class="screen-bg-device">
-                    <div class="frame frame--capture">
-                        <img src="thedevice/images/app/home-hub-603.webp" srcset="thedevice/images/app/home-hub-603.webp 603w, thedevice/images/app/home-hub-1206.webp 1206w" sizes="(max-width: 520px) 300px, 340px" width="603" height="1311" alt="The Device home hub: Daily Challenge, Cosmic Readings, Cosmic Profile and Cosmic Compass tiles on a starfield" loading="lazy" decoding="async">
-                    </div>
-                </div>
-            </div>
-            <div class="copy">
-                <div class="mono">App II &middot; iOS</div>
-                <h3>The Device <em style="color:var(--cosmos-2)">&mdash; Cosmic Pyramid.</em></h3>
-                <p class="lede">A mystical fortune telling experience. Gaze into the triangular glass brick and receive predictions from beyond the stars.</p>
-                <ul class="features">
-                    <li><span>On-device readings written by Apple Intelligence</span></li>
-                    <li><span>Western &amp; Chinese zodiac, Life Path numerology</span></li>
-                    <li><span>Moon phase, weather, season, and location shape each reading</span></li>
-                    <li><span>Live Activities &amp; Dynamic Island during readings</span></li>
-                    <li><span>Home-screen widget: moon phase, streak, horoscope</span></li>
-                    <li><span>3-layer parallax starfield with cathedral-reverb engine</span></li>
-                </ul>
-                <p class="fineprint fineprint--card">For entertainment only. Readings are not advice or predictions.</p>
-                <a class="card-more" href="thedevice/">Visit The Device page <span aria-hidden="true">&rarr;</span></a>
-                <div class="actions">
-                    <a href="https://apps.apple.com/us/app/the-device-cosmic-pyramid/id6759922897" class="app-store-badge" target="_blank" rel="noopener" aria-label="Download The Device on the App Store">
-                        <svg class="apple" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.365 1.43c0 1.14-.43 2.25-1.2 3.06-.81.88-2.14 1.56-3.25 1.47-.14-1.1.4-2.24 1.16-3.03.85-.88 2.29-1.56 3.29-1.5zM21 17.28c-.37.85-.55 1.23-1.04 1.98-.68 1.04-1.64 2.34-2.83 2.35-1.06.01-1.33-.69-2.77-.68-1.44.01-1.74.69-2.8.68-1.19-.01-2.1-1.18-2.78-2.22-1.9-2.92-2.1-6.34-.93-8.16.83-1.29 2.14-2.05 3.37-2.05 1.26 0 2.05.69 3.09.69 1.01 0 1.62-.69 3.08-.69 1.1 0 2.27.6 3.1 1.64-2.73 1.5-2.29 5.39.51 6.46z"/></svg>
-                        <div class="lbl"><span class="t">Download on the</span><span class="b">App Store</span></div>
-                    </a>
-                    <div class="policy-links">
-                        <a href="privacy.html#the-device">Privacy</a>
-                        <a href="terms.html#the-device">Terms</a>
-                        <a href="support.html#the-device-faq">Support</a>
-                    </div>
-                </div>
-            </div>
-        </article>
-
-        <div class="coming-row">
-            <article class="coming-tile">
-                <div class="mono">Game &middot; Coming soon</div>
-                <h3>Aunt Martha&rsquo;s Ant Garden</h3>
-                <p>A living colony in your hands.</p>
-                <a class="coming-tile__link" href="ant-garden/">See the garden <span aria-hidden="true">&rarr;</span></a>
-            </article>
-            <article class="coming-tile">
-                <div class="mono">Game &middot; In development</div>
-                <h3>Nanometer</h3>
-                <p>A slow-burn journal game.</p>
-            </article>
-        </div>
-    </div>
-
-    <section class="wing-sub" id="books" data-world="editorial">
-        <div class="wrap">
-            <div class="sub-head">
-                <div class="mono">Books &amp; Art Volumes</div>
-                <div>
-                    <h3>Four titles &mdash; two <em>adventures</em>,<br>two art collections.</h3>
-                    <div class="blurb">
-                        Illustrated children's tales starring a brave Pomeranian, alongside
-                        curated visual volumes exploring color and form.
-                    </div>
-                </div>
-            </div>
-
-            <div class="catalog">
-                <a class="book" href="https://a.co/d/05y3gYO0" target="_blank" rel="noopener">
-                    <div class="cover"><img src="images/opt/adventure-pom.webp" width="640" height="467" loading="lazy" decoding="async" alt="Adventure Pom! Captain Henry Gingersnaps cover"></div>
-                    <div class="meta">
-                        <div class="num">Title &middot; 01 &middot; 2026</div>
-                        <h4>Adventure Pom! <br>Captain Henry Gingersnaps</h4>
-                        <div class="by">by Sean Dryden &amp; Jerry Seguin</div>
-                        <p>A swashbuckling tale across the high seas with Captain Henry Gingersnaps, a brave little Pomeranian.</p>
-                        <span class="buy">Buy on Amazon &rarr;</span>
-                    </div>
-                </a>
-
-                <a class="book" href="https://a.co/d/0dqSnOU4" target="_blank" rel="noopener">
-                    <div class="cover"><img src="images/opt/fluffy-thoughts.webp" width="640" height="636" loading="lazy" decoding="async" alt="Fluffy Thoughts cover"></div>
-                    <div class="meta">
-                        <div class="num">Title &middot; 02 &middot; 2026</div>
-                        <h4>Fluffy Thoughts</h4>
-                        <div class="by">by Sean Dryden</div>
-                        <p>A Pomeranian activity journal &mdash; creative prompts and delightful activities starring Henry, Harper, and Bear.</p>
-                        <span class="buy">Buy on Amazon &rarr;</span>
-                    </div>
-                </a>
-
-                <a class="book" href="https://a.co/d/02FaZKXb" target="_blank" rel="noopener">
-                    <div class="cover"><img src="images/opt/100-xiv.webp" width="640" height="837" loading="lazy" decoding="async" alt="100 XIV cover"></div>
-                    <div class="meta">
-                        <div class="num">Title &middot; 03 &middot; 2026</div>
-                        <h4>100 XIV</h4>
-                        <div class="by">by Jerry Seguin &amp; Sean Dryden</div>
-                        <p>A curated visual collection exploring form, composition, and artistic expression in one hundred works.</p>
-                        <span class="buy">Buy on Amazon &rarr;</span>
-                    </div>
-                </a>
-
-                <a class="book" href="https://a.co/d/05cxxosX" target="_blank" rel="noopener">
-                    <div class="cover"><img src="images/opt/100-ryb.webp" width="640" height="965" loading="lazy" decoding="async" alt="100 RYB cover"></div>
-                    <div class="meta">
-                        <div class="num">Title &middot; 04 &middot; 2026</div>
-                        <h4>100 RYB</h4>
-                        <div class="by">by Jerry Seguin</div>
-                        <p>Color studied through the Red-Yellow-Blue model &mdash; one hundred vibrant works on the foundational palette.</p>
-                        <span class="buy">Buy on Amazon &rarr;</span>
-                    </div>
-                </a>
-            </div>
-            </div>
-    </section>
-
-    <section class="wing-sub" id="stickers" data-world="editorial">
-        <div class="wrap">
-            <div class="sub-head">
-                <div class="mono">Sticker Packs</div>
-                <div>
-                    <h3>iMessage packs<br>for <em>everyday</em> delight.</h3>
-                    <div class="blurb">Five packs on the iOS App Store. Press one.</div>
-                </div>
-            </div>
-
-            <div class="stickers">
-                <a class="stk" href="https://apps.apple.com/us/app/captain-henry-gingersnaps/id1154389474" target="_blank" rel="noopener">
-                    <div class="icn"><img src="images/opt/sticker-captainhenry.webp" width="480" height="360" loading="lazy" decoding="async" alt="Captain Henry Gingersnaps sticker pack icon"></div>
-                    <div class="name">Captain Henry<br>Gingersnaps</div>
-                    <div class="plat">iMessage &middot; Pack 01</div>
-                </a>
-                <a class="stk" href="https://apps.apple.com/us/app/wigstaglam/id1257484846" target="_blank" rel="noopener">
-                    <div class="icn"><img src="images/opt/sticker-wigstaglam.webp" width="480" height="360" loading="lazy" decoding="async" alt="Wigstaglam sticker pack icon"></div>
-                    <div class="name">Wigstaglam</div>
-                    <div class="plat">iMessage &middot; Pack 02</div>
-                </a>
-                <a class="stk" href="https://apps.apple.com/us/app/the-fear-of/id1223865077" target="_blank" rel="noopener">
-                    <div class="icn"><img src="images/opt/sticker-fearof.webp" width="480" height="360" loading="lazy" decoding="async" alt="The Fear Of sticker pack icon"></div>
-                    <div class="name">The Fear Of</div>
-                    <div class="plat">iMessage &middot; Pack 03</div>
-                </a>
-                <a class="stk" href="https://apps.apple.com/us/app/magic-b-ball/id1163553465" target="_blank" rel="noopener">
-                    <div class="icn"><img src="images/opt/sticker-magicbball.webp" width="480" height="480" loading="lazy" decoding="async" alt="Magic B-Ball sticker pack icon"></div>
-                    <div class="name">Magic B-Ball</div>
-                    <div class="plat">iMessage &middot; Pack 04</div>
-                </a>
-                <a class="stk" href="https://apps.apple.com/us/app/100-stk/id1155768710" target="_blank" rel="noopener">
-                    <div class="icn"><img src="images/opt/sticker-100stk.webp" width="480" height="360" loading="lazy" decoding="async" alt="100 STK sticker pack icon"></div>
-                    <div class="name">100 STK</div>
-                    <div class="plat">iMessage &middot; Pack 05</div>
-                </a>
-            </div>
-            </div>
-    </section>
-</section>
-
-<section class="chapter wing wing--tools" id="tools" data-world="tools" aria-labelledby="tools-title">
-    <div class="wrap">
-        <div class="chapter-head">
-            <div class="num">II<span>Tools</span></div>
-            <div>
-                <h2 id="tools-title">Quiet, <em>exact</em> things<br>for real work.</h2>
-                <div class="blurb">
-                    A camera that never makes a sound, and bookkeeping for a business of one.
-                    Both keep your data on your own devices.
-                </div>
-            </div>
-        </div>
-
-        <article class="app-card hhss" id="hush-hush-snap-snap" data-world="hhss">
-            <div class="copy">
-                <div class="mono">App III &middot; iOS</div>
-                <h3>Hush Hush<br>Snap Snap <em>&mdash; silent camera.</em></h3>
-                <div class="shutter-line" aria-hidden="true"></div>
-                <p class="lede">A silent-capture camera for the moments a shutter sound would ruin. Pets, wildlife, theaters, ceremonies &mdash; capture cleanly. Control completely.</p>
-                <ul class="features">
-                    <li><span>Three independent cue toggles &mdash; visual, haptic, and audio each on or off separately</span></li>
-                    <li><span>Show Mode and Dark Ride Mode for concerts and dark rooms &mdash; free</span></li>
-                    <li><span>Launch from the Lock Screen &mdash; Camera Control, AirPods stem click, Volume Down</span></li>
-                    <li><span>Rule-of-thirds grid, horizon level, and Steady Snap with live stillness indicator</span></li>
-                    <li><span>Hushed Pro: smile and palm triggers, Auto Snap, Manual Mode, RAW and ProRAW, night modes, Cinematic video</span></li>
-                    <li><span>Ultra Snapped: adds the Snappy Kit &mdash; on-device tools from Text Grab to Transfer Hush</span></li>
-                </ul>
-                <a class="card-more" href="hush-hush-snap-snap/">Visit the Hush Hush page <span aria-hidden="true">&rarr;</span></a>
-                <div class="actions">
-                    <a href="https://apps.apple.com/us/app/hush-hush-snap-snap/id6763808286" class="app-store-badge" target="_blank" rel="noopener" aria-label="Download Hush Hush Snap Snap on the App Store">
-                        <svg class="apple" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.365 1.43c0 1.14-.43 2.25-1.2 3.06-.81.88-2.14 1.56-3.25 1.47-.14-1.1.4-2.24 1.16-3.03.85-.88 2.29-1.56 3.29-1.5zM21 17.28c-.37.85-.55 1.23-1.04 1.98-.68 1.04-1.64 2.34-2.83 2.35-1.06.01-1.33-.69-2.77-.68-1.44.01-1.74.69-2.8.68-1.19-.01-2.1-1.18-2.78-2.22-1.9-2.92-2.1-6.34-.93-8.16.83-1.29 2.14-2.05 3.37-2.05 1.26 0 2.05.69 3.09.69 1.01 0 1.62-.69 3.08-.69 1.1 0 2.27.6 3.1 1.64-2.73 1.5-2.29 5.39.51 6.46z"/></svg>
-                        <div class="lbl"><span class="t">Download on the</span><span class="b">App Store</span></div>
-                    </a>
-                    <div class="policy-links">
-                        <a href="hush-hush-snap-snap/privacy.html">Privacy</a>
-                        <a href="hush-hush-snap-snap/terms.html">Terms</a>
-                        <a href="support.html">Support</a>
-                    </div>
-                </div>
-            </div>
-            <div class="screen">
-                <div class="screen-bg-hhss">
-                    <div class="frame">
-                        <img src="images/opt/HHSS_03_triggers_6.5_1284x2778.webp" width="720" height="1558" loading="lazy" decoding="async" alt="Hush Hush Snap Snap camera interface showing smile-trigger controls">
-                    </div>
-                </div>
-            </div>
-        </article>
-
-        <article class="app-card reverse colophon" id="colophon" data-world="tools">
-            <div class="screen">
-                <div class="ledger" aria-hidden="true">
-                    <div class="ledger__bar"><span>Sample ledger</span><span>USD</span></div>
-                    <div class="ledger__row ledger__row--head"><span>Entry</span><span>Amount</span></div>
-                    <div class="ledger__row"><span>Printer paper</span><span>24.18</span></div>
-                    <div class="ledger__row"><span>Studio coffee</span><span>4.75</span></div>
-                    <div class="ledger__row"><span>Shipping tape</span><span>9.60</span></div>
-                </div>
-            </div>
-            <div class="copy">
-                <div class="mono">Tool &middot; Coming soon &middot; iPhone, iPad, Mac, Apple Watch</div>
-                <h3>Colophon <em>&mdash; the books, kept.</em></h3>
-                <p class="lede">Bookkeeping and tax prep for a business of one &mdash; built for independent publishers, authors and other very small US businesses.</p>
-                <h4 class="how-label">How it works</h4>
-                <ol class="steps" role="list">
-                    <li><span class="steps__n" aria-hidden="true">1</span><span><strong>Capture.</strong> Enter an expense, scan a receipt, or log a trip.</span></li>
-                    <li><span class="steps__n" aria-hidden="true">2</span><span><strong>Review.</strong> See your expenses, mileage and deductions in one place.</span></li>
-                    <li><span class="steps__n" aria-hidden="true">3</span><span><strong>Export.</strong> Hand your tax preparer a Schedule C summary and a mileage report.</span></li>
-                </ol>
-                <p class="fineprint fineprint--card">Colophon organises your records. It is not tax, legal or accounting advice.</p>
-                <a class="card-more" href="apps/colophon/">Visit the Colophon page <span aria-hidden="true">&rarr;</span></a>
-            </div>
-        </article>
-    </div>
-</section>
-
-<section class="chapter wing wing--social" id="social" data-world="social" aria-labelledby="social-title">
-    <div class="wrap">
-        <div class="chapter-head">
-            <div class="num">III<span>Social</span></div>
-            <div>
-                <h2 id="social-title">Talk first.<br><em>Match</em> later.</h2>
-            </div>
-        </div>
-
-        <div class="channel">
-            <div class="channel__bar" aria-hidden="true">
-                <span class="channel__dots"><i></i><i></i><i></i></span>
-                <span class="channel__title">#trade-rc</span>
-            </div>
-            <div class="channel__log">
-                <p class="log log--sys"><span aria-hidden="true">*** </span>Now joining #trade-rc</p>
-                <p class="log"><span class="nick"><span aria-hidden="true">&lt;</span>trade-rc<span aria-hidden="true">&gt;</span></span> Gay chat rooms and daily matches. Talk first, match later.</p>
-                <p class="log"><span class="nick"><span aria-hidden="true">&lt;</span>trade-rc<span aria-hidden="true">&gt;</span></span> Public beta on TestFlight for iPhone and Mac. Adults only.<span class="cursor" aria-hidden="true"></span></p>
-            </div>
-            <div class="channel__foot">
-                <span class="age-badge">18+</span>
-                <a class="chan-link" href="trade-rc/">Enter #trade-rc <span class="arrow" aria-hidden="true">&rarr;</span></a>
-            </div>
-        </div>
-    </div>
-</section>
 
 <section class="chapter" id="about" data-world="editorial">
     <div class="wrap">
@@ -633,13 +259,6 @@
                     children's books to art collections and interactive apps, we craft
                     experiences that spark joy and imagination.
                 </p>
-                <p>
-                    Rooted in a love for Pomeranians, art, and storytelling, our catalog
-                    spans the playful adventures of Captain Henry Gingersnaps, curated
-                    visual art collections, games like <em>Pomagotchi</em> and <em>The Device</em>,
-                    the silent camera <em>Hush Hush Snap Snap</em>, and a lineup of iMessage sticker packs
-                    for everyday delight.
-                </p>
 
                 <div class="about-stats">
                     <div class="stat"><div class="n" data-count="04">04</div><div class="l">Published titles</div></div>
@@ -648,17 +267,9 @@
                     <div class="stat"><div class="n" data-count="33">33</div><div class="l">Pomagotchi levels</div></div>
                 </div>
             </div>
-
-            <div class="about-collage" aria-hidden="true">
-                <div class="tag mono">Archive &middot; Selected Works</div>
-                <div class="card c1"><img src="images/opt/adventure-pom.webp" loading="lazy" decoding="async" alt=""></div>
-                <div class="card c2"><img src="images/opt/fluffy-thoughts.webp" loading="lazy" decoding="async" alt=""></div>
-                <div class="card c3"><img src="images/opt/100-xiv.webp" loading="lazy" decoding="async" alt=""></div>
-            </div>
         </div>
     </div>
 </section>
-
 
 </main>
 <footer id="contact" data-world="editorial">
@@ -679,8 +290,8 @@
                 <a href="trade-rc/">Trade RC</a>
                 <a href="ant-garden/">Ant Garden</a>
                 <a href="apps/colophon/">Colophon</a>
-                <a href="#books">Books</a>
-                <a href="#stickers">Stickers</a>
+                <a href="play/#books">Books</a>
+                <a href="play/#stickers">Stickers</a>
                 <a href="#about">About</a>
             </div>
             <div class="foot-col">
@@ -715,49 +326,7 @@
 </footer>
 
 <script type="speculationrules">
-{ "prerender": [ { "urls": ["pomagotchi/", "thedevice/", "hush-hush-snap-snap/", "trade-rc/", "ant-garden/", "apps/colophon/"], "eagerness": "moderate" } ] }
-</script>
-<script>
-// Name the morph pair at activation time so exactly one element carries
-// view-transition-name per navigation (keyboard Enter fires click too).
-(function () {
-    'use strict';
-    function clearStaleNames() {
-        document.querySelectorAll('[style*="view-transition-name"]').forEach(function (n) { n.style.viewTransitionName = ''; });
-    }
-    // The name is set on THIS document and never cleared if that click
-    // actually navigates — the transition plays out on the way out, and a
-    // bfcache restore resumes this exact document instance with the name
-    // still sitting inline. paw-reveal.js's pageswap handler reads that
-    // leftover as "a hero-work morph is already in flight" and skips the
-    // paw on the visitor's next, unrelated navigation. Clearing on every
-    // click's capture phase (document, not just the specimens) catches
-    // that next click before pageswap sees it; pageshow's persisted flag
-    // catches the same restore with no click at all in between.
-    document.addEventListener('click', clearStaleNames, true);
-    window.addEventListener('pageshow', function (e) { if (e.persisted) { clearStaleNames(); } });
-    ['.spec-pom', '.spec-dev', '.spec-hhss', '.chan-link', '.card-more[href="apps/colophon/"]', '.coming-tile__link[href="ant-garden/"]'].forEach(function (sel) {
-        var el = document.querySelector(sel);
-        if (!el) { return; }
-        el.addEventListener('click', function (e) {
-            if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) { return; }
-            // The document-level capture listener above already cleared any
-            // stale name (it runs first: capture reaches document before
-            // this bubble-phase listener on the element itself).
-            // Morph from the picture, not from a line of link text: the
-            // specimen's stage, the coming tile, or the Colophon ledger.
-            var target = el.querySelector('.stage') || el.closest('.coming-tile') ||
-                (el.closest('#colophon') && document.querySelector('#colophon .ledger')) || el;
-            target.style.viewTransitionName = 'hero-work';
-            // The interactive specimens' own handlers run after this one and
-            // preventDefault for a demo click; once dispatch has finished, a
-            // click that did not navigate must not leave the name behind.
-            setTimeout(function () {
-                if (e.defaultPrevented) { target.style.viewTransitionName = ''; }
-            }, 0);
-        });
-    });
-})();
+{ "prerender": [ { "urls": ["play/", "tools/", "social/"], "eagerness": "moderate" } ] }
 </script>
 <script defer src="assets/vendor/gsap.min.js"></script>
 <script defer src="assets/vendor/ScrollTrigger.min.js"></script>
@@ -768,5 +337,3 @@
 <script type="module" src="assets/js/craft.js"></script>
 </body>
 </html>
-
-

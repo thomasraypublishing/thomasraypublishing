@@ -52,17 +52,24 @@ export function initReveals() {
     });
 
     const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-    tl.from(inner, { yPercent: 110, duration: 1.0, stagger: 0.09 }, 0.1)
-      .from('.hero .eyebrow .line', { scaleX: 0, transformOrigin: 'left', duration: 0.7 }, 0.1)
-      .from('.hero .eyebrow .mono', { opacity: 0, x: -8, duration: 0.6 }, 0.3)
-      .from('.hero p.lede', { opacity: 0, y: 18, duration: 0.8 }, 0.55)
-      .from('.doors .door', {
+    tl.from(inner, { yPercent: 110, duration: 1.0, stagger: 0.09 }, 0.1);
+    // Every piece is optional: the landing page has doors and no specimens,
+    // Play and Tools have specimens and no doors, Social has neither (its
+    // hero is the channel panel). A missing target is simply skipped.
+    const has = (sel) => document.querySelector(sel) !== null;
+    if (has('.hero .eyebrow .line')) tl.from('.hero .eyebrow .line', { scaleX: 0, transformOrigin: 'left', duration: 0.7 }, 0.1);
+    if (has('.hero .eyebrow .mono')) tl.from('.hero .eyebrow .mono', { opacity: 0, x: -8, duration: 0.6 }, 0.3);
+    if (has('.hero p.lede')) tl.from('.hero p.lede', { opacity: 0, y: 18, duration: 0.8 }, 0.55);
+    if (has('.hero .doors .door')) {
+      tl.from('.hero .doors .door', {
         opacity: 0, y: 14, stagger: 0.08, duration: 0.6,
         // same GSAP 3.13 note as the specimens below: hand the independent
         // scale/translate/rotate properties back to CSS (press + hover lift).
         clearProps: 'transform,translate,scale,rotate',
-      }, 0.7)
-      .from('.specimens .specimen', {
+      }, 0.7);
+    }
+    if (has('.hero .specimens .specimen')) {
+      tl.from('.hero .specimens .specimen', {
         opacity: 0, y: 36, stagger: 0.12, duration: 0.9,
         // GSAP 3.13 zeroes the independent scale/translate/rotate
         // properties inline whenever it drives `transform`, so it has to
@@ -71,7 +78,11 @@ export function initReveals() {
         // now, not `transform`) never fires again on these cards.
         clearProps: 'transform,translate,scale,rotate',
       }, 0.8);
-    track('.hero .eyebrow .mono, .hero p.lede, .doors .door, .specimens .specimen', tl);
+    }
+    if (has('.hero .wing-hero__aside')) {
+      tl.from('.hero .wing-hero__aside', { opacity: 0, y: 28, duration: 0.9 }, 0.6);
+    }
+    track('.hero .eyebrow .mono, .hero p.lede, .hero .doors .door, .hero .specimens .specimen, .hero .wing-hero__aside', tl);
   }
 
   // ---- chapter heads -------------------------------------------------------
@@ -152,15 +163,6 @@ export function initReveals() {
       scrollTrigger: { trigger: el, start: 'top 85%' },
       onUpdate: () => { el.textContent = String(Math.round(obj.v)).padStart(pad, '0'); },
     });
-  });
-
-  // ---- collage drift --------------------------------------------------------
-  document.querySelectorAll('.about-collage .card').forEach((card, i) => {
-    track(card, gsap.from(card, {
-      scrollTrigger: { trigger: '.about-collage', start: 'top 80%' },
-      opacity: 0, y: 30, rotation: 0, duration: 0.9, delay: i * 0.12, ease: 'power3.out',
-      clearProps: 'transform',
-    }));
   });
 }
 

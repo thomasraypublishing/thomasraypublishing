@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <script src="../assets/js/paw-head.js"></script>
+    <title>Social &mdash; Trade RC | Thomas Ray Publishing</title>
+    <meta name="description" content="Trade RC is a dating and chat-room app for gay and queer adults, 18+. IRC-style chat rooms, daily matches with reasons, and on-device icebreakers.">
+    <meta name="author" content="Thomas Ray Publishing LLC">
+    <meta name="theme-color" content="#1F0A28">
+    <link rel="canonical" href="https://thomasraypublishing.com/social/">
+    <link rel="icon" type="image/png" href="../images/favicon-64.png">
+    <link rel="apple-touch-icon" href="../images/apple-touch-icon-180.png">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Thomas Ray Publishing LLC">
+    <meta property="og:title" content="Social &mdash; Trade RC | Thomas Ray Publishing">
+    <meta property="og:description" content="A dating and chat-room app for gay and queer adults, 18+. IRC-style rooms, daily matches, on-device icebreakers.">
+    <meta property="og:url" content="https://thomasraypublishing.com/social/">
+    <meta property="og:image" content="https://thomasraypublishing.com/images/og-card.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Social &mdash; Trade RC | Thomas Ray Publishing">
+    <meta name="twitter:description" content="A dating and chat-room app for gay and queer adults, 18+. IRC-style rooms, daily matches, on-device icebreakers.">
+    <meta name="twitter:image" content="https://thomasraypublishing.com/images/og-card.jpg">
+    <link rel="preload" href="../assets/fonts/newsreader-normal-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../assets/fonts/inter-tight-normal-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../assets/fonts/jetbrains-mono-normal-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../assets/fonts/fonts.css">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../assets/css/reveals.css">
+    <noscript><link rel="stylesheet" href="../assets/nojs.css"></noscript>
+</head>
+<body data-theme="cosmic" data-wing="social">
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<canvas id="atmo-canvas" aria-hidden="true"></canvas>
+<div class="atmo" id="atmo" aria-hidden="true"></div>
+
+<nav class="top">
+    <div class="wrap">
+        <a href="../" class="brand" aria-label="Thomas Ray Publishing home">
+            <div class="dot" aria-hidden="true"></div>
+            <span>Thomas Ray Publishing</span>
+            <span class="divider" aria-hidden="true"></span>
+            <span class="small">Est. Indie</span>
+        </a>
+        <div class="navlinks">
+            <a href="../play/">Play</a>
+            <a href="../tools/">Tools</a>
+            <a href="../social/" aria-current="page">Social</a>
+            <a href="../#about">About</a>
+            <a href="mailto:contact@thomasraypublishing.com">Contact</a>
+        </div>
+        <button class="motion-toggle" type="button" data-motion-toggle hidden>
+            <svg class="ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><g class="ico-pause"><rect x="3" y="2" width="3.5" height="12" rx="0.75"/><rect x="9.5" y="2" width="3.5" height="12" rx="0.75"/></g><path class="ico-play" d="M4 2.6v10.8a.6.6 0 0 0 .92.5l8.3-5.4a.6.6 0 0 0 0-1L4.92 2.1A.6.6 0 0 0 4 2.6z"/></svg>
+            <span class="lbl">Pause motion</span>
+        </button>
+        <button class="menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="menu-overlay">
+            <!-- keep in sync with assets/svg/cat.svg -->
+            <svg class="cat-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="currentColor">
+                <polygon points="10.4,7.6 7.6,1.6 13.8,6.4" />
+                <polygon points="21.6,7.6 24.4,1.6 18.2,6.4" />
+                <circle cx="16" cy="11" r="5.6" />
+                <path d="M22,26.5 C27,28.5 30.5,25 29.5,20 C29,17.3 26.5,15.5 24.6,16.8 C26.3,18 27,20.3 26,22.4 C25.2,24.1 23.3,25 21.3,24.3 C20.8,25.3 21.1,26.1 22,26.5 Z" />
+                <path d="M9.5,29.5 C9,23 9.8,18 13.2,15.4 C14.6,14.3 17.4,14.3 18.8,15.4 C22.2,18 23,23 22.5,29.5 C22.5,30 21.8,30.4 21,30.4 L11,30.4 C10.2,30.4 9.5,30 9.5,29.5 Z" />
+            </svg>
+        </button>
+    </div>
+</nav>
+
+<div class="menu-overlay" id="menu-overlay">
+    <div class="close-hint">Esc to close</div>
+    <a href="../play/"><em>I</em> &mdash; Play</a>
+    <a href="../tools/"><em>II</em> &mdash; Tools</a>
+    <a href="../social/" aria-current="page"><em>III</em> &mdash; Social</a>
+    <a href="../#about"><em>IV</em> &mdash; About</a>
+    <a href="mailto:contact@thomasraypublishing.com">Contact</a>
+    <div class="menu-foot">
+        <a href="../privacy.html">Privacy</a>
+        <a href="../terms.html">Terms</a>
+        <a href="../support.html">Support</a>
+        <a href="../accessibility.html">Accessibility</a>
+    </div>
+</div>
+
+<main id="main">
+
+<header class="hero wing-hero wing wing--social" id="social" data-world="social">
+    <div class="wrap" id="hero">
+        <div class="wing-hero__text">
+            <div class="eyebrow">
+                <div class="line" aria-hidden="true"></div>
+                <div class="mono">Wing III &mdash; Social</div>
+            </div>
+            <h1 id="social-title">Talk first.<br><em>Match</em> later.</h1>
+        </div>
+        <div class="wing-hero__aside">
+            <div class="channel">
+                <div class="channel__bar" aria-hidden="true">
+                    <span class="channel__dots"><i></i><i></i><i></i></span>
+                    <span class="channel__title">#trade-rc</span>
+                </div>
+                <div class="channel__log">
+                    <p class="log log--sys"><span aria-hidden="true">*** </span>Now joining #trade-rc</p>
+                    <p class="log"><span class="nick"><span aria-hidden="true">&lt;</span>trade-rc<span aria-hidden="true">&gt;</span></span> Gay chat rooms and daily matches. Talk first, match later.</p>
+                    <p class="log"><span class="nick"><span aria-hidden="true">&lt;</span>trade-rc<span aria-hidden="true">&gt;</span></span> Public beta on TestFlight for iPhone and Mac. Adults only.<span class="cursor" aria-hidden="true"></span></p>
+                </div>
+                <div class="channel__foot">
+                    <span class="age-badge">18+</span>
+                    <a class="chan-link" href="../trade-rc/">Enter #trade-rc <span class="arrow" aria-hidden="true">&rarr;</span></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<section class="chapter wing wing--social wing-shelf" id="how-it-works" data-world="social" aria-labelledby="how-title">
+    <div class="wrap">
+        <div class="how">
+            <h2 class="how__title" id="how-title">How it works</h2>
+            <ol class="how__steps" role="list">
+                <li><span class="how__n" aria-hidden="true">1</span><span><strong>Join a room.</strong> Lurk first, jump in when you&rsquo;re ready &mdash; your call.</span></li>
+                <li><span class="how__n" aria-hidden="true">2</span><span><strong>Talk first.</strong> Talk before anyone swipes. Every day Trade RC surfaces a few compatibility matches with a clear breakdown of why you fit.</span></li>
+                <li><span class="how__n" aria-hidden="true">3</span><span><strong>Match later.</strong> Match when it&rsquo;s actually mutual.</span></li>
+            </ol>
+            <p class="how__for">A dating and chat-room app for gay and queer adults, 18+.</p>
+        </div>
+    </div>
+</section>
+
+<section class="other-wings" aria-labelledby="other-wings-title">
+    <div class="wrap">
+        <h2 class="other-wings__title mono" id="other-wings-title">Other wings</h2>
+        <div class="doors doors--other">
+            <a class="door door--play" href="../play/">
+                <span class="door__top"><span class="door__num" aria-hidden="true">I</span><span class="door__arrow" aria-hidden="true">&rarr;</span></span>
+                <span class="door__name">Play</span>
+                <span class="door__line">Games, books and stickers.</span>
+                <span class="door__list">Pomagotchi &middot; The Device &middot; Ant Garden &middot; four books &middot; five packs</span>
+            </a>
+            <a class="door door--tools" href="../tools/">
+                <span class="door__top"><span class="door__num" aria-hidden="true">II</span><span class="door__arrow" aria-hidden="true">&rarr;</span></span>
+                <span class="door__name">Tools</span>
+                <span class="door__line">Quiet, exact things for real work.</span>
+                <span class="door__list">Hush Hush Snap Snap &middot; Colophon</span>
+            </a>
+        </div>
+        <a class="other-wings__home" href="../"><span aria-hidden="true">&larr;</span> Back to the front page</a>
+    </div>
+</section>
+
+</main>
+<footer id="contact" data-world="editorial">
+    <div class="wrap">
+        <div class="foot-grid">
+            <div class="foot-brand">
+                <div class="brand">
+                    <div class="dot" aria-hidden="true"></div>
+                    <span>Thomas Ray Publishing</span>
+                </div>
+                <div class="serif-big">Stories, art &amp; digital companions.</div>
+            </div>
+            <div class="foot-col">
+                <h3>Catalog</h3>
+                <a href="../pomagotchi/">Pomagotchi</a>
+                <a href="../thedevice/">The Device</a>
+                <a href="../hush-hush-snap-snap/">Hush Hush Snap Snap</a>
+                <a href="../trade-rc/">Trade RC</a>
+                <a href="../ant-garden/">Ant Garden</a>
+                <a href="../apps/colophon/">Colophon</a>
+                <a href="../play/#books">Books</a>
+                <a href="../play/#stickers">Stickers</a>
+                <a href="../#about">About</a>
+            </div>
+            <div class="foot-col">
+                <h3>Legal</h3>
+                <a href="../privacy.html">Privacy Policy</a>
+                <a href="../terms.html">Terms of Use</a>
+                <a href="../trade-rc/health-data.html">Consumer Health Data Privacy Policy</a>
+                <a href="../accessibility.html">Accessibility</a>
+                <a href="../support.html">App Support</a>
+            </div>
+            <div class="foot-col">
+                <h3>Contact</h3>
+                <a href="mailto:contact@thomasraypublishing.com">contact@thomasraypublishing.com</a>
+            </div>
+        </div>
+        <div class="colophon">
+            <div class="mono">About this site</div>
+            <p>
+                Set in <em>Newsreader</em>, <em>Inter Tight</em> &amp; <em>JetBrains Mono</em>,
+                served from our own shelf. The sky overhead is drawn live in WebGL &mdash;
+                2,400 particles, a weather for every wing. No trackers, no cookies,
+                no third-party requests: the only one watching you here is the little dog.
+                Built by hand in California.
+            </p>
+            <div class="mono">Catalog N&deg; 2026 &middot; Vol. I &middot; Second printing</div>
+        </div>
+        <div class="foot-bottom">
+            <div>&copy; 2026 Thomas Ray Publishing LLC. All rights reserved.</div>
+            <div class="mono">Printed on pixels</div>
+        </div>
+    </div>
+</footer>
+
+<script type="speculationrules">
+{ "prerender": [ { "urls": ["../trade-rc/"], "eagerness": "moderate" } ] }
+</script>
+<script defer src="../assets/vendor/gsap.min.js"></script>
+<script defer src="../assets/vendor/ScrollTrigger.min.js"></script>
+<script defer src="../assets/vendor/SplitText.min.js"></script>
+<script type="importmap">{"imports":{"three":"../assets/vendor/three.module.min.js"}}</script>
+<script type="module" src="../assets/js/main.js"></script>
+<script type="module" src="../assets/js/paw-reveal.js"></script>
+<script type="module" src="../assets/js/craft.js"></script>
+<script src="../assets/js/morph.js"></script>
+</body>
+</html>

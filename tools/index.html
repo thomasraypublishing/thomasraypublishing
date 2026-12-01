@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <script src="../assets/js/paw-head.js"></script>
+    <title>Tools &mdash; Hush Hush Snap Snap &amp; Colophon | Thomas Ray Publishing</title>
+    <meta name="description" content="A camera that never makes a sound, and bookkeeping for a business of one. Hush Hush Snap Snap and Colophon, from Thomas Ray Publishing LLC.">
+    <meta name="author" content="Thomas Ray Publishing LLC">
+    <meta name="theme-color" content="#0B0E22">
+    <link rel="canonical" href="https://thomasraypublishing.com/tools/">
+    <link rel="icon" type="image/png" href="../images/favicon-64.png">
+    <link rel="apple-touch-icon" href="../images/apple-touch-icon-180.png">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Thomas Ray Publishing LLC">
+    <meta property="og:title" content="Tools &mdash; Hush Hush Snap Snap &amp; Colophon | Thomas Ray Publishing">
+    <meta property="og:description" content="A camera that never makes a sound, and bookkeeping for a business of one. Both keep your data on your own devices.">
+    <meta property="og:url" content="https://thomasraypublishing.com/tools/">
+    <meta property="og:image" content="https://thomasraypublishing.com/images/og-card.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Tools &mdash; Hush Hush Snap Snap &amp; Colophon | Thomas Ray Publishing">
+    <meta name="twitter:description" content="A camera that never makes a sound, and bookkeeping for a business of one. Both keep your data on your own devices.">
+    <meta name="twitter:image" content="https://thomasraypublishing.com/images/og-card.jpg">
+    <link rel="preload" href="../assets/fonts/newsreader-normal-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../assets/fonts/inter-tight-normal-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../assets/fonts/fonts.css">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../assets/css/reveals.css">
+    <noscript><link rel="stylesheet" href="../assets/nojs.css"></noscript>
+</head>
+<body data-theme="cosmic" data-wing="tools">
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<canvas id="atmo-canvas" aria-hidden="true"></canvas>
+<div class="atmo" id="atmo" aria-hidden="true"></div>
+
+<nav class="top">
+    <div class="wrap">
+        <a href="../" class="brand" aria-label="Thomas Ray Publishing home">
+            <div class="dot" aria-hidden="true"></div>
+            <span>Thomas Ray Publishing</span>
+            <span class="divider" aria-hidden="true"></span>
+            <span class="small">Est. Indie</span>
+        </a>
+        <div class="navlinks">
+            <a href="../play/">Play</a>
+            <a href="../tools/" aria-current="page">Tools</a>
+            <a href="../social/">Social</a>
+            <a href="../#about">About</a>
+            <a href="mailto:contact@thomasraypublishing.com">Contact</a>
+        </div>
+        <button class="motion-toggle" type="button" data-motion-toggle hidden>
+            <svg class="ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><g class="ico-pause"><rect x="3" y="2" width="3.5" height="12" rx="0.75"/><rect x="9.5" y="2" width="3.5" height="12" rx="0.75"/></g><path class="ico-play" d="M4 2.6v10.8a.6.6 0 0 0 .92.5l8.3-5.4a.6.6 0 0 0 0-1L4.92 2.1A.6.6 0 0 0 4 2.6z"/></svg>
+            <span class="lbl">Pause motion</span>
+        </button>
+        <button class="menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="menu-overlay">
+            <!-- keep in sync with assets/svg/cat.svg -->
+            <svg class="cat-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="currentColor">
+                <polygon points="10.4,7.6 7.6,1.6 13.8,6.4" />
+                <polygon points="21.6,7.6 24.4,1.6 18.2,6.4" />
+                <circle cx="16" cy="11" r="5.6" />
+                <path d="M22,26.5 C27,28.5 30.5,25 29.5,20 C29,17.3 26.5,15.5 24.6,16.8 C26.3,18 27,20.3 26,22.4 C25.2,24.1 23.3,25 21.3,24.3 C20.8,25.3 21.1,26.1 22,26.5 Z" />
+                <path d="M9.5,29.5 C9,23 9.8,18 13.2,15.4 C14.6,14.3 17.4,14.3 18.8,15.4 C22.2,18 23,23 22.5,29.5 C22.5,30 21.8,30.4 21,30.4 L11,30.4 C10.2,30.4 9.5,30 9.5,29.5 Z" />
+            </svg>
+        </button>
+    </div>
+</nav>
+
+<div class="menu-overlay" id="menu-overlay">
+    <div class="close-hint">Esc to close</div>
+    <a href="../play/"><em>I</em> &mdash; Play</a>
+    <a href="../tools/" aria-current="page"><em>II</em> &mdash; Tools</a>
+    <a href="../social/"><em>III</em> &mdash; Social</a>
+    <a href="../#about"><em>IV</em> &mdash; About</a>
+    <a href="mailto:contact@thomasraypublishing.com">Contact</a>
+    <div class="menu-foot">
+        <a href="../privacy.html">Privacy</a>
+        <a href="../terms.html">Terms</a>
+        <a href="../support.html">Support</a>
+        <a href="../accessibility.html">Accessibility</a>
+    </div>
+</div>
+
+<nav id="chapter-rail" aria-label="Chapters">
+    <a href="#tools">Top</a>
+    <a href="#hush-hush-snap-snap" aria-label="Hush Hush Snap Snap">Hush Hush</a>
+    <a href="#colophon">Colophon</a>
+</nav>
+
+<main id="main">
+
+<header class="hero wing-hero wing wing--tools" id="tools" data-world="tools">
+    <div class="wrap" id="hero">
+        <div class="wing-hero__text">
+            <div class="eyebrow">
+                <div class="line" aria-hidden="true"></div>
+                <div class="mono">Wing II &mdash; Tools</div>
+            </div>
+            <h1 id="tools-title">Quiet, <em>exact</em> things<br>for real work.</h1>
+            <p class="lede">
+                A camera that never makes a sound, and bookkeeping for a business of one.
+                Both keep your data on your own devices.
+            </p>
+        </div>
+
+        <div class="specimens-label mono">Out now</div>
+        <div class="specimens specimens--one">
+            <a class="specimen spec-hhss" href="../hush-hush-snap-snap/" id="hhss-specimen">
+                <div class="meta">
+                    <div>
+                        <div class="mono">App &middot; Specimen 01</div>
+                        <div class="title"><em>Hush Hush Snap Snap</em></div>
+                        <div class="tag">The quiet one.</div>
+                    </div>
+                    <div class="desc">
+                        A camera that never makes a sound &mdash; built for the moments a
+                        shutter click would ruin. Press the shutter and see what it caught.
+                    </div>
+                    <div class="cta">
+                        <span>Press the shutter</span>
+                        <span class="arrow" aria-hidden="true">&rarr;</span>
+                    </div>
+                </div>
+                <div class="stage" id="hhss-stage">
+                    <img class="vf-photo" src="../hush-hush-snap-snap/images/photos/hero-pom-800.webp" width="800" height="533" loading="lazy" decoding="async" alt="A photograph of a Pomeranian asleep in a backpack, carried on someone's back in afternoon sun">
+                    <div class="viewfinder" aria-hidden="true">
+                        <span class="vf-line v1"></span><span class="vf-line v2"></span>
+                        <span class="vf-line h1"></span><span class="vf-line h2"></span>
+                        <span class="vf-corner tl"></span><span class="vf-corner tr"></span>
+                        <span class="vf-corner bl"></span><span class="vf-corner br"></span>
+                    </div>
+                    <div class="click-hint">Tap to capture &mdash; silently</div>
+                    <div class="polaroids" id="hhss-polaroids"></div>
+                    <span class="visually-hidden" id="hhss-status" role="status"></span>
+                </div>
+            </a>
+        </div>
+    </div>
+</header>
+
+<section class="chapter wing wing--tools wing-shelf" id="tools-shelf" data-world="tools" aria-label="Tools catalog">
+    <div class="wrap">
+        <article class="app-card hhss" id="hush-hush-snap-snap" data-world="hhss">
+            <div class="copy">
+                <div class="mono">App III &middot; iOS</div>
+                <h2>Hush Hush<br>Snap Snap <em>&mdash; silent camera.</em></h2>
+                <div class="shutter-line" aria-hidden="true"></div>
+                <p class="lede">A silent-capture camera for the moments a shutter sound would ruin. Pets, wildlife, theaters, ceremonies &mdash; capture cleanly. Control completely.</p>
+                <ul class="features">
+                    <li><span>Three independent cue toggles &mdash; visual, haptic, and audio each on or off separately</span></li>
+                    <li><span>Show Mode and Dark Ride Mode for concerts and dark rooms &mdash; free</span></li>
+                    <li><span>Launch from the Lock Screen &mdash; Camera Control, AirPods stem click, Volume Down</span></li>
+                    <li><span>Rule-of-thirds grid, horizon level, and Steady Snap with live stillness indicator</span></li>
+                    <li><span>Hushed Pro: smile and palm triggers, Auto Snap, Manual Mode, RAW and ProRAW, night modes, Cinematic video</span></li>
+                    <li><span>Ultra Snapped: adds the Snappy Kit &mdash; on-device tools from Text Grab to Transfer Hush</span></li>
+                </ul>
+                <a class="card-more" href="../hush-hush-snap-snap/">Visit the Hush Hush page <span aria-hidden="true">&rarr;</span></a>
+                <div class="actions">
+                    <a href="https://apps.apple.com/us/app/hush-hush-snap-snap/id6763808286" class="app-store-badge" target="_blank" rel="noopener" aria-label="Download Hush Hush Snap Snap on the App Store">
+                        <svg class="apple" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.365 1.43c0 1.14-.43 2.25-1.2 3.06-.81.88-2.14 1.56-3.25 1.47-.14-1.1.4-2.24 1.16-3.03.85-.88 2.29-1.56 3.29-1.5zM21 17.28c-.37.85-.55 1.23-1.04 1.98-.68 1.04-1.64 2.34-2.83 2.35-1.06.01-1.33-.69-2.77-.68-1.44.01-1.74.69-2.8.68-1.19-.01-2.1-1.18-2.78-2.22-1.9-2.92-2.1-6.34-.93-8.16.83-1.29 2.14-2.05 3.37-2.05 1.26 0 2.05.69 3.09.69 1.01 0 1.62-.69 3.08-.69 1.1 0 2.27.6 3.1 1.64-2.73 1.5-2.29 5.39.51 6.46z"/></svg>
+                        <div class="lbl"><span class="t">Download on the</span><span class="b">App Store</span></div>
+                    </a>
+                    <div class="policy-links">
+                        <a href="../hush-hush-snap-snap/privacy.html">Privacy</a>
+                        <a href="../hush-hush-snap-snap/terms.html">Terms</a>
+                        <a href="../support.html">Support</a>
+                    </div>
+                </div>
+            </div>
+            <div class="screen">
+                <div class="screen-bg-hhss">
+                    <div class="frame">
+                        <img src="../images/opt/HHSS_03_triggers_6.5_1284x2778.webp" width="720" height="1558" loading="lazy" decoding="async" alt="Hush Hush Snap Snap camera interface showing smile-trigger controls">
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <article class="app-card reverse colophon" id="colophon" data-world="tools">
+            <div class="screen">
+                <div class="ledger" aria-hidden="true">
+                    <div class="ledger__bar"><span>Sample ledger</span><span>USD</span></div>
+                    <div class="ledger__row ledger__row--head"><span>Entry</span><span>Amount</span></div>
+                    <div class="ledger__row"><span>Printer paper</span><span>24.18</span></div>
+                    <div class="ledger__row"><span>Studio coffee</span><span>4.75</span></div>
+                    <div class="ledger__row"><span>Shipping tape</span><span>9.60</span></div>
+                </div>
+            </div>
+            <div class="copy">
+                <div class="mono">Tool &middot; Coming soon &middot; iPhone, iPad, Mac, Apple Watch</div>
+                <h2>Colophon <em>&mdash; the books, kept.</em></h2>
+                <p class="lede">Bookkeeping and tax prep for a business of one &mdash; built for independent publishers, authors and other very small US businesses.</p>
+                <h3 class="how-label">How it works</h3>
+                <ol class="steps" role="list">
+                    <li><span class="steps__n" aria-hidden="true">1</span><span><strong>Capture.</strong> Enter an expense, scan a receipt, or log a trip.</span></li>
+                    <li><span class="steps__n" aria-hidden="true">2</span><span><strong>Review.</strong> See your expenses, mileage and deductions in one place.</span></li>
+                    <li><span class="steps__n" aria-hidden="true">3</span><span><strong>Export.</strong> Hand your tax preparer a Schedule C summary and a mileage report.</span></li>
+                </ol>
+                <p class="fineprint fineprint--card">Colophon organises your records. It is not tax, legal or accounting advice.</p>
+                <a class="card-more" href="../apps/colophon/">Visit the Colophon page <span aria-hidden="true">&rarr;</span></a>
+            </div>
+        </article>
+    </div>
+</section>
+
+<section class="other-wings" aria-labelledby="other-wings-title">
+    <div class="wrap">
+        <h2 class="other-wings__title mono" id="other-wings-title">Other wings</h2>
+        <div class="doors doors--other">
+            <a class="door door--play" href="../play/">
+                <span class="door__top"><span class="door__num" aria-hidden="true">I</span><span class="door__arrow" aria-hidden="true">&rarr;</span></span>
+                <span class="door__name">Play</span>
+                <span class="door__line">Games, books and stickers.</span>
+                <span class="door__list">Pomagotchi &middot; The Device &middot; Ant Garden &middot; four books &middot; five packs</span>
+            </a>
+            <a class="door door--social" href="../social/">
+                <span class="door__top"><span class="door__num" aria-hidden="true">III</span><span class="door__arrow" aria-hidden="true">&rarr;</span></span>
+                <span class="door__name">Social</span>
+                <span class="door__line">Talk first, match later.</span>
+                <span class="door__list">Trade RC <span class="door__age">18+</span></span>
+            </a>
+        </div>
+        <a class="other-wings__home" href="../"><span aria-hidden="true">&larr;</span> Back to the front page</a>
+    </div>
+</section>
+
+</main>
+<footer id="contact" data-world="editorial">
+    <div class="wrap">
+        <div class="foot-grid">
+            <div class="foot-brand">
+                <div class="brand">
+                    <div class="dot" aria-hidden="true"></div>
+                    <span>Thomas Ray Publishing</span>
+                </div>
+                <div class="serif-big">Stories, art &amp; digital companions.</div>
+            </div>
+            <div class="foot-col">
+                <h3>Catalog</h3>
+                <a href="../pomagotchi/">Pomagotchi</a>
+                <a href="../thedevice/">The Device</a>
+                <a href="../hush-hush-snap-snap/">Hush Hush Snap Snap</a>
+                <a href="../trade-rc/">Trade RC</a>
+                <a href="../ant-garden/">Ant Garden</a>
+                <a href="../apps/colophon/">Colophon</a>
+                <a href="../play/#books">Books</a>
+                <a href="../play/#stickers">Stickers</a>
+                <a href="../#about">About</a>
+            </div>
+            <div class="foot-col">
+                <h3>Legal</h3>
+                <a href="../privacy.html">Privacy Policy</a>
+                <a href="../terms.html">Terms of Use</a>
+                <a href="../trade-rc/health-data.html">Consumer Health Data Privacy Policy</a>
+                <a href="../accessibility.html">Accessibility</a>
+                <a href="../support.html">App Support</a>
+            </div>
+            <div class="foot-col">
+                <h3>Contact</h3>
+                <a href="mailto:contact@thomasraypublishing.com">contact@thomasraypublishing.com</a>
+            </div>
+        </div>
+        <div class="colophon">
+            <div class="mono">About this site</div>
+            <p>
+                Set in <em>Newsreader</em>, <em>Inter Tight</em> &amp; <em>JetBrains Mono</em>,
+                served from our own shelf. The sky overhead is drawn live in WebGL &mdash;
+                2,400 particles, a weather for every wing. No trackers, no cookies,
+                no third-party requests: the only one watching you here is the little dog.
+                Built by hand in California.
+            </p>
+            <div class="mono">Catalog N&deg; 2026 &middot; Vol. I &middot; Second printing</div>
+        </div>
+        <div class="foot-bottom">
+            <div>&copy; 2026 Thomas Ray Publishing LLC. All rights reserved.</div>
+            <div class="mono">Printed on pixels</div>
+        </div>
+    </div>
+</footer>
+
+<script type="speculationrules">
+{ "prerender": [ { "urls": ["../hush-hush-snap-snap/", "../apps/colophon/"], "eagerness": "moderate" } ] }
+</script>
+<script defer src="../assets/vendor/gsap.min.js"></script>
+<script defer src="../assets/vendor/ScrollTrigger.min.js"></script>
+<script defer src="../assets/vendor/SplitText.min.js"></script>
+<script type="importmap">{"imports":{"three":"../assets/vendor/three.module.min.js"}}</script>
+<script type="module" src="../assets/js/main.js"></script>
+<script type="module" src="../assets/js/paw-reveal.js"></script>
+<script type="module" src="../assets/js/craft.js"></script>
+<script src="../assets/js/morph.js"></script>
+</body>
+</html>

@@ -37,7 +37,8 @@ export function initCaptureSpecimen({ motion }) {
     return bag.pop();
   }
 
-  function srcFor(name) { return `images/photos/opt/${name}.webp`; }
+  // Root-relative: this runs on /tools/ now, not on the root page it started on.
+  function srcFor(name) { return `/images/photos/opt/${name}.webp`; }
 
   // Keep the upcoming shot warm so the first tap develops instantly.
   let upcoming = nextShot();
