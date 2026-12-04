@@ -217,29 +217,35 @@ stop it.
     polaroid on `tools/`). The chapter-rail and wing-palette checks sit in
     the *wings* group, on `play/` and `tools/` (the rail exists only there).
 
-- **`reset.test.js`** — `reset-password.html` never leaks a recovery code
-  or access token, however the link is shaped or however its Supabase call
-  turns out. Ported from `reset-mock.cjs`'s 11 stubbed-SDK scenarios plus
-  the real-SDK/network-blocked cases from probe.cjs's `reset` section.
-  **Read the comment at the top of this file before touching it** — its
-  expectations were re-derived empirically against the current page, not
-  copied from the seed scripts verbatim, because `reset-password.html` was
-  substantially rewritten (in this same working tree, by a concurrent
-  session) while this suite was being built. The short version: a
-  "retryable" outcome (currently: the sign-in service being unreachable, or
-  a missing SDK) shows a Try Again button and deliberately leaves the
-  code/token in the URL so retrying can reuse it; every other outcome
-  scrubs it. What never changes, and what every scenario in this file
-  checks: the raw code/token/description text is never rendered into the
-  DOM or written to the console, under any outcome.
-
-  It also covers the page's helpers (W19): a text Show/Hide button on each
-  field (usable only once the link validates, absent without JavaScript,
-  never moving focus, changing the value or submitting), the static
-  8-character hint tied to the new-password field, the attributes that
-  keep a revealed password out of autocorrect and spell-check, and the
-  fixed `mailto:` contact link, which appears on failure states only and
-  never carries anything from the URL.
+- **`reset.test.js`** (TRC-1703): `reset-password.html` never leaks a
+  recovery token, code or link-error text, however the link is shaped or
+  however the password update turns out. The page is owned by the Trade RC
+  app repo (`docs/reset-password.html` there); this copy must stay
+  byte-identical to it, because the page's Content-Security-Policy pins its
+  one inline script by sha256. It serves both Supabase projects (staging and
+  production) from one URL, choosing the backend from the recovery token's
+  `iss` claim against a two-entry allowlist, and talks to them with plain
+  `fetch` (no supabase-js), so this suite stubs the NETWORK, not an SDK:
+  Playwright routes answer for the two project origins, every other
+  cross-origin request is aborted and counted, and tokens are synthetic and
+  unsigned. The CSP is enforced in every test and a `securitypolicyviolation`
+  listener fails any test the page violates its own policy in; "a stale
+  sha256 pin is caught" proves that against a tampered copy of the page.
+  Covered: each backend's token unlocks and updates against its own origin
+  only; an unknown or look-alike issuer, a malformed, expired or non-recovery
+  token, no token, a `?code=` link and a link error each lock the form with
+  zero requests; update rejections (weak password with its reasons, same
+  password, session gone, unrecognised) show fixed copy and never the
+  server's text; a network failure and a 10 s timeout show Try again, and
+  retry works; success shows the return link and ends the recovery session;
+  Show/Hide (focus, value, no submit, locked-field reset, 44px targets);
+  the 8-character hint; the fixed `mailto:` contact line (failure states
+  only, nothing from the URL); the framed page; the no-JavaScript page. For
+  every scenario the token, its payload, the code and the error text never
+  reach the DOM or console, and the address bar is scrubbed. `routes.test.js`
+  scans the page with axe too: axe is injected through the DevTools evaluate
+  path (`lib/browser.js` `injectAxe`), not a script element, so the CSP is not
+  bypassed there either.
 
 - **`game.test.js`** — ported from `game-race.cjs`. Restarting The Device's
   memory challenge (mid-playback, inside the 900ms success delay, inside

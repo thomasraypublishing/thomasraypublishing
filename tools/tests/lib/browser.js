@@ -15,6 +15,7 @@
    public internet, and it keeps a broken relative link or a real Supabase
    call from silently "working" in a test run. */
 
+const fs = require('node:fs');
 const { chromium } = require('playwright');
 
 function usesBundledChromium() {
@@ -69,9 +70,12 @@ async function newPage(browser, baseUrl, contextOptions = {}) {
   return { context, page, errors, pageErrors, consoleErrors };
 }
 
-/** Inject the pinned local axe-core build into the page. */
+/** Inject the pinned local axe-core build into the page.
+    Evaluated through the DevTools protocol rather than a <script> element, so
+    a page whose Content-Security-Policy pins its scripts by sha256 (reset-password.html,
+    which holds a live recovery token) can be scanned WITHOUT bypassing its CSP. */
 async function injectAxe(page) {
-  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  await page.evaluate(fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'));
 }
 
 /**
