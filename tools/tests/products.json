@@ -9,7 +9,8 @@
       "canonicalUrl": "https://apps.apple.com/us/app/pomagotchi/id6759592794",
       "ctaContainers": {
         "play/index.html": ["#pomagotchi"],
-        "pomagotchi/index.html": ["header.mast", ".cta-row", ".final"]
+        "pomagotchi/index.html": ["header.mast", ".cta-row", ".final"],
+        "pomagotchi/version-2/index.html": [".final"]
       }
     },
     {

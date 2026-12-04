@@ -15,6 +15,7 @@
     { "path": "pomagotchi/index.html", "static": true, "sharedNav": false, "motion": true },
     { "path": "pomagotchi/privacy.html", "static": false, "sharedNav": true, "motion": false },
     { "path": "pomagotchi/terms.html", "static": false, "sharedNav": true, "motion": false },
+    { "path": "pomagotchi/version-2/index.html", "static": false, "sharedNav": false, "motion": false },
     { "path": "privacy.html", "static": false, "sharedNav": true, "motion": false },
     { "path": "reset-password.html", "static": false, "sharedNav": false, "motion": false },
     { "path": "social/index.html", "static": true, "sharedNav": true, "motion": true },

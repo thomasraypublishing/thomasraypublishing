@@ -939,3 +939,52 @@ html:has(body[data-tod="night"]) { background: #2E2340; scrollbar-color: #D199B8
     padding-inline: calc(max(0px, (100% - 1080px) / 2) + clamp(16px, 4vw, 32px));
   }
 }
+
+/* ---------- Version 2.0: the coming-soon strip (index.html) and the preview page (version-2/) ----------
+   The strip sits between The Fluff Society and the final download section.
+   The preview page reuses this file's tokens at the afternoon state and loads
+   no page script, so it is the settled page in every motion state. The teaser
+   has music: it never autoplays and uses the browser's own controls. */
+.soon-card {
+  background: var(--pg-card);
+  border: 1.5px solid var(--pg-rule); border-radius: 24px;
+  padding: clamp(24px, 5vw, 44px);
+  display: grid; grid-template-columns: 1.1fr 0.9fr; gap: clamp(20px, 4vw, 40px);
+  align-items: center;
+  transition: background 1.2s ease;
+}
+.soon-card > * { min-width: 0; }
+.soon-card h2 { margin-top: 14px; }
+.soon-card .soon-lede { margin: 12px 0 22px; color: var(--pg-ink2); }
+.soon-card .soon-shot {
+  width: 100%; aspect-ratio: 27 / 20; object-fit: cover;
+  border-radius: 22px; border: 1.5px solid var(--pg-rule);
+}
+@media (max-width: 720px) { .soon-card { grid-template-columns: 1fr; } }
+
+.v2-hero .wrap { align-items: start; }
+.v2-hero .chip { margin-bottom: 14px; }
+.v2-hero .lede { margin: 16px 0 0; }
+.v2-status {
+  margin: 18px 0 0; font-family: var(--fredoka); font-weight: 500;
+  font-size: 0.9375rem; color: var(--pg-tx-accent);
+}
+.teaser { margin: 0; width: 100%; max-width: 340px; justify-self: center; }
+.teaser-body {
+  background: #0c0a12; padding: 8px; border-radius: 30px;
+  box-shadow: 0 22px 44px -22px rgba(36, 26, 46, 0.45);
+}
+.teaser-body video {
+  display: block; width: 100%; height: auto; aspect-ratio: 9 / 16;
+  border-radius: 22px; background: #0c0a12;
+}
+.teaser figcaption { margin-top: 14px; font-size: 0.875rem; color: var(--pg-ink2); }
+.teaser .teaser-cap-h {
+  display: block; margin-bottom: 4px;
+  font-family: var(--fredoka); font-weight: 600; color: var(--pg-ink);
+}
+.v2-back { margin: 20px 0 0; }
+.v2-back a {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding-inline: 8px;
+}
