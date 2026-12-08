@@ -120,19 +120,8 @@
         <li><a href="#the-device-privacy-minded-analytics-default-on">Privacy-minded analytics (default ON)</a></li>
         <li><a href="#the-device-required-reason-apis">Required-reason APIs</a></li>
         </ol></li>
-        <li class="legal-toc__group"><a href="#colophon">Per-App Addendum: Colophon</a><ol>
-        <li><a href="#colophon-data-stored-on-your-device">Data stored on your device</a></li>
-        <li><a href="#colophon-funding-accounts-and-financial-data">Funding accounts and financial data</a></li>
-        <li><a href="#colophon-location-services">Location services</a></li>
-        <li><a href="#colophon-icloud-sync">iCloud sync</a></li>
-        <li><a href="#colophon-calendar-integration">Calendar integration</a></li>
-        <li><a href="#colophon-camera-photos-ocr">Camera, photos, OCR</a></li>
-        <li><a href="#colophon-voice-recording-and-transcription">Voice recording and transcription</a></li>
-        <li><a href="#colophon-on-device-ai-apple-foundation-models">On-device AI (Apple Foundation Models)</a></li>
-        <li><a href="#colophon-anonymous-analytics-default-off-opt-in">Anonymous analytics (default OFF — opt-in)</a></li>
-        <li><a href="#colophon-required-reason-apis">Required-reason APIs</a></li>
+        <li class="legal-toc__group"><a href="#colophon">Per-App Addendum: Colophon</a></li>
         <li><a href="#colophon-privacy-questions">Privacy questions?</a></li>
-        </ol></li>
         </ol>
         </nav>
         </details>
@@ -150,7 +139,7 @@
         <ul>
             <li><a href="pomagotchi/privacy.html">Pomagotchi Privacy Policy</a></li>
             <li><a href="#the-device">The Device &mdash; Cosmic Pyramid privacy addendum</a> (on this page)</li>
-            <li><a href="#colophon">Colophon privacy addendum</a> (on this page)</li>
+            <li><a href="apps/colophon/privacy.html">Colophon Privacy Policy</a></li>
             <li><a href="hush-hush-snap-snap/privacy.html">Hush Hush Snap Snap Privacy Policy</a></li>
             <li><a href="trade-rc/privacy.html">Trade RC Privacy Policy</a> and the Trade RC <a href="trade-rc/health-data.html">Consumer Health Data Privacy Policy</a>, which explains how that app handles health information under Washington, Nevada, and similar laws</li>
         </ul>
@@ -311,51 +300,7 @@
         <hr class="section-rule">
 
         <h1 id="colophon">Per-App Addendum: Colophon</h1>
-        <p class="updated">Effective May 16, 2026</p>
-
-        <p>Colophon is a business-management application for independent publishers, authors, and small creative businesses (iOS, iPadOS, macOS). This addendum supplements the portfolio policy above with Colophon-specific data flows.</p>
-
-        <h2 id="colophon-data-stored-on-your-device">Data stored on your device<a class="legal-anchor" href="#colophon-data-stored-on-your-device" aria-label="Link to section: Data stored on your device"><span aria-hidden="true">#</span></a></h2>
-        <ul>
-            <li>Expense records (merchant, amount, date, category, notes, receipt images).</li>
-            <li>Mileage trip logs (origin, destination, distance, purpose).</li>
-            <li>Business documents (files, tags, categories, expiration dates).</li>
-            <li>Business activities and calendar-event references.</li>
-            <li>Journal entries (text, voice transcriptions, attendees, action items).</li>
-            <li>Book titles and royalty records from publishing platforms.</li>
-            <li>Revenue tracking data by book and platform.</li>
-            <li>Funding-account records (display name, institution name, optional last-four digits, payment-method type).</li>
-            <li>Capital contributions and tax-basis calculations.</li>
-            <li>App preferences and local diagnostic logs.</li>
-        </ul>
-
-        <h2 id="colophon-funding-accounts-and-financial-data">Funding accounts and financial data<a class="legal-anchor" href="#colophon-funding-accounts-and-financial-data" aria-label="Link to section: Funding accounts and financial data"><span aria-hidden="true">#</span></a></h2>
-        <p>Colophon does <strong>not</strong> connect to any bank, access account balances, or process financial transactions. Funding-account records store only a display name, institution name, optional last-four digits, and payment-method type. Capital-contribution and tax-basis calculations run entirely on your device.</p>
-
-        <h2 id="colophon-location-services">Location services<a class="legal-anchor" href="#colophon-location-services" aria-label="Link to section: Location services"><span aria-hidden="true">#</span></a></h2>
-        <p>With your permission, Colophon uses your device's location for mileage-trip detection and address-based distance calculations. Location data is processed and stored entirely on-device; it is used only for mileage logging and IRS deduction calculations.</p>
-
-        <h2 id="colophon-icloud-sync">iCloud sync<a class="legal-anchor" href="#colophon-icloud-sync" aria-label="Link to section: iCloud sync"><span aria-hidden="true">#</span></a></h2>
-        <p>Colophon syncs your business data across your Apple devices using Apple's <code>NSPersistentCloudKitContainer</code>. Your data is stored in your iCloud private database, encrypted, and not accessible to us. Sync covers expenses, trips, documents, activities, journal entries, royalty records, and funding-account data.</p>
-
-        <h2 id="colophon-calendar-integration">Calendar integration<a class="legal-anchor" href="#colophon-calendar-integration" aria-label="Link to section: Calendar integration"><span aria-hidden="true">#</span></a></h2>
-        <p>With your permission, Colophon reads events from Apple Calendar (via EventKit) to link business activities to calendar entries. Calendar data is read and cached on-device. Colophon may create new events when you explicitly request it; it does not modify or delete existing events without your action.</p>
-
-        <h2 id="colophon-camera-photos-ocr">Camera, photos, OCR<a class="legal-anchor" href="#colophon-camera-photos-ocr" aria-label="Link to section: Camera, photos, OCR"><span aria-hidden="true">#</span></a></h2>
-        <p>Colophon uses your camera to capture receipt images and Apple's Vision framework to perform on-device OCR for merchant, amount, and date. All image processing happens entirely on-device.</p>
-
-        <h2 id="colophon-voice-recording-and-transcription">Voice recording and transcription<a class="legal-anchor" href="#colophon-voice-recording-and-transcription" aria-label="Link to section: Voice recording and transcription"><span aria-hidden="true">#</span></a></h2>
-        <p>The Voice-to-Journal feature uses Apple's Speech framework to transcribe voice recordings on-device. Audio is not stored permanently unless you save the transcription as a journal entry.</p>
-
-        <h2 id="colophon-on-device-ai-apple-foundation-models">On-device AI (Apple Foundation Models)<a class="legal-anchor" href="#colophon-on-device-ai-apple-foundation-models" aria-label="Link to section: On-device AI (Apple Foundation Models)"><span aria-hidden="true">#</span></a></h2>
-        <p>Colophon uses Apple's on-device Vision, NaturalLanguage, and Foundation Models for receipt OCR, expense categorization, journal entity extraction, and natural-language business queries. All AI processing happens entirely on-device. No prompts, inputs, or outputs are transmitted.</p>
-
-        <h2 id="colophon-anonymous-analytics-default-off-opt-in">Anonymous analytics (default OFF &mdash; opt-in)<a class="legal-anchor" href="#colophon-anonymous-analytics-default-off-opt-in" aria-label="Link to section: Anonymous analytics (default OFF — opt-in)"><span aria-hidden="true">#</span></a></h2>
-        <p>Unlike Pomagotchi and The Device, Colophon's anonymous analytics are <strong>disabled by default</strong> and require your explicit opt-in. When enabled, the app sends an anonymous usage report to Apple's CloudKit at most once every 24 hours. Reports include: app version, iOS/macOS version, device model, screen dimensions, language/locale, anonymous session count, feature usage counts (number of expenses, trips, documents, journal entries), entity counts, sync health status, subscription status, and crash-free session rate.</p>
-        <p>Reports do <strong>NOT</strong> include: your name, Apple ID, email, location, business data, financial figures, merchant names, document contents, IP address, or any other personally identifiable information. Each install is assigned a random identifier for deduplication only. Enable or disable in Settings under "Share Anonymous Analytics."</p>
-
-        <h2 id="colophon-required-reason-apis">Required-reason APIs<a class="legal-anchor" href="#colophon-required-reason-apis" aria-label="Link to section: Required-reason APIs"><span aria-hidden="true">#</span></a></h2>
-        <p>Colophon's <code>PrivacyInfo.xcprivacy</code> declares <code>NSPrivacyAccessedAPICategoryUserDefaults</code> (CA92.1), <code>NSPrivacyAccessedAPICategoryFileTimestamp</code> (C617.1 and DDA9.1 for receipt-image timestamp display), <code>NSPrivacyAccessedAPICategoryDiskSpace</code> (E174.1), and <code>NSPrivacyAccessedAPICategorySystemBootTime</code> (35F9.1). <code>NSPrivacyTracking</code> is <code>false</code>.</p>
+        <p>Colophon's privacy details now live in the <a href="apps/colophon/privacy.html">Colophon Privacy Policy</a>. That page is the only current version.</p>
 
         <hr class="section-rule">
 
