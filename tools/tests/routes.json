@@ -4,6 +4,8 @@
     { "path": "404.html", "static": false, "sharedNav": true, "motion": false },
     { "path": "accessibility.html", "static": false, "sharedNav": true, "motion": false },
     { "path": "ant-garden/index.html", "static": true, "sharedNav": false, "motion": true },
+    { "path": "ant-garden/privacy.html", "static": false, "sharedNav": true, "motion": false },
+    { "path": "ant-garden/terms.html", "static": false, "sharedNav": true, "motion": false },
     { "path": "apps/colophon/index.html", "static": true, "sharedNav": false, "motion": true },
     { "path": "apps/colophon/privacy.html", "static": false, "sharedNav": true, "motion": false },
     { "path": "apps/colophon/terms.html", "static": false, "sharedNav": true, "motion": false },
