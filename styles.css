@@ -1525,13 +1525,20 @@ html[data-motion="full"] .prose a {
    or source order. craft.js also strips .craft-fade/.craft-loaded once the
    transition finishes, so this is belt-and-suspenders, not the only guard.
    No background-color here — it paints a visible square behind any
-   transparent image (e.g. sticker art) while the fade is in progress. */
+   transparent image (e.g. sticker art) while the fade is in progress.
+   The hidden state itself is opt-in on html[data-motion="full"], like every
+   other motion on this sheet. With motion off (no JS policy, ?static=1,
+   Reduce Motion, the visitor's pause) an image is never hidden, so its
+   load changes no property and starts no transition. It used to be hidden
+   and snapped in; under prefers-reduced-motion the blanket
+   `transition-duration: 0.01ms` rule below turned that snap into a real,
+   if instant, transition on every late-loading lazy image. */
 @layer craft-fade {
-    .craft-fade { opacity: 0; filter: blur(8px); }
     html[data-motion="full"] .craft-fade {
+        opacity: 0; filter: blur(8px);
         transition: opacity var(--motion-emphasis) var(--ease-standard), filter var(--motion-emphasis) var(--ease-standard);
     }
-    .craft-fade.craft-loaded { opacity: 1; filter: blur(0); }
+    html[data-motion="full"] .craft-fade.craft-loaded { opacity: 1; filter: blur(0); }
 }
 
 /* -------- Edges: overscroll bounce matches the page; themed scrollbar --------

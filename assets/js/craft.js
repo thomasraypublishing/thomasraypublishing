@@ -1,7 +1,8 @@
 /* craft.js — the craft pass's runtime jobs (everything else is CSS-only):
    1. Image reveal: an <img> not yet complete() gets .craft-fade until
-      load/decode, then .craft-loaded (CSS transitions it under
-      html[data-motion="full"], snaps elsewhere). Cached images: untouched.
+      load/decode, then .craft-loaded. CSS hides and fades it only under
+      html[data-motion="full"]; with motion off the classes do nothing and
+      the image simply appears. Cached images: untouched.
    2. Card sheen: rAF-throttled pointermove sets --mx/--my on the hovered
       card, bound only while motion is full and the pointer has hover.
    Root-relative import; no deps; no-op if the page has none of this. */
