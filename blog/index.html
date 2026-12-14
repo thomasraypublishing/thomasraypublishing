@@ -27,7 +27,6 @@
     <link rel="stylesheet" href="../assets/css/reveals.css">
     <link rel="stylesheet" href="../assets/css/blog.css">
     <link rel="alternate" type="application/atom+xml" title="Thomas Ray Publishing blog" href="feed.xml">
-    <meta name="robots" content="noindex">
     <noscript><link rel="stylesheet" href="../assets/nojs.css"></noscript>
 </head>
 <body data-theme="cosmic">
@@ -47,6 +46,7 @@
             <a href="../tools/">Tools</a>
             <a href="../social/">Social</a>
             <a href="../#about">About</a>
+            <a href="../blog/" aria-current="page">Blog</a>
             <a href="mailto:contact@thomasraypublishing.com">Contact</a>
         </div>
         <button class="menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="menu-overlay">
@@ -67,6 +67,7 @@
     <a href="../tools/"><em>II</em> &mdash; Tools</a>
     <a href="../social/"><em>III</em> &mdash; Social</a>
     <a href="../#about"><em>IV</em> &mdash; About</a>
+    <a href="../blog/" aria-current="page">Blog</a>
     <a href="mailto:contact@thomasraypublishing.com">Contact</a>
     <div class="menu-foot">
         <a href="../privacy.html">Privacy</a>
@@ -83,19 +84,65 @@
         <h1>News from the <em>house</em>.</h1>
         <p class="lede">New apps, big updates and the occasional story from Thomas Ray Publishing.</p>
 
-        <!-- POSTS go here, newest first, as:
-               <ol class="post-list"> <li>...</li> </ol>
-             The <li> block and the full steps are in
-             tools/tests/fixtures/blog-post-template.txt. With the first post,
-             add the list, delete the .blog-empty block below and delete the
-             robots meta tag in the head. tools/tests/blog.test.js checks all
-             of it. An empty list is left out on purpose: a list with no items
-             fails the accessibility scan. -->
-
-        <div class="blog-empty">
-            <h2>Coming soon</h2>
-            <p>The first posts are being written. They will appear here.</p>
-        </div>
+        <!-- Newest first. To add a post, follow
+             tools/tests/fixtures/blog-post-template.txt. -->
+        <ol class="post-list">
+            <li>
+                <article class="post-card">
+                    <p class="post-meta">
+                        <span class="post-app">Studio</span>
+                        <span class="sep" aria-hidden="true">&middot;</span>
+                        <time datetime="2026-12-14">December 14, 2026</time>
+                    </p>
+                    <h2><a href="hello-from-thomas-ray-publishing/">Hello from Thomas Ray Publishing</a></h2>
+                    <p class="post-summary">Thomas Ray Publishing launches its studio blog to share news and release notes for our apps on iPhone, iPad, Mac, and Apple Watch.</p>
+                </article>
+            </li>
+            <li>
+                <article class="post-card">
+                    <p class="post-meta">
+                        <span class="post-app">Pomagotchi</span>
+                        <span class="sep" aria-hidden="true">&middot;</span>
+                        <time datetime="2026-12-03">December 3, 2026</time>
+                    </p>
+                    <h2><a href="pomagotchi-2-0-preview/">A First Look at Pomagotchi 2.0</a></h2>
+                    <p class="post-summary">Thomas Ray Publishing publishes the Pomagotchi 2.0 preview page, offering a first look at a feature called Dup Boop.</p>
+                </article>
+            </li>
+            <li>
+                <article class="post-card">
+                    <p class="post-meta">
+                        <span class="post-app">Hush Hush Snap Snap</span>
+                        <span class="sep" aria-hidden="true">&middot;</span>
+                        <time datetime="2026-06-15">June 15, 2026</time>
+                    </p>
+                    <h2><a href="introducing-hush-hush-snap-snap/">Introducing Hush Hush Snap Snap</a></h2>
+                    <p class="post-summary">Thomas Ray Publishing releases Hush Hush Snap Snap 1.0, the quiet camera for iPhone, after starting life as a camera timer app.</p>
+                </article>
+            </li>
+            <li>
+                <article class="post-card">
+                    <p class="post-meta">
+                        <span class="post-app">The Device</span>
+                        <span class="sep" aria-hidden="true">&middot;</span>
+                        <time datetime="2026-04-13">April 13, 2026</time>
+                    </p>
+                    <h2><a href="the-device-has-arrived/">The Device Has Arrived</a></h2>
+                    <p class="post-summary">Thomas Ray Publishing releases The Device 1.2.0, a cosmic pyramid for daily readings, complete with an Apple Watch app, widget, and Live Activities.</p>
+                </article>
+            </li>
+            <li>
+                <article class="post-card">
+                    <p class="post-meta">
+                        <span class="post-app">Pomagotchi</span>
+                        <span class="sep" aria-hidden="true">&middot;</span>
+                        <time datetime="2026-03-22">March 22, 2026</time>
+                    </p>
+                    <h2><a href="meet-pomagotchi/">Meet Pomagotchi</a></h2>
+                    <p class="post-summary">Thomas Ray Publishing releases Pomagotchi 1.0.1, a virtual Pomeranian to care for, marking the studio's first app of 2026 on the App Store.</p>
+                </article>
+            </li>
+        </ol>
     </div>
 </main>
 
@@ -117,6 +164,7 @@
                 <a href="../play/#books">Books</a>
                 <a href="../play/#stickers">Stickers</a>
                 <a href="../#about">About</a>
+                <a href="../blog/">Blog</a>
             </div>
             <div class="foot-col">
                 <h3>Legal</h3>

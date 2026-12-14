@@ -101,6 +101,10 @@
     font-size: 0.8125rem; line-height: 1.5;
 }
 
+/* A phone or watch screenshot: held to a phone's width so it does not fill
+   the column. */
+.post-figure--tall img { max-width: 300px; }
+
 /* A small-print line, such as The Device's entertainment-only notice. */
 .prose .post-note {
     margin: 32px 0 0; padding-top: 16px; border-top: 1px solid var(--rule);

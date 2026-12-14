@@ -8,4 +8,44 @@
   <updated>2026-12-14T12:00:00Z</updated>
   <author><name>Thomas Ray Publishing LLC</name></author>
   <!-- ENTRIES: newest first. Block in tools/tests/fixtures/blog-post-template.txt. -->
+  <entry>
+    <title>Hello from Thomas Ray Publishing</title>
+    <link href="https://thomasraypublishing.com/blog/hello-from-thomas-ray-publishing/"/>
+    <id>https://thomasraypublishing.com/blog/hello-from-thomas-ray-publishing/</id>
+    <published>2026-12-14T12:00:00Z</published>
+    <updated>2026-12-14T12:00:00Z</updated>
+    <summary>Thomas Ray Publishing launches its studio blog to share news and release notes for our apps on iPhone, iPad, Mac, and Apple Watch.</summary>
+  </entry>
+  <entry>
+    <title>A First Look at Pomagotchi 2.0</title>
+    <link href="https://thomasraypublishing.com/blog/pomagotchi-2-0-preview/"/>
+    <id>https://thomasraypublishing.com/blog/pomagotchi-2-0-preview/</id>
+    <published>2026-12-03T12:00:00Z</published>
+    <updated>2026-12-03T12:00:00Z</updated>
+    <summary>Thomas Ray Publishing publishes the Pomagotchi 2.0 preview page, offering a first look at a feature called Dup Boop.</summary>
+  </entry>
+  <entry>
+    <title>Introducing Hush Hush Snap Snap</title>
+    <link href="https://thomasraypublishing.com/blog/introducing-hush-hush-snap-snap/"/>
+    <id>https://thomasraypublishing.com/blog/introducing-hush-hush-snap-snap/</id>
+    <published>2026-06-15T12:00:00Z</published>
+    <updated>2026-06-15T12:00:00Z</updated>
+    <summary>Thomas Ray Publishing releases Hush Hush Snap Snap 1.0, the quiet camera for iPhone, after starting life as a camera timer app.</summary>
+  </entry>
+  <entry>
+    <title>The Device Has Arrived</title>
+    <link href="https://thomasraypublishing.com/blog/the-device-has-arrived/"/>
+    <id>https://thomasraypublishing.com/blog/the-device-has-arrived/</id>
+    <published>2026-04-13T12:00:00Z</published>
+    <updated>2026-04-13T12:00:00Z</updated>
+    <summary>Thomas Ray Publishing releases The Device 1.2.0, a cosmic pyramid for daily readings, complete with an Apple Watch app, widget, and Live Activities.</summary>
+  </entry>
+  <entry>
+    <title>Meet Pomagotchi</title>
+    <link href="https://thomasraypublishing.com/blog/meet-pomagotchi/"/>
+    <id>https://thomasraypublishing.com/blog/meet-pomagotchi/</id>
+    <published>2026-03-22T12:00:00Z</published>
+    <updated>2026-03-22T12:00:00Z</updated>
+    <summary>Thomas Ray Publishing releases Pomagotchi 1.0.1, a virtual Pomeranian to care for, marking the studio's first app of 2026 on the App Store.</summary>
+  </entry>
 </feed>
