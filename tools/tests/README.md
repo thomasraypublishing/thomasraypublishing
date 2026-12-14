@@ -312,6 +312,12 @@ stop it.
   see the comment at the top of the file for what each flag means). If you
   don't, `routes.test.js`'s coverage test fails the build the next time
   `npm test` runs, naming the missing path.
+- **New blog post:** follow the steps at the top of
+  `fixtures/blog-post-template.txt`. A post is listed by hand in
+  `blog/index.html`, `blog/feed.xml`, `sitemap.xml` and `routes.json`;
+  `blog.test.js` fails the build, naming the gap, if any of the four is
+  missed, and it keeps `/blog/` out of search and the sitemap while the
+  blog has no posts.
 - **New product / App Store listing:** add an entry to `products.json`
   with its `slug` (the path segment right before `/id...` in its App Store
   URL), `appStoreId`, `canonicalUrl`, and the CSS container selector(s) on
