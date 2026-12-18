@@ -61,6 +61,15 @@
   .sq.dev { background: #8478D8; }
   .sq.hhss { background: #E8869A; }
   .rule { position: absolute; left: 72px; right: 72px; bottom: 152px; height: 1px; background: rgba(214,207,184,.18); }
+  /* Per-page cards: tools/og-card.html?title=...&kicker=...&tags=A|B&bg=../path.webp&icon=../path.png
+     (see the script at the foot). With no ?title the studio card above renders unchanged. */
+  .card.has-bg { background-size: cover; background-position: center; }
+  .card.has-bg::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,12,31,.72) 0%, rgba(15,12,31,.55) 40%, rgba(15,12,31,.9) 100%); }
+  .card.has-bg > * { position: relative; }
+  .card.has-bg .rule { position: absolute; }
+  h1.long { font-size: 68px; max-width: 24ch; }
+  h1.xlong { font-size: 56px; max-width: 28ch; }
+  .icon { position: absolute !important; right: 72px; top: 56px; width: 132px; height: 132px; border-radius: 30px; box-shadow: 0 12px 40px rgba(0,0,0,.45); }
 </style>
 </head>
 <body>
@@ -78,5 +87,27 @@
     <div class="item"><div class="sq hhss"></div>HUSH HUSH SNAP SNAP</div>
   </div>
 </div>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var title = q.get('title');
+  if (!title) return;
+  var card = document.querySelector('.card');
+  var h1 = card.querySelector('h1');
+  h1.textContent = title;
+  if (title.length > 44) h1.className = 'xlong'; else if (title.length > 28) h1.className = 'long';
+  if (q.get('kicker')) card.querySelector('.est').textContent = q.get('kicker');
+  var meta = card.querySelector('.meta');
+  meta.textContent = '';
+  (q.get('tags') || '').split('|').filter(Boolean).forEach(function (t) {
+    var item = document.createElement('div'); item.className = 'item';
+    var sq = document.createElement('div'); sq.className = 'sq'; sq.style.background = q.get('accent') || '#F5B07A';
+    item.appendChild(sq); item.appendChild(document.createTextNode(t.toUpperCase())); meta.appendChild(item);
+  });
+  if (q.get('bg')) { card.classList.add('has-bg'); card.style.backgroundImage = 'url("' + q.get('bg') + '")'; }
+  if (q.get('icon')) { var i = document.createElement('img'); i.className = 'icon'; i.alt = ''; i.src = q.get('icon'); card.appendChild(i); }
+})();
+</script>
 </body>
+
 </html>

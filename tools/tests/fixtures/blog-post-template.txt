@@ -26,7 +26,9 @@ HOW TO ADD A BLOG POST
    <ol class="post-list"> ... </ol>, delete the .blog-empty block and the
    <meta name="robots" content="noindex"> tag, and add
    https://thomasraypublishing.com/blog/ to sitemap.xml.
-6. git add the new files, then run npm test to completion.
+6. Render the post's share card (the page already points at it):
+     node tools/og-render.cjs blog/<slug>/og.jpg title="{{TITLE_PLAIN}}" kicker="TRP Gazette" tags="{{APP}}"
+7. git add the new files, then run npm test to completion.
 
 The <li> for blog/index.html:
 
@@ -73,7 +75,7 @@ The <entry> for blog/feed.xml:
     <meta property="og:title" content="{{TITLE_PLAIN}} | Thomas Ray Publishing">
     <meta property="og:description" content="{{SUMMARY}}">
     <meta property="og:url" content="https://thomasraypublishing.com/blog/{{SLUG}}/">
-    <meta property="og:image" content="https://thomasraypublishing.com/images/og-card.jpg">
+    <meta property="og:image" content="https://thomasraypublishing.com/blog/{{SLUG}}/og.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
@@ -93,7 +95,7 @@ The <entry> for blog/feed.xml:
       "datePublished": "{{DATE_ISO}}",
       "dateModified": "{{DATE_ISO}}",
       "mainEntityOfPage": "https://thomasraypublishing.com/blog/{{SLUG}}/",
-      "image": "https://thomasraypublishing.com/images/og-card.jpg",
+      "image": "https://thomasraypublishing.com/blog/{{SLUG}}/og.jpg",
       "author": { "@type": "Organization", "name": "Thomas Ray Publishing LLC", "url": "https://thomasraypublishing.com/" },
       "publisher": { "@type": "Organization", "name": "Thomas Ray Publishing LLC", "url": "https://thomasraypublishing.com/" }
     }

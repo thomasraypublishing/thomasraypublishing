@@ -5,9 +5,33 @@
   <link href="https://thomasraypublishing.com/blog/feed.xml" rel="self"/>
   <link href="https://thomasraypublishing.com/blog/"/>
   <id>https://thomasraypublishing.com/blog/</id>
-  <updated>2026-12-14T12:00:00Z</updated>
+  <updated>2026-12-17T12:00:00Z</updated>
   <author><name>Thomas Ray Publishing LLC</name></author>
   <!-- ENTRIES: newest first. Block in tools/tests/fixtures/blog-post-template.txt. -->
+  <entry>
+    <title>How to Take iPhone Photos Without the Shutter Sound</title>
+    <link href="https://thomasraypublishing.com/blog/how-to-take-iphone-photos-without-the-shutter-sound/"/>
+    <id>https://thomasraypublishing.com/blog/how-to-take-iphone-photos-without-the-shutter-sound/</id>
+    <published>2026-12-17T12:00:00Z</published>
+    <updated>2026-12-17T12:00:00Z</updated>
+    <summary>Silent mode mutes the iPhone shutter in most regions. Here is what that leaves out, how Hush Hush Snap Snap fills the gap, and where the sound is required.</summary>
+  </entry>
+  <entry>
+    <title>A Fortune Teller App That Combines Astrology and Numerology</title>
+    <link href="https://thomasraypublishing.com/blog/fortune-teller-app-astrology-and-numerology/"/>
+    <id>https://thomasraypublishing.com/blog/fortune-teller-app-astrology-and-numerology/</id>
+    <published>2026-12-16T12:00:00Z</published>
+    <updated>2026-12-16T12:00:00Z</updated>
+    <summary>The Device is an iPhone app that gives a daily cosmic reading from your zodiac signs, Life Path number, the moon and the weather. It is for entertainment only.</summary>
+  </entry>
+  <entry>
+    <title>A Virtual Dog for iPhone With No Ads and No Account</title>
+    <link href="https://thomasraypublishing.com/blog/virtual-dog-app-for-iphone-no-ads-no-account/"/>
+    <id>https://thomasraypublishing.com/blog/virtual-dog-app-for-iphone-no-ads-no-account/</id>
+    <published>2026-12-15T12:00:00Z</published>
+    <updated>2026-12-15T12:00:00Z</updated>
+    <summary>Pomagotchi is a free virtual Pomeranian with no ads and no account. Here is what daily care involves, what happens if you miss days, and what the app collects.</summary>
+  </entry>
   <entry>
     <title>Hello from Thomas Ray Publishing</title>
     <link href="https://thomasraypublishing.com/blog/hello-from-thomas-ray-publishing/"/>

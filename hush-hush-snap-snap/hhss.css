@@ -1056,3 +1056,13 @@ html { background: var(--hh-ink); scrollbar-color: var(--hh-paper-2) var(--hh-in
     padding-inline: calc(max(0px, (100% - var(--wide)) / 2) + var(--pad));
   }
 }
+
+/* ---------- Facts and questions (static, no motion) ---------- */
+.facts { margin-top: 64px; }
+.facts h3 { font-size: 1.25rem; font-weight: 600; margin: 0 0 8px; color: var(--hh-pink); }
+.facts-list { margin: 0 0 40px; padding: 0; max-width: 62ch; }
+.facts-list > div { border-top: 1px solid var(--hh-rule); padding: 14px 0; }
+.facts-list > div:last-child { border-bottom: 1px solid var(--hh-rule); }
+.facts-list dt { font-weight: 600; font-size: 1.0625rem; color: var(--hh-paper); margin: 0 0 4px; }
+.facts-list dd { margin: 0; font-size: 1rem; color: var(--hh-paper-2); overflow-wrap: anywhere; }
+.facts-list:not(.facts-faq) dt { color: var(--hh-pink); font-size: 0.9375rem; letter-spacing: 0.04em; text-transform: uppercase; }

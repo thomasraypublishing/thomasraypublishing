@@ -960,6 +960,8 @@ describe('behavior (Playwright)', () => {
           const targetTop = await page.evaluate(() => {
             const c = [...document.querySelectorAll('main a[href], main button')].filter((el) => {
               if (el.closest('header.mast')) return false;
+              // A disabled control (The Device's memory-game stones before Begin) can never take focus.
+              if (el.disabled) return false;
               const r = el.getBoundingClientRect();
               return r.width > 0 && r.height > 0 && r.top + scrollY > 2200 && r.top + scrollY < 6000;
             })[0];

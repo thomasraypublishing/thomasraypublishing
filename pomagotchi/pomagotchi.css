@@ -988,3 +988,29 @@ html:has(body[data-tod="night"]) { background: #2E2340; scrollbar-color: #D199B8
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 44px; padding-inline: 8px;
 }
+
+/* ---------- Plain facts + questions (search- and reader-friendly summary) ---------- */
+
+.facts {
+  margin-top: clamp(40px, 7vw, 72px);
+  background: var(--pg-card);
+  border: 1.5px solid var(--pg-rule); border-radius: 24px;
+  padding: clamp(24px, 5vw, 44px);
+  transition: background 1.2s ease;
+}
+.facts h2 { margin: 0 0 18px; }
+.facts .facts-sub {
+  font-family: var(--fredoka); font-weight: 600; font-size: 1.125rem;
+  margin: 32px 0 14px; color: var(--pg-ink);
+}
+.facts-list { margin: 0; display: grid; gap: 4px 0; }
+.facts-list dt {
+  font-family: var(--fredoka); font-weight: 600; font-size: 1rem;
+  color: var(--pg-tx-accent); margin-top: 14px;
+}
+.facts-list dt:first-child { margin-top: 0; }
+.facts-list dd { margin: 0; font-size: 0.9375rem; color: var(--pg-ink2); max-width: 62ch; overflow-wrap: break-word; }
+@media (min-width: 720px) {
+  .facts-list:not(.facts-faq) { grid-template-columns: 9.5rem 1fr; gap: 14px 24px; }
+  .facts-list:not(.facts-faq) dt { margin-top: 0; }
+}

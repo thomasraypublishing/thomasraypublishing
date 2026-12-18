@@ -1,0 +1,36 @@
+# Thomas Ray Publishing LLC
+
+> Thomas Ray Publishing LLC is an independent publisher in Walnut Creek, California. It makes apps for iPhone, iPad, Mac and Apple Watch, plus illustrated books, art collections and iMessage sticker packs. This file lists the pages that describe each product in plain words.
+
+The Pomagotchi, The Device and Hush Hush Snap Snap pages each have a short facts section (what the app is, who it is for, price, devices, privacy) and a few answered questions. Prices are US App Store prices.
+
+## Apps on the App Store
+
+- [Pomagotchi](https://thomasraypublishing.com/pomagotchi/): A free virtual pet Pomeranian for iPhone, iPad and Apple Watch. No ads and no account. An optional subscription is called The Fluff Society. [App Store](https://apps.apple.com/us/app/pomagotchi/id6759592794)
+- [The Device — Cosmic Pyramid](https://thomasraypublishing.com/thedevice/): A fortune teller app for iPhone that blends a Western zodiac sign, Chinese zodiac animal and numerology life path number with the moon phase into a daily reading. One reading a day is free. For entertainment only. [App Store](https://apps.apple.com/us/app/the-device-cosmic-pyramid/id6759922897)
+- [Hush Hush Snap Snap](https://thomasraypublishing.com/hush-hush-snap-snap/): A camera app for iPhone that can skip the shutter sound (with its Audio cues setting off), with an Apple Watch remote, manual controls and RAW. Free to download, with two optional paid tiers. In Japan and South Korea the shutter sound is required and cannot be silenced. [App Store](https://apps.apple.com/us/app/hush-hush-snap-snap/id6763808286)
+
+## In beta or coming soon
+
+- [Trade RC](https://thomasraypublishing.com/trade-rc/): A dating and chat-room app for gay and queer adults, 18 and over, with IRC-style chat rooms. Available as a TestFlight beta.
+- [Aunt Martha's Ant Garden](https://thomasraypublishing.com/ant-garden/): A living ant colony to look after on iPhone, iPad and Mac. Coming soon.
+- [Colophon](https://thomasraypublishing.com/apps/colophon/): Bookkeeping and tax prep for a business of one, for iPhone, iPad, Mac and Apple Watch. Coming soon.
+
+## Guides from the TRP Gazette
+
+- [How to Take iPhone Photos Without the Shutter Sound](https://thomasraypublishing.com/blog/how-to-take-iphone-photos-without-the-shutter-sound/)
+- [A Fortune Teller App That Combines Astrology and Numerology](https://thomasraypublishing.com/blog/fortune-teller-app-astrology-and-numerology/)
+- [A Virtual Dog for iPhone With No Ads and No Account](https://thomasraypublishing.com/blog/virtual-dog-app-for-iphone-no-ads-no-account/)
+- [All posts](https://thomasraypublishing.com/blog/) and the [Atom feed](https://thomasraypublishing.com/blog/feed.xml)
+
+## Catalog
+
+- [Play](https://thomasraypublishing.com/play/): games, illustrated books and iMessage sticker packs
+- [Tools](https://thomasraypublishing.com/tools/): Hush Hush Snap Snap and Colophon
+- [Social](https://thomasraypublishing.com/social/): Trade RC
+
+## Support and policies
+
+- [App Support](https://thomasraypublishing.com/support.html): answers to common questions about each app
+- [Privacy Policy](https://thomasraypublishing.com/privacy.html) and [Terms of Use](https://thomasraypublishing.com/terms.html); each app also has its own policy linked from its page
+- Contact: contact@thomasraypublishing.com
