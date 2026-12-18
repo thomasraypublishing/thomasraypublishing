@@ -19,7 +19,7 @@
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { start, stop } = require('./lib/server');
-const { launch, newPage, settleAnimations } = require('./lib/browser.js');
+const { launch, newPage, settleAnimations, stubAnalytics } = require('./lib/browser.js');
 
 const LANDINGS = [
   'index.html',
@@ -507,6 +507,7 @@ describe('behavior (Playwright)', () => {
             }
             return origin === site.url ? route_.continue() : route_.abort();
           });
+          await stubAnalytics(context);
           const page = await context.newPage();
           page.on('pageerror', (err) => errors.push(err.message || String(err)));
           page.on('console', (msg) => {

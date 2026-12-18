@@ -18,8 +18,24 @@
 const fs = require('node:fs');
 const { chromium } = require('playwright');
 
+const ANALYTICS_BEACON_URL = 'https://static.cloudflareinsights.com/beacon.min.js';
+
 function usesBundledChromium() {
   return Boolean(process.env.CI) || process.env.TRP_BROWSER === 'chromium';
+}
+
+/**
+ * Answer the Cloudflare Web Analytics tag (on every public page) with an
+ * empty script, so no test reaches Cloudflare or reports a visit, and the
+ * load neither fails nor shows up as a console error. newPage() applies
+ * the same answer itself; call this on any context built without it,
+ * AFTER that context's own catch-all route (the newest route wins).
+ */
+function fulfillAnalytics(route) {
+  return route.fulfill({ status: 200, contentType: 'application/javascript', body: '' });
+}
+function stubAnalytics(context) {
+  return context.route(ANALYTICS_BEACON_URL, fulfillAnalytics);
 }
 
 /** Launch the browser this environment should use. */
@@ -51,6 +67,7 @@ async function newPage(browser, baseUrl, contextOptions = {}) {
       return route.abort();
     }
     if (origin === baseUrl) return route.continue();
+    if (url === ANALYTICS_BEACON_URL) return fulfillAnalytics(route);
     return route.abort();
   });
 
@@ -112,4 +129,4 @@ async function settleAnimations(page, timeout = 4000) {
   }
 }
 
-module.exports = { launch, newPage, injectAxe, runAxe, settleAnimations, AXE_TAGS };
+module.exports = { launch, newPage, stubAnalytics, injectAxe, runAxe, settleAnimations, AXE_TAGS };

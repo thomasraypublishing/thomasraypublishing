@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
     <script src="../assets/js/paw-head.js"></script>
     <title>Pomagotchi — Carry a Pomeranian in your pocket</title>
     <meta name="description" content="Pomagotchi is a virtual Pomeranian who knows your weather, your neighborhood, and your routine — and grows a real personality, privately on your iPhone. Free on the App Store. No ads, ever.">
@@ -383,5 +383,6 @@
 <script type="speculationrules">
 { "prefetch": [ { "urls": ["../"] } ] }
 </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "467ef72ec2a94df9a2bafd90c74798d7"}'></script>
 </body>
 </html>

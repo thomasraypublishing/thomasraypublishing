@@ -51,10 +51,20 @@ const realErrors = (errs) => errs.filter((e) => !e.includes(BENIGN_VT_ABORT));
 // interception (needed elsewhere to keep tests off the public internet)
 // isn't needed here — every navigation in this file is same-origin
 // against the local fixture server regardless.
+// It must not be added here either: measured 2026-12-17, a context.route()
+// on these contexts (even one matching only the analytics tag's URL)
+// dropped the control case from 10/10 to 3/10, because request
+// interception turns off the HTTP cache the transition opt-in depends on
+// (see the header comment). The analytics tag is kept off the public
+// internet with a DevTools URL block instead, which does not intercept
+// and (measured, 10/10) logs no console error.
 async function newLocalPage(browser, contextOptions = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...contextOptions });
   const errors = [];
   const page = await context.newPage();
+  const devtools = await context.newCDPSession(page);
+  await devtools.send('Network.enable');
+  await devtools.send('Network.setBlockedURLs', { urls: ['*cloudflareinsights.com*'] });
   page.on('pageerror', (err) => errors.push(err.message || String(err)));
   page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
   return { context, page, errors };

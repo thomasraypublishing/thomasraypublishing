@@ -47,7 +47,7 @@
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { start, stop } = require('./lib/server');
-const { launch, injectAxe, runAxe, AXE_TAGS } = require('./lib/browser');
+const { launch, injectAxe, runAxe, AXE_TAGS, stubAnalytics } = require('./lib/browser');
 
 const STAGING = { name: 'staging', ref: 'nzflkswaeqlciqvwvvug', origin: 'https://nzflkswaeqlciqvwvvug.supabase.co' };
 const PRODUCTION = { name: 'production', ref: 'xcnrmjulnevskczfsgeo', origin: 'https://xcnrmjulnevskczfsgeo.supabase.co' };
@@ -517,6 +517,7 @@ describe('reset-password.html (Playwright, network-level stubs)', () => {
       const consoleText = [];
       try {
         await installNetwork(context, net);
+        await stubAnalytics(context); // the framing page (index.html) carries the analytics tag
         const page = await context.newPage();
         page.on('console', (m) => consoleText.push(m.text()));
         await page.goto(`${site.url}/index.html`, { waitUntil: 'load' });
