@@ -170,9 +170,15 @@
   </url>
   <url>
     <loc>https://thomasraypublishing.com/blog/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://thomasraypublishing.com/blog/how-to-get-your-dog-or-cat-to-look-at-the-camera/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://thomasraypublishing.com/blog/how-to-take-iphone-photos-without-the-shutter-sound/</loc>

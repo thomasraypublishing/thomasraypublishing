@@ -12,6 +12,7 @@
     { "path": "blog/index.html", "static": false, "sharedNav": true, "motion": false },
     { "path": "blog/hello-from-thomas-ray-publishing/index.html", "static": false, "sharedNav": true, "motion": false },
     { "path": "blog/fortune-teller-app-astrology-and-numerology/index.html", "static": false, "sharedNav": true, "motion": false },
+    { "path": "blog/how-to-get-your-dog-or-cat-to-look-at-the-camera/index.html", "static": false, "sharedNav": true, "motion": false },
     { "path": "blog/how-to-take-iphone-photos-without-the-shutter-sound/index.html", "static": false, "sharedNav": true, "motion": false },
     { "path": "blog/introducing-hush-hush-snap-snap/index.html", "static": false, "sharedNav": true, "motion": false },
     { "path": "blog/meet-pomagotchi/index.html", "static": false, "sharedNav": true, "motion": false },
