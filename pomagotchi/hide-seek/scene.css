@@ -1,0 +1,192 @@
+/* ========================================================================
+   scene.css: the Hide & Seek room. Loaded only when Play is pressed.
+   Sizes are in cqw (1% of .hs-stage's width), so the room scales as one
+   picture. The room is always night, whatever time the page shows.
+   Every state reads without motion; movement is added at the end, under
+   html[data-motion="full"] only.
+   ======================================================================== */
+.hs-room {
+  position: relative; width: 100%; aspect-ratio: 4 / 5; overflow: hidden;
+  --floor: 40%; --pom: 30cqw;
+  color: #fff; background: #2A2052; isolation: isolate;
+}
+.hs-back, .hs-back > div { position: absolute; }
+.hs-back { inset: 0; }
+.hs-room svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+.hs-wall {
+  inset: 0 0 var(--floor) 0;
+  background:
+    radial-gradient(60% 70% at 52% 30%, rgba(190, 160, 255, 0.34), transparent 70%),
+    radial-gradient(circle, rgba(255, 255, 255, 0.13) 1.3px, transparent 1.8px) 0 0 / 34px 34px,
+    radial-gradient(circle, rgba(255, 201, 228, 0.13) 1.3px, transparent 1.8px) 17px 17px / 34px 34px,
+    linear-gradient(#33286A, #5A3F92);
+}
+.hs-lights { inset: -0.5cqw 0 auto 0; height: 9cqw; }
+.hs-lights svg { width: 200%; height: auto; }
+.hs-bulb { filter: drop-shadow(0 0 5px currentColor); color: #FFE9A8; }
+.hs-panels {
+  inset: auto 0 var(--floor) 0; height: 15%;
+  border-top: 0.9cqw solid #B79BE0;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.12) 0 2px, transparent 2px 11cqw), linear-gradient(#4A3785, #3B2B70);
+}
+.hs-floor {
+  inset: auto 0 0 0; height: var(--floor); border-top: 1.1cqw solid #2C1E55;
+  background:
+    linear-gradient(rgba(30, 14, 60, 0.28), transparent 22%),
+    repeating-linear-gradient(90deg, rgba(40, 18, 74, 0.38) 0 2px, transparent 2px 13cqw),
+    linear-gradient(#8C66B0, #67478F);
+}
+.hs-beam {
+  inset: 58% 18% 12% 28%;
+  background: linear-gradient(rgba(255, 246, 207, 0.26), rgba(255, 246, 207, 0));
+  clip-path: polygon(22% 0, 68% 0, 100% 100%, 0 100%);
+}
+.hs-rug { left: 14%; width: 74%; bottom: 3%; }
+.hs-window { left: 39%; width: 27cqw; top: 18.5%; }
+.hs-portrait {
+  position: absolute; width: 15cqw; aspect-ratio: 1; border-radius: 50%; overflow: hidden;
+  border: 1.2cqw solid #F2C66D; background: radial-gradient(#8FB6F2, #5A64B8);
+  box-shadow: 0 0.6cqw 1.6cqw rgba(16, 8, 40, 0.45);
+}
+.hs-portrait img { display: block; width: 100%; height: 100%; }
+.hs-p1 { left: 8%; top: 11%; }
+.hs-p2 { right: 5%; top: 15%; width: 13cqw; background: radial-gradient(#FFD0E6, #C46BA6); }
+
+/* ---------- the five spots ---------- */
+
+.hs-spot {
+  position: absolute; display: block; padding: 0; margin: 0; border: 0;
+  background: none; color: inherit; font: inherit; cursor: pointer;
+  width: var(--w); aspect-ratio: var(--ar); left: var(--x); bottom: var(--b);
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.hs-spot > span { position: absolute; display: block; pointer-events: none; }
+.hs-art { inset: 0; filter: drop-shadow(0 0.8cqw 1cqw rgba(16, 8, 40, 0.42)); }
+.hs-spot[data-spot="bookshelf"] { --w: 25cqw; --ar: 130 / 235; --x: 3.5%; --b: 34%; z-index: 2; }
+.hs-spot[data-spot="curtain"] { --w: 37cqw; --ar: 190 / 300; --x: 34.5%; --b: 36.5%; z-index: 1; }
+.hs-spot[data-spot="couch"] { --w: 49cqw; --ar: 230 / 135; --x: 4%; --b: 7%; z-index: 4; }
+.hs-spot[data-spot="table"] { --w: 35cqw; --ar: 170 / 110; --x: 60%; --b: 4.5%; z-index: 4; }
+.hs-spot[data-spot="plant"] { --w: 19cqw; --ar: 100 / 180; --x: 77%; --b: 33.5%; z-index: 3; }
+
+.hs-tag {
+  left: 50%; bottom: 3%; transform: translateX(-50%);
+  padding: 0.15em 0.65em 0.2em; border-radius: 999px; white-space: nowrap;
+  font: 600 max(0.8125rem, 1.7cqw)/1.35 var(--fredoka, system-ui), sans-serif;
+  color: #fff; background: #21153F; border: 1px solid rgba(255, 255, 255, 0.38);
+}
+.hs-spot[data-spot="couch"] .hs-tag { bottom: 9%; }
+.hs-cross { display: none !important; width: 0.72em !important; height: 0.72em !important; margin-right: 0.35em; }
+
+/* Tail: tucked behind the piece until the first clue. Each piece has its own
+   place for it, so a tail can never be read as belonging to a neighbour:
+   beside the shelf, under the curtain's hem, over the couch's back, by the
+   tablecloth, beside the pot. */
+.hs-tail {
+  width: calc(var(--pom) * 0.42); aspect-ratio: 64 / 72; left: var(--tx); bottom: var(--ty);
+  opacity: 0; transform: translate(var(--hx, 0), var(--hy, 0)) scaleX(var(--tf, 1)); transform-origin: 50% 100%;
+  filter: drop-shadow(0 0 1.5px rgba(255, 240, 250, 0.95)) drop-shadow(0 0 4px rgba(255, 240, 250, 0.5));
+}
+.hs-spot[data-spot="bookshelf"] { --tx: 95%; --ty: 5%; --hx: -70%; }
+.hs-spot[data-spot="curtain"] { --tx: 26%; --ty: -12%; --hy: -60%; }
+.hs-spot[data-spot="couch"] { --tx: 60%; --ty: 88%; --hy: 80%; }
+.hs-spot[data-spot="table"] { --tx: calc(var(--pom) * -0.34); --ty: 10%; --hx: 70%; --tf: -1; }
+.hs-spot[data-spot="plant"] { --tx: calc(var(--pom) * -0.24); --ty: 2%; --hx: 70%; --tf: -1; }
+.hs-spot[data-tail] .hs-tail { opacity: 1; transform: scaleX(var(--tf, 1)); }
+
+.hs-bark {
+  right: -6%; top: -4%; width: 2.100rem; height: 2.100rem; border-radius: 50% 50% 50% 12%;
+  display: grid !important; place-items: center; opacity: 0;
+  font: 700 1.375rem/1 var(--fredoka, system-ui), sans-serif; color: #A61E62; background: #fff;
+  box-shadow: 0 2px 8px rgba(16, 8, 40, 0.4);
+}
+.hs-spot:is([data-spot="plant"], [data-spot="table"]) .hs-bark { right: auto; left: -6%; border-radius: 50% 50% 12% 50%; }
+.hs-spot[data-spot="curtain"] .hs-bark { top: 14%; right: 2%; }
+.hs-spot[data-bark] .hs-bark { opacity: 1; }
+.hs-lines { inset: 30% calc(var(--pom) * -0.12); opacity: 0; }
+.hs-room .hs-lines svg { position: absolute; left: 0; width: calc(var(--pom) * 0.12); height: auto; }
+.hs-room .hs-lines svg + svg { left: auto; right: 0; transform: scaleX(-1); }
+.hs-spot[data-rustle] .hs-lines { opacity: 1; }
+.hs-spot[data-rustle] .hs-art { transform: rotate(-1.500deg); }
+
+/* Her. --pl and --pb are where her feet are when she is found (shares of the
+   piece's width and height); --kx and --ky tuck her part-way back when the time
+   runs out and she only peeks. */
+.hs-spot { --pl: 50%; --pb: 0%; --kx: 0%; --ky: 0%; }
+.hs-spot[data-spot="bookshelf"] { --pl: calc(100% + var(--pom) * 0.2); --pb: 1%; --kx: -15%; }
+.hs-spot[data-spot="curtain"] { --pb: 4%; }
+.hs-spot[data-spot="couch"] { --pb: 78%; --ky: 12%; }
+.hs-spot[data-spot="table"] { --pb: 54%; --ky: 22%; }
+.hs-spot[data-spot="plant"] { --pl: calc(12% - var(--pom) * 0.24); --pb: 2%; --kx: 14%; }
+.hs-pom {
+  width: var(--pom); aspect-ratio: 360 / 264; left: var(--pl); bottom: var(--pb); margin-left: calc(var(--pom) / -2);
+  opacity: 0; transform: translateY(45%) scale(0.7); transform-origin: 50% 100%;
+}
+.hs-pom-img { display: block; width: 100%; height: 100%; }
+.hs-pom-img:not([src]) { visibility: hidden; }
+.hs-burst {
+  width: calc(var(--pom) * 1.35); aspect-ratio: 1; left: var(--pl); margin-left: calc(var(--pom) * -0.675);
+  bottom: calc(var(--pb) - 6cqw); opacity: 0; transform: scale(0.6);
+}
+.hs-spot[data-found] .hs-pom { opacity: 1; transform: scale(1.12); }
+.hs-spot[data-peek] .hs-pom { opacity: 1; transform: translate(var(--kx), var(--ky)); }
+.hs-spot[data-found] .hs-burst { opacity: 1; transform: none; }
+.hs-spot:is([data-found], [data-peek]) { z-index: 6; }
+.hs-spot:is([data-found], [data-peek]) :is(.hs-tail, .hs-lines, .hs-bark, .hs-tag) { opacity: 0; }
+.hs-spot:is([data-found], [data-peek]) .hs-art { transform: none; }
+.hs-spot[data-found] .hs-art { filter: drop-shadow(0 0 1.6cqw rgba(255, 233, 168, 0.85)); }
+.hs-spot[data-found] .hs-drape-l { transform: translateX(-34px); }
+.hs-spot[data-found] .hs-drape-r { transform: translateX(34px); }
+.hs-spot[data-peek] .hs-drape-l { transform: translateX(-24px); }
+.hs-spot[data-peek] .hs-drape-r { transform: translateX(24px); }
+
+/* already looked there: dimmed, and a cross on the tag */
+.hs-spot[data-wrong] { cursor: default; }
+.hs-spot[data-wrong] .hs-art { filter: grayscale(0.85) brightness(0.55); }
+.hs-spot[data-wrong] .hs-cross { display: inline-block !important; }
+
+@media (hover: hover) {
+  .hs-spot:not([data-wrong], [data-found], [data-peek]):hover .hs-art { filter: drop-shadow(0 0 1.1cqw rgba(255, 240, 200, 0.75)); }
+}
+.hs-room .hs-spot:focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 10px; box-shadow: 0 0 0 9px rgba(33, 21, 63, 0.85); }
+
+/* ---------- the wide room ---------- */
+@container (min-width: 640px) {
+  .hs-room { aspect-ratio: 16 / 9.5; --floor: 33%; --pom: 15cqw; }
+  .hs-lights { height: 5cqw; }
+  .hs-lights svg { width: 100%; }
+  .hs-panels { height: 17%; border-top-width: 0.5cqw; background-size: auto; }
+  .hs-floor { border-top-width: 0.6cqw; }
+  .hs-window { left: 27%; width: 17cqw; top: 13%; }
+  .hs-beam { inset: 66% 44% 4% 18%; }
+  .hs-rug { left: 25%; width: 50%; bottom: 1%; }
+  .hs-portrait { width: 8.500cqw; border-width: 0.65cqw; }
+  .hs-p1 { left: 56%; top: 17%; } .hs-p2 { left: 68%; right: auto; top: 23%; width: 7cqw; }
+  .hs-spot[data-spot="bookshelf"] { --w: 17cqw; --x: 4%; --b: 27%; }
+  .hs-spot[data-spot="curtain"] { --w: 22cqw; --x: 24.5%; --b: 29.5%; }
+  .hs-spot[data-spot="couch"] { --w: 29cqw; --x: 52%; --b: 21%; --tx: 17%; z-index: 3; }
+  .hs-spot[data-spot="table"] { --w: 21cqw; --x: 31%; --b: 4%; }
+  .hs-spot[data-spot="plant"] { --w: 12.500cqw; --x: 84%; --b: 23%; }
+}
+
+/* ---------- movement ---------- */
+html[data-motion="full"] .hs-tail { transition: opacity 0.25s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+html[data-motion="full"] .hs-pom { transition: opacity 0.12s ease, transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
+html[data-motion="full"] .hs-burst { transition: opacity 0.3s ease 0.12s, transform 0.5s ease 0.12s; }
+html[data-motion="full"] .hs-bark { transition: opacity 0.12s ease; }
+html[data-motion="full"] :is(.hs-drape, .hs-art) { transition: transform 0.45s cubic-bezier(0.2, 0, 0, 1), filter 0.2s ease, opacity 0.2s ease; }
+html[data-motion="full"] .hs-spot[data-tail] .hs-tail svg { animation: hs-wag 0.42s ease-in-out infinite alternate; transform-origin: 40% 100%; }
+html[data-motion="full"] .hs-spot[data-bark] .hs-bark { animation: hs-bark 0.5s ease-in-out infinite alternate; }
+html[data-motion="full"] .hs-spot[data-rustle]:not([data-found], [data-peek]) .hs-art { animation: hs-rustle 0.16s ease-in-out infinite alternate; }
+html[data-motion="full"] .hs-spot[data-found] .hs-pom-img { animation: hs-jump 0.5s ease-out 0.15s 2 alternate; }
+html[data-motion="full"] .hs-spot:is([data-found], [data-peek]) :is(.hs-tail svg, .hs-bark) { animation: none; }
+@keyframes hs-wag { from { transform: rotate(-9deg); } to { transform: rotate(13deg); } }
+@keyframes hs-bark { from { transform: scale(1); } to { transform: scale(1.160); } }
+@keyframes hs-rustle { from { transform: translateX(-0.35cqw) rotate(-0.8deg); } to { transform: translateX(0.35cqw) rotate(0.8deg); } }
+@keyframes hs-jump { from { transform: none; } to { transform: translateY(-14%); } }
+
+@media (forced-colors: active) {
+  .hs-tag, .hs-bark { background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
+  .hs-spot[data-wrong] .hs-tag { color: GrayText; }
+  .hs-room .hs-spot:focus-visible { outline-color: Highlight; }
+}
