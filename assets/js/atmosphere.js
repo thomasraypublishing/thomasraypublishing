@@ -214,7 +214,8 @@ export function createAtmosphere(canvas, { mobile = false } = {}) {
   function frame() {
     raf = requestAnimationFrame(frame);
     const u = uniforms;
-    u.uTime.value = clock.getElapsedTime();
+    // Accumulated, so a stop and restart carries on; a late frame adds 0.1 s.
+    u.uTime.value += Math.min(clock.getDelta(), 0.1);
 
     u.uSpeed.value    += (target.speed    - u.uSpeed.value)    * LERP;
     u.uScale.value    += (target.scale    - u.uScale.value)    * LERP;

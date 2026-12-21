@@ -89,8 +89,12 @@ export function settleGsap({ keep = () => false, clear = [], clearProps = 'opaci
   if (clear.length) g.set(clear.join(', '), { clearProps });
 }
 
+// What the listeners were last told.
+let applied = '';
+
 function apply() {
   const state = motionState();
+  applied = `${state} ${paused}`;
   document.documentElement.dataset.motion = state;
   listeners.forEach((fn) => { try { fn(state); } catch { /* one listener must not break the rest */ } });
 }
@@ -100,6 +104,13 @@ reduceQuery.addEventListener('change', apply);
 // A choice made in another tab of the site applies here too.
 window.addEventListener('storage', (e) => {
   if (e.key === STORAGE_KEY || e.key === null) { paused = readPaused(); apply(); }
+});
+// Back or Forward can show this page again from memory, as it was left.
+// Compared with `applied`, not the attribute: paw-head.js may rewrite that first.
+window.addEventListener('pageshow', (e) => {
+  if (!e.persisted) return;
+  paused = readPaused();
+  if (`${motionState()} ${paused}` !== applied) apply();
 });
 
 window.__trpMotion = Object.freeze({
