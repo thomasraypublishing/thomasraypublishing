@@ -336,6 +336,8 @@ stop it.
 
 - **`w49.test.js`** — the sky's clock never goes back, a page restored by Back reads the stored motion choice, and card tilt returns after Play.
 
+- **`w55.test.js`** — in Chromium and WebKit: nothing loops on a page whose scripts failed to load, and every page that loops shows its Pause button. Every looping rule in a stylesheet must wait for `data-motion-control`.
+
 - **`craft.test.js`** — in Chromium and WebKit: scroll reveals settle and
   clean up after themselves, press and hover feedback really moves, the paw
   reveal and the page's own reveal never run together, and every transition

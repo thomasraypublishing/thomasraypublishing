@@ -5,6 +5,9 @@
    is remembered and applies to every page. The button stays hidden when
    the OS or ?static=1 has already stilled the page: there is nothing to
    pause. Without JavaScript nothing moves, so the button never shows.
+   Once the button works, <html> is marked data-motion-control, and every
+   looping rule in the stylesheets waits for that mark: if this script never
+   arrives, nothing loops that a visitor could not stop.
    ======================================================================== */
 
 import { canPause, isPaused, setPaused, onMotionChange } from './motion.js';
@@ -40,4 +43,5 @@ export function initQuietControl() {
 
   onMotionChange(render);
   render();
+  document.documentElement.dataset.motionControl = 'ready';
 }

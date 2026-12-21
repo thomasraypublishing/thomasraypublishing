@@ -141,7 +141,7 @@ body.trc-calm::before, body.trc-calm::after { content: none; }
   background: var(--trc-acid);
   vertical-align: text-bottom;
 }
-html[data-motion="full"] .cursor { animation: trc-blink 1.1s steps(1) infinite; }
+html[data-motion="full"]:where([data-motion-control]) .cursor { animation: trc-blink 1.1s steps(1) infinite; }
 @keyframes trc-blink { 50% { opacity: 0; } }
 
 /* Presence dot */

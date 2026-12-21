@@ -1,10 +1,11 @@
 /* ========================================================================
    motion.js — the site's one motion policy, shared by every page.
-   Motion is OPT-IN on html[data-motion="full"], an attribute only this
-   module sets. So the settled page is what you get with no JavaScript,
-   before this module runs (first paint), under ?static=1 (the CI render),
+   Motion is OPT-IN on html[data-motion="full"], an attribute set first by
+   paw-head.js, before first paint, and kept up to date here. So the settled
+   page is what you get with no JavaScript, under ?static=1 (the CI render),
    under Reduce Motion, and when the visitor has paused motion on the site.
-   Stylesheets key their ambient animations off the attribute; scripts read
+   Stylesheets key their animations off the attribute, and looping ones also
+   wait for the Pause button (data-motion-control, quiet.js); scripts read
    isStatic() at use time, so a live preference change takes effect without
    a reload and onMotionChange() lets running systems settle themselves.
 

@@ -218,9 +218,9 @@ html[dir="rtl"] .trail-inner { inset-inline-start: auto; inset-inline-end: 50%; 
 @media (max-width: 760px) { .ant { offset-distance: var(--at-n, var(--at, 50%)); } }
 @supports not (offset-path: path("M0 0")) { .ant { display: none; } }
 
-html[data-motion="full"] .ant { animation: ag-walk var(--dur, 100s) linear infinite; animation-delay: var(--delay, 0s); }
-html[data-motion="full"] .ant .la { animation: ag-step 0.7s ease-in-out infinite alternate; }
-html[data-motion="full"] .ant .lb { animation: ag-step 0.7s ease-in-out infinite alternate-reverse; }
+html[data-motion="full"]:where([data-motion-control]) .ant { animation: ag-walk var(--dur, 100s) linear infinite; animation-delay: var(--delay, 0s); }
+html[data-motion="full"]:where([data-motion-control]) .ant .la { animation: ag-step 0.7s ease-in-out infinite alternate; }
+html[data-motion="full"]:where([data-motion-control]) .ant .lb { animation: ag-step 0.7s ease-in-out infinite alternate-reverse; }
 @keyframes ag-walk { from { offset-distance: 0%; } to { offset-distance: 100%; } }
 @keyframes ag-step { from { transform: translateX(-1.2px); } to { transform: translateX(1.2px); } }
 
