@@ -1,7 +1,7 @@
 'use strict';
 /* lib/paw.js — shared helpers for the cross-document paw-print reveal
    tests (assets/js/paw-head.js + assets/js/paw-reveal.js), used by every
-   test in behavior.test.js's "paw" describe block: the one case that
+   test in motion.test.js's "paw" describe block: the one case that
    proves the gate isn't vacuous (a push navigation under full motion
    actually arms 'paw') sits alongside the four negative-gating cases
    (?static=1, Reduce Motion, a stored pause, a back/forward traverse).
