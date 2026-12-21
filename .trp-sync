@@ -21,3 +21,6 @@ private images/photos/IMG_3161.jpeg
 private images/photos/IMG_3409.jpeg
 private images/photos/IMG_9102.jpeg
 private images/photos/IMG_9196.jpeg
+
+# Scratch files and temporary worktrees: this Mac only, safe to delete.
+local _scratch/

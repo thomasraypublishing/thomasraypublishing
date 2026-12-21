@@ -19,3 +19,6 @@ node_modules/
 # (marketing/website/STATUS.md). Everything tracked here is published
 # by GitHub Pages, so a root STATUS.md must never be committed.
 STATUS.md
+
+# Scratch files and temporary worktrees. This repo is public: never track them.
+_scratch/
