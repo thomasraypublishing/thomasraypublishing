@@ -536,8 +536,6 @@ footer {
 [data-theme="cosmic"] { --chapter-accent: #F5B07A; }
 
 html { scroll-padding-top: calc(var(--nav-h, 64px) + 8px); } /* nav.js publishes the bar's measured height; native anchors land under it at any text size */
-html[data-motion="full"] { scroll-behavior: smooth; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 /* Atmosphere canvas sits exactly where .atmo does */
 #atmo-canvas {

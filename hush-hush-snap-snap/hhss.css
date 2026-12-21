@@ -34,7 +34,6 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { overflow-x: clip; }
-html[data-motion="full"] { scroll-behavior: smooth; }
 
 body {
   margin: 0;
@@ -689,7 +688,6 @@ h1, h2, h3, .lede { overflow-wrap: break-word; }
 /* ---------- Reduced motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   .dot-field .ring.r1, .dot-field .ring.r2, .dot-field .ring.r3 {
     animation: none;
     opacity: 1;

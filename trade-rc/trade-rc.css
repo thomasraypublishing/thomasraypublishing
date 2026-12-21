@@ -41,7 +41,6 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html[data-motion="full"] { scroll-behavior: smooth; } /* motion is opt-in; see assets/js/motion.js */
 
 body {
   margin: 0;
@@ -746,7 +745,6 @@ h1, h2, h3, .lede { overflow-wrap: break-word; }
 /* ---------- Reduced motion: everything settles ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   .cursor { animation: none; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
