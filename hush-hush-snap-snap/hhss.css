@@ -129,7 +129,7 @@ h3 .tier-tag, .c-title .tier-tag, .trigger .tier-tag { margin-left: 8px; }
   transition: transform 0.18s ease;
 }
 .btn:hover { transform: translateY(-1px); color: var(--hh-ink); }
-.btn:disabled { opacity: 0.6; cursor: default; transform: none; }
+.btn[aria-disabled="true"] { opacity: 0.6; cursor: default; transform: none; }
 .btn-ghost {
   background: transparent; color: var(--hh-paper);
   border: 1.5px solid var(--hh-rule);
@@ -854,6 +854,7 @@ html[data-motion="full"] .frame-counter[data-shown="true"] {
    Tags, cards, plans, chips, and the frame counter already carry borders. */
 @media (forced-colors: active) {
   .btn, .store-badge, .skip-link { border: 1px solid ButtonText; }
+  .btn[aria-disabled="true"] { color: GrayText; }
   .frame-counter { border: 1px solid ButtonText; }
   .cue-row .switch::before { border: 1px solid ButtonText; }
   .cue-row .switch[aria-checked="true"]::before { background: SelectedItem; }

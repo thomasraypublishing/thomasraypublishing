@@ -89,7 +89,7 @@ describe('game.test.js — The Device restart race (Playwright)', () => {
           watch: window.__probe.status.filter((s) => /watch/.test(s)).length,
           turn: window.__probe.status.filter((s) => /your turn/.test(s)).length,
           litStuck: [...document.querySelectorAll('#challenge-board .brick.lit')].length,
-          enabled: [...document.querySelectorAll('#challenge-board .brick')].filter((b) => !b.disabled).length,
+          enabled: [...document.querySelectorAll('#challenge-board .brick')].filter((b) => !b.disabled && b.getAttribute('aria-disabled') !== 'true').length,
           total: document.querySelectorAll('#challenge-board .brick').length,
         }));
       const sawTurn = () => page.waitForFunction(

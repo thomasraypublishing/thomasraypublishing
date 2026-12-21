@@ -340,6 +340,8 @@ stop it.
   then classes. Change a selector when an element moves, never a timing,
   and delete an entry only when its element or fade was removed on purpose.
 
+- **`w44.test.js`** — The Device's stars stop on Pause; its stones and the Hush Hush Snap Snap demo button keep keyboard focus and their look while unavailable; the trophy label; Ant Garden never hides painted content.
+
 ## Adding a route or a product
 
 - **New page:** add an entry to `routes.json` (`path`, and the `static` /

@@ -90,7 +90,8 @@ function initDemo() {
   startBtn.addEventListener('click', async () => {
     if (running) return;
     running = true;
-    startBtn.disabled = true;
+    // Not `disabled`, which would drop keyboard focus; `running` ignores presses.
+    startBtn.setAttribute('aria-disabled', 'true');
     updateCaption('running');
     if (statusEl) statusEl.textContent = 'Timer started. Three seconds.';
 
@@ -146,7 +147,7 @@ function initDemo() {
     updateCaption('idle');
     progressEl.style.width = '0%';
     countEl.textContent = '3';
-    startBtn.disabled = false;
+    startBtn.removeAttribute('aria-disabled');
     running = false;
   });
 }

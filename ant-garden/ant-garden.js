@@ -24,6 +24,8 @@ function settle() {
 
 function arm() {
   if (observer || !('IntersectionObserver' in window)) { if (!observer) settle(); return; }
+  // What is already on screen counts as shown before anything is hidden.
+  items.forEach((el) => { if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('in'); });
   root.classList.add('ag-reveal');
   observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {

@@ -21,14 +21,14 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
    ======================================================================== */
 
 function initStarfield() {
-  if (isStatic()) return;
   const layers = Array.from(document.querySelectorAll('.starlayer'));
   if (!layers.length || !window.matchMedia('(pointer: fine)').matches) return;
   let raf = null;
   window.addEventListener('mousemove', (event) => {
-    if (raf) return;
+    if (raf || isStatic()) return;
     raf = requestAnimationFrame(() => {
       raf = null;
+      if (isStatic()) return; // stilled between the move and the frame
       const x = event.clientX / window.innerWidth - 0.5;
       const y = event.clientY / window.innerHeight - 0.5;
       layers.forEach((layer, i) => {
@@ -36,6 +36,9 @@ function initStarfield() {
         layer.style.transform = `translate(${(-x * depth).toFixed(1)}px, ${(-y * depth).toFixed(1)}px)`;
       });
     });
+  });
+  onMotionChange((state) => {
+    if (state !== 'full') layers.forEach((layer) => { layer.style.transform = ''; });
   });
 }
 
@@ -175,9 +178,16 @@ function initChallenge() {
   let session = 0;
   const alive = (mine) => mine === session;
 
-  const setBricksEnabled = (on) => bricks.forEach((b) => { b.disabled = !on; });
+  // Once a game starts, an unavailable stone is aria-disabled, not disabled:
+  // disabled drops keyboard focus in the middle of a round. The click handler
+  // ignores it while `accepting` is false. Before the first game the markup's
+  // own `disabled` keeps the stones out of the tab order.
+  const setBricksEnabled = (on) => bricks.forEach((b) => {
+    b.disabled = false;
+    if (on) b.removeAttribute('aria-disabled');
+    else b.setAttribute('aria-disabled', 'true');
+  });
   const clearLit = () => bricks.forEach((b) => b.classList.remove('lit'));
-  setBricksEnabled(false);
 
   const light = async (brick, ms, mine) => {
     brick.classList.add('lit');
