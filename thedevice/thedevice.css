@@ -381,7 +381,7 @@ img.glass {
   transform: scale(1.06);
   box-shadow: 0 0 22px var(--dv-glow);
 }
-.brick:disabled { cursor: default; }
+.brick:disabled, .brick[aria-disabled="true"] { cursor: default; }
 .brick.b-pink { background: var(--dv-pink); } .brick.b-lav { background: var(--dv-lav); }
 .brick.b-mint { background: var(--dv-mint); } .brick.b-peach { background: var(--dv-peach); }
 .brick.b-sky { background: var(--dv-sky); } .brick.b-lemon { background: var(--dv-lemon); }
