@@ -441,6 +441,9 @@ describe('motion (Playwright)', () => {
             .waitForFunction((want) => document.querySelector('[data-motion-toggle] .lbl')?.textContent === want, text, { timeout: 5000, polling: 50 })
             .catch(() => { /* reported by the label assertion that follows */ });
 
+          // quiet.js stamps data-state when it renders the control.
+          await page.waitForSelector('[data-motion-toggle][data-state]:not([hidden])', { timeout: 5000 })
+            .catch(() => { /* reported by the assertions below */ });
           const normal = await snap({ settle: false });
           assert.ok(normal.present, `${route}: [data-motion-toggle] not found`);
           assert.equal(normal.hidden, false, `${route}: toggle should be visible under full motion`);
