@@ -236,7 +236,7 @@ stop it.
   token, no token, a `?code=` link and a link error each lock the form with
   zero requests; update rejections (weak password with its reasons, same
   password, session gone, unrecognised) show fixed copy and never the
-  server's text; a network failure and a 10 s timeout show Try again, and
+  server's text; a network failure and a 30 s timeout show Try again, and
   retry works; success shows the return link and ends the recovery session;
   Show/Hide (focus, value, no submit, locked-field reset, 44px targets);
   the 8-character hint; the fixed `mailto:` contact line (failure states
@@ -252,11 +252,14 @@ stop it.
   the 1000ms retry delay, or five rapid clicks) always yields exactly one
   "watch" and one "your turn" announcement, exactly 3 lit stones, nothing
   stuck lit, and every stone re-enabled. Runs in both `?static=1` and
-  normal timing.
+  normal timing. Each test opens its own page and waits for "your turn",
+  then watches 1.5 s more for a second round, so a slow runner cannot
+  fail it.
 
 - **`links.test.js`** — every internal `href`/`src`/`srcset` on every
-  route in `routes.json` resolves to a real, tracked file, and every
-  same-page or cross-page `#fragment` exists on its target page. Pure
+  route in `routes.json` resolves to a file git tracks, in the same upper
+  and lower case (`lib/site-files.js`; a Mac disk forgives both mistakes,
+  GitHub Pages does not), and every same-page or cross-page `#fragment` exists on its target page. Pure
   filesystem + string parsing (no server, no browser). Resolution mirrors
   what a browser does when it resolves a relative URL against the page
   it's on, plus one rule specific to this site's production host: a path
@@ -303,7 +306,36 @@ stop it.
   which `main.js`/`pomagotchi.js`/`thedevice.js`/`trade-rc.js`/`hhss.js`
   all `import`, and which that seed script's hand-written file list had
   missed — and `assets/js/paw-reveal.js` + `assets/js/craft.js`, added
-  when the craft pass wired them into every public page.
+  when the craft pass wired them into every public page. A second test
+  fails if any page loads a module that is not on the list.
+
+- **`site-rules.test.js`** — rules for the whole site, read from the files
+  in under a second. The visit-counter tag, its one token and both CSP
+  entries are on every public page and never on `reset-password.html` or
+  `email-confirmed.html`; every JSON-LD block parses; `sitemap.xml` lists
+  exactly the pages search engines may index; every share image exists;
+  every address in `llms.txt` and the feed resolves; contact@ is the only
+  address; and no wording in `retired.json` comes back. When a statement
+  about an app is corrected, add a distinctive phrase from the old one to
+  `retired.json`.
+
+- **`email-confirmed.test.js`** — the sign-up page takes the token out of
+  the address and the history entry, stores and shows none of it, asks the
+  network for nothing, and picks the right message for an expired or
+  failed link.
+
+- **`blog.test.js`** — the Gazette's bookkeeping, from the files: every
+  post is in the index, the feed, `sitemap.xml` and `routes.json`, in the
+  same order, with its dates and search data in agreement.
+
+- **`craft.test.js`** — in Chromium and WebKit: scroll reveals settle and
+  clean up after themselves, press and hover feedback really moves, the paw
+  reveal and the page's own reveal never run together, and every transition
+  the site had before the craft pass still runs with the same timing
+  (`fixtures/transitions-baseline.json`). Also a size limit on the four
+  craft files. Baseline selectors name the nearest id and
+  then classes. Change a selector when an element moves, never a timing,
+  and delete an entry only when its element or fade was removed on purpose.
 
 ## Adding a route or a product
 
@@ -325,6 +357,8 @@ stop it.
   both the per-page container check and the sitewide slug-based scan.
 - **New first-party ES module:** add its repo-relative path to the
   `MODULES` array at the top of `modules.test.js`.
+- **New file of any kind:** `git add` it before running the suite. The link
+  and site-rules tests only see what git tracks.
 
 ## The rule this suite follows
 
