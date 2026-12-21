@@ -7,14 +7,14 @@ The Pomagotchi, The Device and Hush Hush Snap Snap pages each have a short facts
 ## Apps on the App Store
 
 - [Pomagotchi](https://thomasraypublishing.com/pomagotchi/): A free virtual pet Pomeranian for iPhone, iPad and Apple Watch. No ads and no account. An optional subscription is called The Fluff Society. [App Store](https://apps.apple.com/us/app/pomagotchi/id6759592794)
-- [The Device — Cosmic Pyramid](https://thomasraypublishing.com/thedevice/): A fortune teller app for iPhone that blends a Western zodiac sign, Chinese zodiac animal and numerology life path number with the moon phase into a daily reading. One reading a day is free. For entertainment only. [App Store](https://apps.apple.com/us/app/the-device-cosmic-pyramid/id6759922897)
+- [The Device — Cosmic Pyramid](https://thomasraypublishing.com/thedevice/): A fortune teller app for iPhone, iPad and Apple Watch that blends a Western zodiac sign, Chinese zodiac animal and numerology life path number with the moon phase into a daily reading. One reading a day is free. For entertainment only. [App Store](https://apps.apple.com/us/app/the-device-cosmic-pyramid/id6759922897)
 - [Hush Hush Snap Snap](https://thomasraypublishing.com/hush-hush-snap-snap/): A camera app for iPhone that can skip the shutter sound (with its Audio cues setting off), with an Apple Watch remote, manual controls and RAW. Free to download, with two optional paid tiers. In Japan and South Korea the shutter sound is required and cannot be silenced. [App Store](https://apps.apple.com/us/app/hush-hush-snap-snap/id6763808286)
 
 ## In beta or coming soon
 
 - [Trade RC](https://thomasraypublishing.com/trade-rc/): A dating and chat-room app for gay and queer adults, 18 and over, with IRC-style chat rooms. Available as a TestFlight beta.
 - [Aunt Martha's Ant Garden](https://thomasraypublishing.com/ant-garden/): A living ant colony to look after on iPhone, iPad and Mac. Coming soon.
-- [Colophon](https://thomasraypublishing.com/apps/colophon/): Bookkeeping and tax prep for a business of one, for iPhone, iPad, Mac and Apple Watch. Coming soon.
+- [Colophon](https://thomasraypublishing.com/apps/colophon/): Bookkeeping for a business of one, for iPhone, iPad, Mac and Apple Watch. Coming soon. It is not tax, legal or accounting advice.
 
 ## Guides from the TRP Gazette
 
