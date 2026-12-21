@@ -1,0 +1,79 @@
+/* home-pom.css — the Pomeranian on her planet, in the home page's header.
+   The picture is the inline SVG in index.html; assets/js/home-pom.js only
+   says where she looks and which moon is lit. As on the rest of the site,
+   motion is opt-in on html[data-motion="full"]: everything else, no
+   JavaScript included, is the finished still picture, facing front. */
+
+/* The header's own width, in rem, decides whether there is room for her. */
+.hero--landing { container-type: inline-size; }
+.hero--landing > .wrap { position: relative; }
+
+/* Behind the header's text and doors (the header is its own stacking
+   context). On a desktop window it stands where it falls in the flow, just
+   above the doors, and is pulled up so that the planet tucks 8% of its own
+   height behind the door tops and the moons stay above them. Its width gives
+   way to the window's height and to the introduction, whose measure grows
+   with the text size; under 300px there is no room and it takes none. */
+.pomscene {
+    --room: calc((100% - 35.7rem) * 1.25);
+    --w: min(49%, 600px, 76svh, var(--room), max(0px, (var(--room) - 300px) * 1000));
+    position: absolute; z-index: -1; right: 0;
+    width: var(--w); margin-top: calc(var(--w) * -.6587); aspect-ratio: 600 / 430;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(#000 90%, transparent);
+    mask-image: linear-gradient(#000 90%, transparent);
+}
+.pomscene .world { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.pomscene .pom {
+    position: absolute; width: 41%; left: 31.2%; top: 7.5%;
+    display: block; overflow: visible;
+    /* The resting pose: looking very slightly down. */
+    --x: 0; --y: .12; --z: 0;
+}
+html[data-motion="full"] .pomscene .pom { --x: var(--gx, 0); --y: var(--gy, .12); --z: var(--tilt, 0); }
+
+.pom g { transform-box: view-box; }
+.pom .head { transform: translate(calc(var(--x) * 20px), calc(var(--y) * 14px)) rotate(calc(var(--z) * 1deg)); transform-origin: 450px 560px; }
+.pom .face { transform: translate(calc(var(--x) * 44px), calc(var(--y) * 30px)); }
+.pom .ears { transform: translate(calc(var(--x) * -10px), calc(var(--y) * -6px)); }
+.pom .mane { transform: translate(calc(var(--x) * 6px), calc(var(--y) * 4px)); }
+.pom .tail { transform-origin: 700px 420px; }
+.pom .torso { transform-origin: 450px 960px; }
+.pom .eyes { transform-origin: 450px 396px; }
+
+.pomscene .ring { stroke: #F5B07A; stroke-opacity: .42; stroke-width: 1.4; }
+.pomscene .ring--front { stroke-opacity: .8; }
+.pomscene .halo { fill: #fff; opacity: 0; }
+.moon--play .halo { fill: #F5B07A; }
+.moon--tools .halo { fill: #8FA8FF; }
+.moon--social .halo { fill: #7FFF6B; }
+.pomscene .moon { transform-box: fill-box; transform-origin: center; }
+.pomscene .moon.on { transform: scale(1.35); }
+.pomscene .moon.on .halo { opacity: .28; }
+
+html[data-motion="full"] .pom :is(.head, .face, .ears, .mane) { transition: transform .55s cubic-bezier(.2, .8, .2, 1); }
+html[data-motion="full"] .pom .torso { animation: pom-breathe 4.2s ease-in-out infinite; }
+html[data-motion="full"] .pom .eyes { animation: pom-blink 5.4s linear infinite; }
+html[data-motion="full"] .pom.wag .tail { animation: pom-wag .34s ease-in-out infinite alternate; }
+html[data-motion="full"] .pomscene .moon { transition: transform .5s cubic-bezier(.34, 1.56, .64, 1); }
+html[data-motion="full"] .pomscene .halo { transition: opacity .3s; }
+html[data-motion="full"] .pomscene.is-off * { animation-play-state: paused !important; }
+@keyframes pom-breathe { 50% { transform: scale(1.012, 1.022); } }
+@keyframes pom-blink { 0%, 95.4%, 100% { transform: scaleY(1); } 97.6% { transform: scaleY(.06); } }
+@keyframes pom-wag { from { transform: rotate(-7deg); } to { transform: rotate(9deg); } }
+
+/* Stacked doors: she sits small beside the headline. */
+@media (max-width: 900px) {
+    .pomscene { top: -14px; margin-top: 0; width: clamp(158px, 30vw, 262px); }
+    .pomscene .moon { scale: 1.5; }
+    .pomscene .ring { stroke-width: 2.4; }
+}
+/* The narrowest phones: smaller, below the catalogue line and right of the headline. */
+@media (max-width: 359px) { .pomscene { top: 14px; width: 124px; } }
+
+/* Reduce Motion: a change of moon is immediate, not the sheet's 0.01ms transition. */
+@media (prefers-reduced-motion: reduce) { .pomscene * { transition: none !important; } }
+
+/* No room beside large text, and no picture under forced colours. */
+@container (max-width: 19.75rem) { .pomscene { display: none; } }
+@media (forced-colors: active) { .pomscene { display: none; } }

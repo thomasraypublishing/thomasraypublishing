@@ -44,6 +44,7 @@ const MODULES = [
   'assets/js/prose.js',
   'assets/js/paw-reveal.js',
   'assets/js/craft.js',
+  'assets/js/home-pom.js',
   'pomagotchi/pomagotchi.js',
   'thedevice/thedevice.js',
   'trade-rc/trade-rc.js',

@@ -259,6 +259,8 @@ stop it.
   then watches 1.5 s more for a second round, so a slow runner cannot
   fail it.
 
+- **`w56.test.js`** — the Pomeranian on her planet in the home page's header, in Chromium and WebKit: decoration only, clear of the headline, introduction and doors at every width and text size, the pointed-at door's moon, still under every still state.
+
 - **`links.test.js`** — every internal `href`/`src`/`srcset` on every
   route in `routes.json` resolves to a file git tracks, in the same upper
   and lower case (`lib/site-files.js`; a Mac disk forgives both mistakes,
