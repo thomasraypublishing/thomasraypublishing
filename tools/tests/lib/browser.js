@@ -72,6 +72,15 @@ async function newPage(browser, baseUrl, contextOptions = {}) {
   });
 
   const page = await context.newPage();
+  // 'networkidle' only means half a second without requests. On a starved
+  // machine that can pass while the HTML is still being parsed, so a test
+  // finds elements missing. Here it also means the page has loaded.
+  const goto = page.goto.bind(page);
+  page.goto = async (url, options = {}) => {
+    const response = await goto(url, options);
+    if (options.waitUntil === 'networkidle') await page.waitForLoadState('load', { timeout: options.timeout });
+    return response;
+  };
   page.on('pageerror', (err) => {
     const message = err && err.message ? err.message : String(err);
     pageErrors.push(message);
