@@ -1109,7 +1109,7 @@ describe('behavior (Playwright)', () => {
     // own arrow-key handlers (frame counter) taking the key.
     const { injectAxe, runAxe, AXE_TAGS } = require('./lib/browser.js');
     const PAGES = [
-      { name: 'hush-hush-snap-snap', rows: 19, summary: 'Compare plans' },
+      { name: 'hush-hush-snap-snap', rows: 20, summary: 'Compare plans' },
       { name: 'trade-rc', rows: 12, summary: 'Compare tiers' },
     ];
 
