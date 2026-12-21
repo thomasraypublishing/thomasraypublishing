@@ -124,7 +124,7 @@ describe('site rules (files only)', () => {
     const bad = [];
     for (const f of [...files, 'tools/index.html']) {
       const others = (read(f).match(/[\w.%+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}\b/gi) || [])
-        .filter((a) => a.toLowerCase() !== 'contact@thomasraypublishing.com');
+        .filter((a) => a.toLowerCase() !== 'contact@thomasraypublishing.com' && !/\.(png|jpe?g|webp|avif|svg|gif)$/i.test(a)); // "still@2x.png" is a file
       const allowed = OLD_NOTE[f] || 0;
       if (others.length > allowed) bad.push(`${f}: ${others.length} other address(es), ${allowed} allowed`);
     }
@@ -132,9 +132,11 @@ describe('site rules (files only)', () => {
   });
 
   describe('wording: sentences the site no longer uses', () => {
-    /** Text as a reader sees it: no tags, entities decoded, one kind of
-        quote and dash, single spaces, lower case. */
-    const plain = (s) => decode(s.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<\/?[a-z][^>]*>/gi, ''))
+    /** Text as a reader, a search engine or a screen reader gets it: tags
+        gone but their content/alt/title/aria-label text kept, entities
+        decoded, one kind of quote and dash, single spaces, lower case. */
+    const plain = (s) => decode(s.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<\/?[a-z][^>]*>/gi, (tag) =>
+      [...tag.matchAll(/\s(?:content|alt|title|aria-label)="([^"]*)"/g)].map((m) => ` ${m[1]} `).join('')))
       .replace(/&nbsp;|\u00a0/g, ' ').replace(/&mdash;|&ndash;|[\u2013\u2014]/g, '-')
       .replace(/&rsquo;|&lsquo;|[\u2018\u2019]/g, "'").replace(/&ldquo;|&rdquo;|[\u201c\u201d]/g, '"')
       .replace(/\s+/g, ' ').toLowerCase();

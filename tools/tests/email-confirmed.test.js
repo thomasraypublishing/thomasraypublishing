@@ -38,7 +38,6 @@ describe('email-confirmed.html: the sign-in token leaves the address at once (Pl
         await page.goto(`${site.url}/email-confirmed.html${suffix}`, { waitUntil: 'load' });
         const state = await page.evaluate(() => ({
           url: location.href,
-          entries: history.length,
           shown: [...document.querySelectorAll('main section')].filter((s) => !s.hidden).map((s) => s.id),
           html: document.documentElement.outerHTML,
           stored: JSON.stringify({ ...localStorage, ...sessionStorage }) + document.cookie,
@@ -53,6 +52,8 @@ describe('email-confirmed.html: the sign-in token leaves the address at once (Pl
         await page.goto(`${site.url}/404.html`, { waitUntil: 'load' });
         await page.goBack({ waitUntil: 'load' });
         assert.equal(page.url(), `${site.url}/email-confirmed.html`, 'going Back brings the token into view again');
+        await page.goBack();
+        assert.equal(page.url(), 'about:blank', 'an earlier history entry still holds the link');
         assert.deepEqual(errors, [], `page/console error(s):\n  ${errors.join('\n  ')}`);
       } finally {
         await context.close();
