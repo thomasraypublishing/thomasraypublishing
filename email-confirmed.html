@@ -15,9 +15,9 @@
        comes back to the foreground, so no token ever has to reach the app.
        No third-party scripts, no Supabase JS, no network requests
        (default-src 'none'). script-src is 'unsafe-inline' rather than a
-       sha256 pin to match the site's other pages and so the website repo's
-       axe-core harness can inject its checker; the script never writes URL
-       data into the DOM, so there is no injection sink to protect. -->
+       sha256 pin to match the site's other pages; the script never writes URL
+       data into the DOM, so there is no injection sink to protect.
+       tools/tests/email-confirmed.test.js holds this page to all of that. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
   <title>Email confirmed — Trade RC</title>
   <style>
