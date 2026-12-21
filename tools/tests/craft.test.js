@@ -477,6 +477,13 @@ describe('craft (Playwright)', () => {
     // home page, not freshly recorded on a pre-craft commit; the two
     // Play-hero specimen selectors were re-written from "#hero > ..." to
     // "#play > div.wrap > ..." so the hero's inner wrap no longer needs an id.
+    //
+    // Selectors (2026-12-21, W39): each one names the nearest id and then
+    // classes. ":nth-of-type" is used only to tell apart items of one list
+    // (cards, coats, stones), never to count sections, so adding a section
+    // to a page cannot break this test. Follow that rule when an element
+    // moves: change the selector, never the timings. Delete an entry only
+    // when its element, or its fade, was removed on purpose.
     const fixturePath = path.join(__dirname, 'fixtures', 'transitions-baseline.json');
     const baseline = JSON.parse(fs.readFileSync(fixturePath, 'utf8'));
 

@@ -1,8 +1,9 @@
 'use strict';
 /* links.test.js — every internal href/src/srcset on every public page
-   resolves to a tracked file, and every fragment (#id) exists on its
-   target page. Pure filesystem + string parsing: no server, no browser,
-   so it's fast and has nothing to do with rendering.
+   resolves to a file git tracks, in the same upper and lower case (what
+   GitHub Pages will serve, not what a Mac disk will forgive), and every
+   fragment (#id) exists on its target page. File reading and string
+   parsing only: no server, no browser.
 
    Resolution mirrors what a browser does when it parses a relative URL
    against the page it's on (Node's URL class implements the same
@@ -21,8 +22,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { routes } = require('./routes.json');
+const { ROOT, resolveToFile } = require('./lib/site-files');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const INTERNAL_HOST = 'trp-links-test.invalid';
 const SELF_HOST = 'thomasraypublishing.com';
 
@@ -53,41 +54,6 @@ function parseSrcset(value) {
     .split(',')
     .map((part) => part.trim().split(/\s+/)[0])
     .filter(Boolean);
-}
-
-function fileExists(p) {
-  try {
-    return fs.statSync(p).isFile();
-  } catch {
-    return false;
-  }
-}
-function dirExists(p) {
-  try {
-    return fs.statSync(p).isDirectory();
-  } catch {
-    return false;
-  }
-}
-
-/** Resolve a repo-root-relative pathname (already url-decoded, leading
-    slash stripped) to a tracked file, applying directory -> index.html and
-    the GitHub Pages extensionless fallback. Returns the resolved relative
-    path on success, or null if nothing on disk matches. */
-function resolveToFile(rel) {
-  if (rel === '') rel = 'index.html';
-  const direct = path.join(ROOT, rel);
-  if (fileExists(direct)) return rel;
-  if (dirExists(direct)) {
-    const withIndex = path.posix.join(rel, 'index.html');
-    if (fileExists(path.join(ROOT, withIndex))) return withIndex;
-    return null;
-  }
-  if (!rel.endsWith('/')) {
-    const withHtml = `${rel}.html`;
-    if (fileExists(path.join(ROOT, withHtml))) return withHtml;
-  }
-  return null;
 }
 
 const idCache = new Map();
@@ -124,7 +90,7 @@ function collectCandidates(html) {
 
 /** Classify a raw URL string found on `routePath`. Returns:
     - { kind: 'external' }                          — leave it to lychee
-    - { kind: 'internal', pathname, hash, resolved } — resolved on disk (or null) */
+    - { kind: 'internal', pathname, hash, resolved } — the tracked file (or null) */
 function classify(raw, routePath) {
   const base = `http://${INTERNAL_HOST}/${routePath}`;
   let url;

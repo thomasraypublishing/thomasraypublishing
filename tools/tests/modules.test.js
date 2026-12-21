@@ -15,6 +15,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { routes } = require('./routes.json');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
@@ -27,7 +28,8 @@ const ROOT = path.resolve(__dirname, '..', '..');
 // all `import` it, so it is first-party and load-bearing, and check-esm.cjs
 // had missed it. assets/js/paw-reveal.js and assets/js/craft.js were added
 // when the craft pass wired them into every public page as
-// type="module" script tags.
+// type="module" script tags. The test below fails if a page loads a module
+// that is not listed here.
 const MODULES = [
   'assets/js/main.js',
   'assets/js/nav.js',
@@ -46,6 +48,8 @@ const MODULES = [
   'thedevice/thedevice.js',
   'trade-rc/trade-rc.js',
   'hush-hush-snap-snap/hhss.js',
+  'ant-garden/ant-garden.js',
+  'apps/colophon/colophon.js',
 ];
 
 const hasVmModules = typeof vm.SourceTextModule === 'function';
@@ -59,6 +63,19 @@ test('vm.SourceTextModule is available in this process', () => {
     'vm.SourceTextModule is undefined. This file must run with --experimental-vm-modules ' +
       '(package.json "test" and "test:modules" both already pass it — run through npm, not `node --test` directly).',
   );
+});
+
+test('every module a page loads is on the list above', () => {
+  const loaded = new Set();
+  for (const { path: page } of routes) {
+    const html = fs.readFileSync(path.join(ROOT, page), 'utf8');
+    for (const [tag] of html.matchAll(/<script\b[^>]*\btype="module"[^>]*>/g)) {
+      const src = (tag.match(/\bsrc="([^"]+)"/) || [])[1];
+      if (src) loaded.add(new URL(src, `http://site.invalid/${page}`).pathname.slice(1));
+    }
+  }
+  assert.ok(loaded.size > 5, `expected to find the site's module scripts, found ${loaded.size}`);
+  assert.deepEqual([...loaded].filter((f) => !MODULES.includes(f)), [], 'loaded by a page but never syntax-checked here');
 });
 
 for (const relPath of MODULES) {

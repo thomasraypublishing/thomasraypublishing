@@ -97,14 +97,14 @@
         "delay": "0s"
       }
     },
-    "#main > section.hero:nth-of-type(1) > div.wide.hero-grid > div.hero-copy > div.cta-row:nth-of-type(2) > a.store-badge:nth-of-type(1)": {
+    "#main > section.hero > div.wide.hero-grid > div.hero-copy > div.cta-row > a.store-badge": {
       "transform": {
         "duration": "0.18s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#main > section.hero:nth-of-type(1) > div.wide.hero-grid > div.hero-copy > div.cta-row:nth-of-type(2) > a.btn.btn-ghost:nth-of-type(2)": {
+    "#main > section.hero > div.wide.hero-grid > div.hero-copy > div.cta-row > a.btn.btn-ghost": {
       "transform": {
         "duration": "0.18s",
         "timingFunction": "ease",
@@ -215,14 +215,14 @@
         "delay": "0s"
       }
     },
-    "body > nav.top:nth-of-type(1)": {
+    "body > nav.top": {
       "background-color": {
         "duration": "0.3s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "body > nav.top:nth-of-type(1) > div.wrap": {
+    "body > nav.top > div.wrap": {
       "min-height": {
         "duration": "0.3s",
         "timingFunction": "ease",
@@ -245,14 +245,14 @@
         "delay": "0s"
       }
     },
-    "body > nav.top:nth-of-type(1)": {
+    "body > nav.top": {
       "background-color": {
         "duration": "0.3s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "body > nav.top:nth-of-type(1) > div.wrap": {
+    "body > nav.top > div.wrap": {
       "min-height": {
         "duration": "0.3s",
         "timingFunction": "ease",
@@ -307,14 +307,14 @@
         "delay": "0s"
       }
     },
-    "#play > div.wrap > div.specimens > a.specimen.spec-pom:nth-of-type(1)": {
+    "#play > div.wrap > div.specimens > a.specimen.spec-pom": {
       "background-color": {
         "duration": "1.2s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#play > div.wrap > div.specimens > a.specimen.spec-pom:nth-of-type(1) > div.meta:nth-of-type(1) > div.cta:nth-of-type(3) > span.arrow:nth-of-type(2)": {
+    "#play > div.wrap > div.specimens > a.specimen.spec-pom > div.meta > div.cta > span.arrow": {
       "transform": {
         "duration": "0.25s",
         "timingFunction": "ease",
@@ -328,7 +328,7 @@
         "delay": "0s"
       }
     },
-    "#device-specimen > div.meta:nth-of-type(1) > div.cta:nth-of-type(3) > span.arrow:nth-of-type(2)": {
+    "#device-specimen > div.meta > div.cta > span.arrow": {
       "transform": {
         "duration": "0.25s",
         "timingFunction": "ease",
@@ -347,21 +347,21 @@
         "delay": "0s"
       }
     },
-    "#pomagotchi > div.copy:nth-of-type(1) > div.actions:nth-of-type(2) > a.app-store-badge": {
+    "#pomagotchi > div.copy > div.actions > a.app-store-badge": {
       "transform": {
         "duration": "0.2s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#the-device > div.copy:nth-of-type(2) > div.actions:nth-of-type(2) > a.app-store-badge": {
+    "#the-device > div.copy > div.actions > a.app-store-badge": {
       "transform": {
         "duration": "0.2s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#books > div.wrap > div.catalog:nth-of-type(2) > a.book:nth-of-type(1) > div.cover:nth-of-type(1)": {
+    "#books > div.wrap > div.catalog > a.book:nth-of-type(1) > div.cover": {
       "transform": {
         "duration": "0.45s",
         "timingFunction": "cubic-bezier(0.2, 0.7, 0.2, 1)",
@@ -373,14 +373,14 @@
         "delay": "0s"
       }
     },
-    "#books > div.wrap > div.catalog:nth-of-type(2) > a.book:nth-of-type(1) > div.meta:nth-of-type(2) > span.buy": {
+    "#books > div.wrap > div.catalog > a.book:nth-of-type(1) > div.meta > span.buy": {
       "gap": {
         "duration": "0.25s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#books > div.wrap > div.catalog:nth-of-type(2) > a.book:nth-of-type(2) > div.cover:nth-of-type(1)": {
+    "#books > div.wrap > div.catalog > a.book:nth-of-type(2) > div.cover": {
       "transform": {
         "duration": "0.45s",
         "timingFunction": "cubic-bezier(0.2, 0.7, 0.2, 1)",
@@ -392,14 +392,14 @@
         "delay": "0s"
       }
     },
-    "#books > div.wrap > div.catalog:nth-of-type(2) > a.book:nth-of-type(2) > div.meta:nth-of-type(2) > span.buy": {
+    "#books > div.wrap > div.catalog > a.book:nth-of-type(2) > div.meta > span.buy": {
       "gap": {
         "duration": "0.25s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#books > div.wrap > div.catalog:nth-of-type(2) > a.book:nth-of-type(3) > div.cover:nth-of-type(1)": {
+    "#books > div.wrap > div.catalog > a.book:nth-of-type(3) > div.cover": {
       "transform": {
         "duration": "0.45s",
         "timingFunction": "cubic-bezier(0.2, 0.7, 0.2, 1)",
@@ -411,14 +411,14 @@
         "delay": "0s"
       }
     },
-    "#books > div.wrap > div.catalog:nth-of-type(2) > a.book:nth-of-type(3) > div.meta:nth-of-type(2) > span.buy": {
+    "#books > div.wrap > div.catalog > a.book:nth-of-type(3) > div.meta > span.buy": {
       "gap": {
         "duration": "0.25s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#books > div.wrap > div.catalog:nth-of-type(2) > a.book:nth-of-type(4) > div.cover:nth-of-type(1)": {
+    "#books > div.wrap > div.catalog > a.book:nth-of-type(4) > div.cover": {
       "transform": {
         "duration": "0.45s",
         "timingFunction": "cubic-bezier(0.2, 0.7, 0.2, 1)",
@@ -430,42 +430,42 @@
         "delay": "0s"
       }
     },
-    "#books > div.wrap > div.catalog:nth-of-type(2) > a.book:nth-of-type(4) > div.meta:nth-of-type(2) > span.buy": {
+    "#books > div.wrap > div.catalog > a.book:nth-of-type(4) > div.meta > span.buy": {
       "gap": {
         "duration": "0.25s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#stickers > div.wrap > div.stickers:nth-of-type(2) > a.stk:nth-of-type(1)": {
+    "#stickers > div.wrap > div.stickers > a.stk:nth-of-type(1)": {
       "background-color": {
         "duration": "1.2s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#stickers > div.wrap > div.stickers:nth-of-type(2) > a.stk:nth-of-type(2)": {
+    "#stickers > div.wrap > div.stickers > a.stk:nth-of-type(2)": {
       "background-color": {
         "duration": "1.2s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#stickers > div.wrap > div.stickers:nth-of-type(2) > a.stk:nth-of-type(3)": {
+    "#stickers > div.wrap > div.stickers > a.stk:nth-of-type(3)": {
       "background-color": {
         "duration": "1.2s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#stickers > div.wrap > div.stickers:nth-of-type(2) > a.stk:nth-of-type(4)": {
+    "#stickers > div.wrap > div.stickers > a.stk:nth-of-type(4)": {
       "background-color": {
         "duration": "1.2s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#stickers > div.wrap > div.stickers:nth-of-type(2) > a.stk:nth-of-type(5)": {
+    "#stickers > div.wrap > div.stickers > a.stk:nth-of-type(5)": {
       "background-color": {
         "duration": "1.2s",
         "timingFunction": "ease",
@@ -512,14 +512,14 @@
         "delay": "0s"
       }
     },
-    "#main > section.hero:nth-of-type(1) > div.wrap > div:nth-of-type(1) > div.cta-row:nth-of-type(1) > a.store-badge:nth-of-type(1)": {
+    "#main > section.hero > div.wrap > div > div.cta-row > a.store-badge": {
       "transform": {
         "duration": "0.2s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#main > section.hero:nth-of-type(1) > div.wrap > div:nth-of-type(1) > div.cta-row:nth-of-type(1) > a.btn.btn-ghost:nth-of-type(2)": {
+    "#main > section.hero > div.wrap > div > div.cta-row > a.btn.btn-ghost": {
       "transform": {
         "duration": "0.2s",
         "timingFunction": "ease",
@@ -586,14 +586,14 @@
         "delay": "0s"
       }
     },
-    "#stage-view > img.stage-bg.bg-day:nth-of-type(1)": {
+    "#stage-view > img.stage-bg.bg-day": {
       "opacity": {
         "duration": "1.2s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#stage-view > img.stage-bg.bg-night:nth-of-type(2)": {
+    "#stage-view > img.stage-bg.bg-night": {
       "opacity": {
         "duration": "1.2s",
         "timingFunction": "ease",
@@ -607,7 +607,7 @@
         "delay": "0s"
       }
     },
-    "#pom-stage > div.coat-row:nth-of-type(2) > button.coat:nth-of-type(1)": {
+    "#pom-stage > div.coat-row > button.coat:nth-of-type(1)": {
       "border-color": {
         "duration": "0.2s",
         "timingFunction": "ease",
@@ -619,7 +619,7 @@
         "delay": "0s"
       }
     },
-    "#pom-stage > div.coat-row:nth-of-type(2) > button.coat:nth-of-type(2)": {
+    "#pom-stage > div.coat-row > button.coat:nth-of-type(2)": {
       "border-color": {
         "duration": "0.2s",
         "timingFunction": "ease",
@@ -631,7 +631,7 @@
         "delay": "0s"
       }
     },
-    "#pom-stage > div.coat-row:nth-of-type(2) > button.coat:nth-of-type(3)": {
+    "#pom-stage > div.coat-row > button.coat:nth-of-type(3)": {
       "border-color": {
         "duration": "0.2s",
         "timingFunction": "ease",
@@ -643,7 +643,7 @@
         "delay": "0s"
       }
     },
-    "#pom-stage > div.coat-row:nth-of-type(2) > button.coat:nth-of-type(4)": {
+    "#pom-stage > div.coat-row > button.coat:nth-of-type(4)": {
       "border-color": {
         "duration": "0.2s",
         "timingFunction": "ease",
@@ -655,7 +655,7 @@
         "delay": "0s"
       }
     },
-    "#pom-stage > div.coat-row:nth-of-type(2) > button.coat:nth-of-type(5)": {
+    "#pom-stage > div.coat-row > button.coat:nth-of-type(5)": {
       "border-color": {
         "duration": "0.2s",
         "timingFunction": "ease",
@@ -667,7 +667,7 @@
         "delay": "0s"
       }
     },
-    "#pom-stage > div.coat-row:nth-of-type(2) > button.coat:nth-of-type(6)": {
+    "#pom-stage > div.coat-row > button.coat:nth-of-type(6)": {
       "border-color": {
         "duration": "0.2s",
         "timingFunction": "ease",
@@ -679,7 +679,7 @@
         "delay": "0s"
       }
     },
-    "#pom-stage > div.trick-row:nth-of-type(3) > button.trick:nth-of-type(1)": {
+    "#pom-stage > div.trick-row > button.trick:nth-of-type(1)": {
       "border-color": {
         "duration": "0.2s",
         "timingFunction": "ease",
@@ -691,7 +691,7 @@
         "delay": "0s"
       }
     },
-    "#pom-stage > div.trick-row:nth-of-type(3) > button.trick:nth-of-type(2)": {
+    "#pom-stage > div.trick-row > button.trick:nth-of-type(2)": {
       "border-color": {
         "duration": "0.2s",
         "timingFunction": "ease",
@@ -703,7 +703,7 @@
         "delay": "0s"
       }
     },
-    "#pom-stage > div.trick-row:nth-of-type(3) > button.trick:nth-of-type(3)": {
+    "#pom-stage > div.trick-row > button.trick:nth-of-type(3)": {
       "border-color": {
         "duration": "0.2s",
         "timingFunction": "ease",
@@ -715,84 +715,84 @@
         "delay": "0s"
       }
     },
-    "#care > div.wrap > div.cards:nth-of-type(2) > div.card:nth-of-type(1)": {
+    "#care > div.wrap > div.cards > div.card:nth-of-type(1)": {
       "background": {
         "duration": "1.2s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#care > div.wrap > div.cards:nth-of-type(2) > div.card:nth-of-type(2)": {
+    "#care > div.wrap > div.cards > div.card:nth-of-type(2)": {
       "background": {
         "duration": "1.2s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#care > div.wrap > div.cards:nth-of-type(2) > div.card:nth-of-type(3)": {
+    "#care > div.wrap > div.cards > div.card:nth-of-type(3)": {
       "background": {
         "duration": "1.2s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#play > div.wrap > div.cards:nth-of-type(2) > div.card:nth-of-type(1)": {
+    "#play > div.wrap > div.cards > div.card:nth-of-type(1)": {
       "background": {
         "duration": "1.2s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#play > div.wrap > div.cards:nth-of-type(2) > div.card:nth-of-type(2)": {
+    "#play > div.wrap > div.cards > div.card:nth-of-type(2)": {
       "background": {
         "duration": "1.2s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#play > div.wrap > div.cards:nth-of-type(2) > div.card:nth-of-type(3)": {
+    "#play > div.wrap > div.cards > div.card:nth-of-type(3)": {
       "background": {
         "duration": "1.2s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#play > div.wrap > div.cards:nth-of-type(2) > div.card:nth-of-type(4)": {
+    "#play > div.wrap > div.cards > div.card:nth-of-type(4)": {
       "background": {
         "duration": "1.2s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#letters > div.wrap > div.cards:nth-of-type(3) > div.card:nth-of-type(1)": {
+    "#letters > div.wrap > div.cards > div.card:nth-of-type(1)": {
       "background": {
         "duration": "1.2s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#letters > div.wrap > div.cards:nth-of-type(3) > div.card:nth-of-type(2)": {
+    "#letters > div.wrap > div.cards > div.card:nth-of-type(2)": {
       "background": {
         "duration": "1.2s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#dreams > div.band-inner > div.cards:nth-of-type(2) > div.card:nth-of-type(1)": {
+    "#dreams > div.band-inner > div.cards > div.card:nth-of-type(1)": {
       "background": {
         "duration": "1.2s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#dreams > div.band-inner > div.cards:nth-of-type(2) > div.card:nth-of-type(2)": {
+    "#dreams > div.band-inner > div.cards > div.card:nth-of-type(2)": {
       "background": {
         "duration": "1.2s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#dreams > div.band-inner > div.cards:nth-of-type(2) > div.card:nth-of-type(3)": {
+    "#dreams > div.band-inner > div.cards > div.card:nth-of-type(3)": {
       "background": {
         "duration": "1.2s",
         "timingFunction": "ease",
@@ -806,7 +806,7 @@
         "delay": "0s"
       }
     },
-    "#main > section.final:nth-of-type(6) > div.wrap > a.store-badge": {
+    "#main > section.final > div.wrap > a.store-badge": {
       "transform": {
         "duration": "0.2s",
         "timingFunction": "ease",
@@ -827,7 +827,7 @@
         "delay": "0s"
       }
     },
-    "#bookmark > a:nth-of-type(1) > span.paw:nth-of-type(1)": {
+    "#bookmark > a:nth-of-type(1) > span.paw": {
       "transform": {
         "duration": "0.2s",
         "timingFunction": "ease",
@@ -839,14 +839,14 @@
         "delay": "0s"
       }
     },
-    "#bookmark > a:nth-of-type(1) > span.bm-label:nth-of-type(2)": {
+    "#bookmark > a:nth-of-type(1) > span.bm-label": {
       "opacity": {
         "duration": "0.15s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#bookmark > a:nth-of-type(2) > span.paw:nth-of-type(1)": {
+    "#bookmark > a:nth-of-type(2) > span.paw": {
       "transform": {
         "duration": "0.2s",
         "timingFunction": "ease",
@@ -858,14 +858,14 @@
         "delay": "0s"
       }
     },
-    "#bookmark > a:nth-of-type(2) > span.bm-label:nth-of-type(2)": {
+    "#bookmark > a:nth-of-type(2) > span.bm-label": {
       "opacity": {
         "duration": "0.15s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#bookmark > a:nth-of-type(3) > span.paw:nth-of-type(1)": {
+    "#bookmark > a:nth-of-type(3) > span.paw": {
       "transform": {
         "duration": "0.2s",
         "timingFunction": "ease",
@@ -877,14 +877,14 @@
         "delay": "0s"
       }
     },
-    "#bookmark > a:nth-of-type(3) > span.bm-label:nth-of-type(2)": {
+    "#bookmark > a:nth-of-type(3) > span.bm-label": {
       "opacity": {
         "duration": "0.15s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#bookmark > a:nth-of-type(4) > span.paw:nth-of-type(1)": {
+    "#bookmark > a:nth-of-type(4) > span.paw": {
       "transform": {
         "duration": "0.2s",
         "timingFunction": "ease",
@@ -896,7 +896,7 @@
         "delay": "0s"
       }
     },
-    "#bookmark > a:nth-of-type(4) > span.bm-label:nth-of-type(2)": {
+    "#bookmark > a:nth-of-type(4) > span.bm-label": {
       "opacity": {
         "duration": "0.15s",
         "timingFunction": "ease",
@@ -1011,14 +1011,14 @@
         "delay": "0s"
       }
     },
-    "body > nav.top:nth-of-type(1)": {
+    "body > nav.top": {
       "background-color": {
         "duration": "0.3s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "body > nav.top:nth-of-type(1) > div.wrap": {
+    "body > nav.top > div.wrap": {
       "min-height": {
         "duration": "0.3s",
         "timingFunction": "ease",
@@ -1108,7 +1108,7 @@
         "delay": "0s"
       }
     },
-    "#challenge-board > div.brick-pyramid:nth-of-type(1) > div.brick-row:nth-of-type(1) > button.brick.b-pink": {
+    "#challenge-board > div.brick-pyramid > div.brick-row:nth-of-type(1) > button.brick.b-pink": {
       "opacity": {
         "duration": "0.18s",
         "timingFunction": "ease",
@@ -1125,7 +1125,7 @@
         "delay": "0s"
       }
     },
-    "#challenge-board > div.brick-pyramid:nth-of-type(1) > div.brick-row:nth-of-type(2) > button.brick.b-lav:nth-of-type(1)": {
+    "#challenge-board > div.brick-pyramid > div.brick-row > button.brick.b-lav:nth-of-type(1)": {
       "opacity": {
         "duration": "0.18s",
         "timingFunction": "ease",
@@ -1142,7 +1142,7 @@
         "delay": "0s"
       }
     },
-    "#challenge-board > div.brick-pyramid:nth-of-type(1) > div.brick-row:nth-of-type(2) > button.brick.b-mint:nth-of-type(2)": {
+    "#challenge-board > div.brick-pyramid > div.brick-row > button.brick.b-mint:nth-of-type(2)": {
       "opacity": {
         "duration": "0.18s",
         "timingFunction": "ease",
@@ -1159,7 +1159,7 @@
         "delay": "0s"
       }
     },
-    "#challenge-board > div.brick-pyramid:nth-of-type(1) > div.brick-row:nth-of-type(3) > button.brick.b-peach:nth-of-type(1)": {
+    "#challenge-board > div.brick-pyramid > div.brick-row > button.brick.b-peach:nth-of-type(1)": {
       "opacity": {
         "duration": "0.18s",
         "timingFunction": "ease",
@@ -1176,7 +1176,7 @@
         "delay": "0s"
       }
     },
-    "#challenge-board > div.brick-pyramid:nth-of-type(1) > div.brick-row:nth-of-type(3) > button.brick.b-sky:nth-of-type(2)": {
+    "#challenge-board > div.brick-pyramid > div.brick-row > button.brick.b-sky:nth-of-type(2)": {
       "opacity": {
         "duration": "0.18s",
         "timingFunction": "ease",
@@ -1193,7 +1193,7 @@
         "delay": "0s"
       }
     },
-    "#challenge-board > div.brick-pyramid:nth-of-type(1) > div.brick-row:nth-of-type(3) > button.brick.b-lemon:nth-of-type(3)": {
+    "#challenge-board > div.brick-pyramid > div.brick-row > button.brick.b-lemon:nth-of-type(3)": {
       "opacity": {
         "duration": "0.18s",
         "timingFunction": "ease",
@@ -1210,7 +1210,7 @@
         "delay": "0s"
       }
     },
-    "#challenge-board > div.brick-pyramid:nth-of-type(1) > div.brick-row:nth-of-type(4) > button.brick.b-coral:nth-of-type(1)": {
+    "#challenge-board > div.brick-pyramid > div.brick-row > button.brick.b-coral:nth-of-type(1)": {
       "opacity": {
         "duration": "0.18s",
         "timingFunction": "ease",
@@ -1227,7 +1227,7 @@
         "delay": "0s"
       }
     },
-    "#challenge-board > div.brick-pyramid:nth-of-type(1) > div.brick-row:nth-of-type(4) > button.brick.b-lilac:nth-of-type(2)": {
+    "#challenge-board > div.brick-pyramid > div.brick-row > button.brick.b-lilac": {
       "opacity": {
         "duration": "0.18s",
         "timingFunction": "ease",
@@ -1244,7 +1244,7 @@
         "delay": "0s"
       }
     },
-    "#challenge-board > div.brick-pyramid:nth-of-type(1) > div.brick-row:nth-of-type(4) > button.brick.b-pink:nth-of-type(3)": {
+    "#challenge-board > div.brick-pyramid > div.brick-row > button.brick.b-pink:nth-of-type(3)": {
       "opacity": {
         "duration": "0.18s",
         "timingFunction": "ease",
@@ -1261,7 +1261,7 @@
         "delay": "0s"
       }
     },
-    "#challenge-board > div.brick-pyramid:nth-of-type(1) > div.brick-row:nth-of-type(4) > button.brick.b-lav:nth-of-type(4)": {
+    "#challenge-board > div.brick-pyramid > div.brick-row > button.brick.b-lav:nth-of-type(4)": {
       "opacity": {
         "duration": "0.18s",
         "timingFunction": "ease",
@@ -1278,7 +1278,7 @@
         "delay": "0s"
       }
     },
-    "#challenge-board > div.brick-pyramid:nth-of-type(1) > div.brick-row:nth-of-type(5) > button.brick.b-mint:nth-of-type(1)": {
+    "#challenge-board > div.brick-pyramid > div.brick-row > button.brick.b-mint:nth-of-type(1)": {
       "opacity": {
         "duration": "0.18s",
         "timingFunction": "ease",
@@ -1295,7 +1295,7 @@
         "delay": "0s"
       }
     },
-    "#challenge-board > div.brick-pyramid:nth-of-type(1) > div.brick-row:nth-of-type(5) > button.brick.b-peach:nth-of-type(2)": {
+    "#challenge-board > div.brick-pyramid > div.brick-row > button.brick.b-peach:nth-of-type(2)": {
       "opacity": {
         "duration": "0.18s",
         "timingFunction": "ease",
@@ -1312,7 +1312,7 @@
         "delay": "0s"
       }
     },
-    "#challenge-board > div.brick-pyramid:nth-of-type(1) > div.brick-row:nth-of-type(5) > button.brick.b-sky:nth-of-type(3)": {
+    "#challenge-board > div.brick-pyramid > div.brick-row > button.brick.b-sky:nth-of-type(3)": {
       "opacity": {
         "duration": "0.18s",
         "timingFunction": "ease",
@@ -1329,7 +1329,7 @@
         "delay": "0s"
       }
     },
-    "#challenge-board > div.brick-pyramid:nth-of-type(1) > div.brick-row:nth-of-type(5) > button.brick.b-lemon:nth-of-type(4)": {
+    "#challenge-board > div.brick-pyramid > div.brick-row > button.brick.b-lemon:nth-of-type(4)": {
       "opacity": {
         "duration": "0.18s",
         "timingFunction": "ease",
@@ -1346,7 +1346,7 @@
         "delay": "0s"
       }
     },
-    "#challenge-board > div.brick-pyramid:nth-of-type(1) > div.brick-row:nth-of-type(5) > button.brick.b-coral:nth-of-type(5)": {
+    "#challenge-board > div.brick-pyramid > div.brick-row > button.brick.b-coral:nth-of-type(5)": {
       "opacity": {
         "duration": "0.18s",
         "timingFunction": "ease",
@@ -1363,7 +1363,7 @@
         "delay": "0s"
       }
     },
-    "#starchart > a:nth-of-type(1) > span.star:nth-of-type(1)": {
+    "#starchart > a:nth-of-type(1) > span.star": {
       "transform": {
         "duration": "0.2s",
         "timingFunction": "ease",
@@ -1380,14 +1380,14 @@
         "delay": "0s"
       }
     },
-    "#starchart > a:nth-of-type(1) > span.sc-label:nth-of-type(2)": {
+    "#starchart > a:nth-of-type(1) > span.sc-label": {
       "opacity": {
         "duration": "0.15s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#starchart > a:nth-of-type(2) > span.star:nth-of-type(1)": {
+    "#starchart > a:nth-of-type(2) > span.star": {
       "transform": {
         "duration": "0.2s",
         "timingFunction": "ease",
@@ -1404,14 +1404,14 @@
         "delay": "0s"
       }
     },
-    "#starchart > a:nth-of-type(2) > span.sc-label:nth-of-type(2)": {
+    "#starchart > a:nth-of-type(2) > span.sc-label": {
       "opacity": {
         "duration": "0.15s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#starchart > a:nth-of-type(3) > span.star:nth-of-type(1)": {
+    "#starchart > a:nth-of-type(3) > span.star": {
       "transform": {
         "duration": "0.2s",
         "timingFunction": "ease",
@@ -1428,14 +1428,14 @@
         "delay": "0s"
       }
     },
-    "#starchart > a:nth-of-type(3) > span.sc-label:nth-of-type(2)": {
+    "#starchart > a:nth-of-type(3) > span.sc-label": {
       "opacity": {
         "duration": "0.15s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#starchart > a:nth-of-type(4) > span.star:nth-of-type(1)": {
+    "#starchart > a:nth-of-type(4) > span.star": {
       "transform": {
         "duration": "0.2s",
         "timingFunction": "ease",
@@ -1452,14 +1452,14 @@
         "delay": "0s"
       }
     },
-    "#starchart > a:nth-of-type(4) > span.sc-label:nth-of-type(2)": {
+    "#starchart > a:nth-of-type(4) > span.sc-label": {
       "opacity": {
         "duration": "0.15s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#starchart > a:nth-of-type(5) > span.star:nth-of-type(1)": {
+    "#starchart > a:nth-of-type(5) > span.star": {
       "transform": {
         "duration": "0.2s",
         "timingFunction": "ease",
@@ -1476,14 +1476,14 @@
         "delay": "0s"
       }
     },
-    "#starchart > a:nth-of-type(5) > span.sc-label:nth-of-type(2)": {
+    "#starchart > a:nth-of-type(5) > span.sc-label": {
       "opacity": {
         "duration": "0.15s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "#starchart > a:nth-of-type(6) > span.star:nth-of-type(1)": {
+    "#starchart > a:nth-of-type(6) > span.star": {
       "transform": {
         "duration": "0.2s",
         "timingFunction": "ease",
@@ -1500,7 +1500,7 @@
         "delay": "0s"
       }
     },
-    "#starchart > a:nth-of-type(6) > span.sc-label:nth-of-type(2)": {
+    "#starchart > a:nth-of-type(6) > span.sc-label": {
       "opacity": {
         "duration": "0.15s",
         "timingFunction": "ease",
@@ -1516,14 +1516,14 @@
         "delay": "0s"
       }
     },
-    "body > nav.top:nth-of-type(1)": {
+    "body > nav.top": {
       "background-color": {
         "duration": "0.3s",
         "timingFunction": "ease",
         "delay": "0s"
       }
     },
-    "body > nav.top:nth-of-type(1) > div.wrap": {
+    "body > nav.top > div.wrap": {
       "min-height": {
         "duration": "0.3s",
         "timingFunction": "ease",
@@ -1573,7 +1573,7 @@
         "delay": "0s"
       }
     },
-    "#hhss-specimen > div.meta:nth-of-type(1) > div.cta:nth-of-type(3) > span.arrow:nth-of-type(2)": {
+    "#hhss-specimen > div.meta > div.cta > span.arrow": {
       "transform": {
         "duration": "0.25s",
         "timingFunction": "ease",
@@ -1587,7 +1587,7 @@
         "delay": "0s"
       }
     },
-    "#hush-hush-snap-snap > div.copy:nth-of-type(1) > div.actions:nth-of-type(3) > a.app-store-badge": {
+    "#hush-hush-snap-snap > div.copy > div.actions > a.app-store-badge": {
       "transform": {
         "duration": "0.2s",
         "timingFunction": "ease",
