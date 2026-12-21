@@ -29,17 +29,28 @@ if (pom) {
     pom.style.setProperty('--tilt', key === 'social' ? '8' : '0');
   };
 
+  // The door under a mouse or pen. Not :hover, which stays stuck on after a tap.
+  let pointed = null;
   // Leaving one door hands her back to the one the keyboard is still on.
   const keyboardDoor = () => doors.find((d) => d.matches(':focus-visible'));
 
   doors.forEach((door) => {
-    ['pointerenter', 'pointerdown', 'focus'].forEach((type) => door.addEventListener(type, () => look(door)));
-    door.addEventListener('pointerleave', () => look(keyboardDoor()));
-    door.addEventListener('blur', () => look(doors.find((d) => d.matches(':hover'))));
+    door.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'touch') pointed = door;
+      look(door);
+    });
+    door.addEventListener('pointerdown', () => look(door));
+    // Only the keyboard's focus: a clicked door gets 'focus' again when the tab is returned to.
+    door.addEventListener('focus', () => { if (door.matches(':focus-visible')) look(door); });
+    door.addEventListener('pointerleave', () => {
+      if (pointed === door) pointed = null;
+      look(keyboardDoor());
+    });
+    door.addEventListener('blur', () => look(pointed));
   });
   // Back from a wing page can restore this page mid-look.
   window.addEventListener('pageshow', (e) => { if (e.persisted) look(keyboardDoor()); });
 
-  // Nothing animates while the header is out of sight.
-  new IntersectionObserver(([entry]) => scene.classList.toggle('is-off', !entry.isIntersecting)).observe(hero);
+  // Nothing animates while she is out of sight.
+  new IntersectionObserver((entries) => scene.classList.toggle('is-off', !entries.at(-1).isIntersecting)).observe(scene);
 }
