@@ -2,14 +2,23 @@
 /* game.test.js — W09: restarting The Device's memory challenge always
    yields exactly one active sequence, never two racing ones. Ported from
    Research/reviews/2026-09-05/scripts/game-race.cjs. Runs in both
-   ?static=1 (deterministic timings) and normal mode. */
+   ?static=1 (deterministic timings) and normal mode.
 
-const { describe, it, before, after } = require('node:test');
+   Every test gets its own page and waits for what the page says ("your
+   turn") instead of sleeping for the length of a round: a fixed sleep left
+   under 800 ms to spare and failed on slow CI runners (W37). */
+
+const { describe, it, before, beforeEach, after, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const { start, stop } = require('./lib/server');
 const { launch, newPage } = require('./lib/browser');
 
 const MODES = ['?static=1', ''];
+// Longest wait for a round to hand over. A round takes about 2.5 s.
+const TURN_TIMEOUT = 15000;
+// After the hand-over, how long to keep watching for a second, racing round.
+// The latest one an old session could start is 900 ms after its last stone.
+const QUIET_MS = 1500;
 
 describe('game.test.js — The Device restart race (Playwright)', () => {
   let site;
@@ -31,7 +40,7 @@ describe('game.test.js — The Device restart race (Playwright)', () => {
       let page;
       let errors;
 
-      before(async () => {
+      beforeEach(async () => {
         ({ context, page, errors } = await newPage(browser, site.url, { viewport: { width: 1280, height: 900 } }));
         await page.goto(`${site.url}/thedevice/index.html${mode}`, { waitUntil: 'networkidle' });
         await page.evaluate(() => {
@@ -50,14 +59,23 @@ describe('game.test.js — The Device restart race (Playwright)', () => {
           );
         });
         await page.evaluate(() => document.getElementById('challenge-start').scrollIntoView({ block: 'center' }));
-        await page.waitForTimeout(1200);
+        // The board arrives with a scroll reveal: press only once it is still.
+        await page.waitForFunction(() => {
+          const y = document.getElementById('challenge-start').getBoundingClientRect().top;
+          const still = window.__lastY === y;
+          window.__lastY = y;
+          return still;
+        }, null, { polling: 150 });
       });
 
-      after(async () => {
-        await context.close();
+      afterEach(async () => {
+        try {
+          assert.deepEqual(errors, [], `page/console error(s) in mode ${mode || 'normal'}:\n  ${errors.join('\n  ')}`);
+        } finally {
+          await context.close();
+        }
       });
 
-      const reset = () => page.evaluate(() => { window.__probe.lit = []; window.__probe.status = []; });
       // Reset the counters and press Restart in ONE evaluate: as two round
       // trips, the round still running could light a stone in the gap on a
       // slow runner and be counted against the new session (CI flake).
@@ -74,7 +92,25 @@ describe('game.test.js — The Device restart race (Playwright)', () => {
           enabled: [...document.querySelectorAll('#challenge-board .brick')].filter((b) => !b.disabled).length,
           total: document.querySelectorAll('#challenge-board .brick').length,
         }));
-      const playFull = 700 + 3 * (mode ? 420 : 720) + 400; // generous
+      const sawTurn = () => page.waitForFunction(
+        () => window.__probe.status.some((s) => /your turn/.test(s)),
+        null,
+        { timeout: TURN_TIMEOUT, polling: 50 },
+      );
+      /** Wait for the round to hand over, then long enough for any second
+          round still racing it to show itself. */
+      const settle = async () => {
+        await sawTurn();
+        await page.waitForTimeout(QUIET_MS);
+      };
+      /** Start, watch round 1 through, and return the stones it lit. */
+      const watchRoundOne = async () => {
+        await page.click('#challenge-start');
+        await sawTurn();
+        const lit = await page.evaluate(() => window.__probe.lit.slice());
+        assert.equal(lit.length, 3, `round 1 should light 3 stones, got ${lit.length}`);
+        return lit;
+      };
 
       function assertClean(label, r, expectLit) {
         assert.equal(r.watch, 1, `${label}: expected exactly 1 "watch" announcement, got ${r.watch}`);
@@ -86,31 +122,30 @@ describe('game.test.js — The Device restart race (Playwright)', () => {
 
       it('restart mid-playback (after the first stone lights)', async () => {
         await page.click('#challenge-start');
-        await page.waitForTimeout(1000);
+        await page.waitForFunction(() => window.__probe.lit.length > 0, null, { timeout: TURN_TIMEOUT, polling: 20 });
         await restart();
-        await page.waitForTimeout(playFull);
+        await settle();
         assertClean('restart mid-playback', await read(), 3);
       });
 
       it('solve round 1, restart inside the 900ms success delay', async () => {
-        const seq = await page.evaluate(() => window.__probe.lit.slice(0, 3));
+        const seq = await watchRoundOne();
         for (const i of seq) {
           await page.locator('#challenge-board .brick').nth(i).click();
           await page.waitForTimeout(40);
         }
-        await page.waitForTimeout(250);
         await restart();
-        await page.waitForTimeout(playFull);
+        await settle();
         assertClean('restart in success delay', await read(), 3);
       });
 
       it('wrong answer, restart inside the 1000ms retry delay', async () => {
-        const seq = await page.evaluate(() => window.__probe.lit.slice(0, 3));
+        const seq = await watchRoundOne();
         const wrong = [...Array(20).keys()].find((i) => i !== seq[0]);
         await page.locator('#challenge-board .brick').nth(wrong).click();
         await page.waitForTimeout(300);
         await restart();
-        await page.waitForTimeout(playFull);
+        await settle();
         assertClean('restart in retry delay', await read(), 3);
       });
 
@@ -125,17 +160,13 @@ describe('game.test.js — The Device restart race (Playwright)', () => {
           await page.waitForTimeout(60);
         }
         await restart();
-        await page.waitForTimeout(playFull);
+        await settle();
         const r = await read();
         assert.equal(r.watch, 1, `expected exactly 1 "watch" announcement after the last restart, got ${r.watch}`);
         assert.equal(r.turn, 1, `expected exactly 1 "your turn" announcement, got ${r.turn}`);
         assert.equal(r.lit.length, 3, `expected 3 lit stone(s), got ${r.lit.length}`);
         assert.equal(r.litStuck, 0, `${r.litStuck} stone(s) stuck lit after five rapid restarts`);
         assert.equal(r.enabled, r.total, `only ${r.enabled}/${r.total} stones enabled after five rapid restarts`);
-      });
-
-      it('no page errors occurred during this mode', () => {
-        assert.deepEqual(errors, [], `page/console error(s) in mode ${mode || 'normal'}:\n  ${errors.join('\n  ')}`);
       });
     });
   }

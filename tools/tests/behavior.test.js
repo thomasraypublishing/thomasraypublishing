@@ -378,12 +378,17 @@ describe('behavior (Playwright)', () => {
   });
 
   describe('craft: press feedback respects Reduce Motion', () => {
-    it(':active on a pressable control produces no transform under Reduce Motion', async () => {
+    // Press feedback is the separate `scale` property (styles.css, the
+    // html[data-motion="full"] ...:active rules), never `transform`, so both
+    // are read. The full-motion control proves this can fail: before it, the
+    // test read only `transform`, which nothing sets, and passed whatever the
+    // press did (W37).
+    async function pressMenuButton(reducedMotion) {
       const { context, page, errors } = await newPage(browser, site.url, {
         // #menu-btn is only display:flex under the 720px breakpoint
         // (styles.css: `@media (max-width: 720px) { .menu-btn { display: flex; } }`).
         viewport: { width: 375, height: 812 },
-        reducedMotion: 'reduce',
+        reducedMotion,
       });
       try {
         await page.goto(`${site.url}/index.html`, { waitUntil: 'networkidle' });
@@ -393,20 +398,41 @@ describe('behavior (Playwright)', () => {
         assert.ok(box, '#menu-btn should have a bounding box');
         await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
         await page.mouse.down();
-        let transform;
         try {
-          transform = await btn.evaluate((el) => getComputedStyle(el).transform);
+          assert.ok(await btn.evaluate((el) => el.matches(':active')), '#menu-btn should be :active while pressed');
+          // The largest departure from rest over 400 ms of the press, so a
+          // press that eases in is seen as well as one that jumps.
+          const pressed = await btn.evaluate(async (el) => {
+            const seen = { scale: 1, transform: 'none' };
+            const end = performance.now() + 400;
+            while (performance.now() < end) {
+              const cs = getComputedStyle(el);
+              const s = cs.scale === 'none' ? 1 : parseFloat(cs.scale);
+              if (Math.abs(s - 1) > Math.abs(seen.scale - 1)) seen.scale = s;
+              if (cs.transform !== 'none' && cs.transform !== 'matrix(1, 0, 0, 1, 0, 0)') seen.transform = cs.transform;
+              await new Promise(requestAnimationFrame);
+            }
+            return seen;
+          });
+          assert.deepEqual(errors, [], `page/console error(s):\n  ${errors.join('\n  ')}`);
+          return pressed;
         } finally {
           await page.mouse.up();
         }
-        assert.ok(
-          transform === 'none' || transform === 'matrix(1, 0, 0, 1, 0, 0)',
-          `expected no transform on :active under Reduce Motion, got ${transform}`,
-        );
-        assert.deepEqual(errors, [], `page/console error(s):\n  ${errors.join('\n  ')}`);
       } finally {
         await context.close();
       }
+    }
+
+    it('control: under full motion, pressing #menu-btn scales it', async () => {
+      const { scale } = await pressMenuButton('no-preference');
+      assert.ok(scale < 0.995, `expected :active to scale the button down under full motion, got scale ${scale}`);
+    });
+
+    it('under Reduce Motion, pressing #menu-btn neither scales nor transforms it', async () => {
+      const { scale, transform } = await pressMenuButton('reduce');
+      assert.equal(scale, 1, `expected no scale on :active under Reduce Motion, got ${scale}`);
+      assert.equal(transform, 'none', `expected no transform on :active under Reduce Motion, got ${transform}`);
     });
   });
 
