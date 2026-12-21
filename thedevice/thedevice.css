@@ -31,7 +31,7 @@
   --dv-sky: #ADD9FF; --dv-lemon: #FFF7A6; --dv-coral: #FFA1A1; --dv-lilac: #DEB5FF;
   --dv-brick-ink: #261447;
   /* trophies */
-  --dv-silver: #C9CDD6; --dv-gold: #E8C56A; --dv-platinum: #DDE3EA; --dv-diamond: #BDE8F2;
+  --dv-glass: #C3EBD9; --dv-silver: #C9CDD6; --dv-gold: #E8C56A; --dv-platinum: #DDE3EA; --dv-diamond: #BDE8F2;
   --orbitron: 'Orbitron', 'Inter Tight', sans-serif;
   --cormorant: 'Cormorant Garamond', Georgia, serif;
   --smono: 'Space Mono', ui-monospace, monospace;
@@ -412,6 +412,7 @@ img.glass {
   color: var(--dv-brick-ink);
   border-radius: 999px; padding: 7px 16px;
 }
+.trophy.t-glass { background: var(--dv-glass); }
 .trophy.t-silver { background: var(--dv-silver); }
 .trophy.t-gold { background: var(--dv-gold); }
 .trophy.t-platinum { background: var(--dv-platinum); }

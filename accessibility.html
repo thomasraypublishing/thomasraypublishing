@@ -85,7 +85,7 @@
             <div class="mono">Chapter VIII &middot; Accessibility</div>
         </div>
         <h1>Accessibility <em>Statement</em></h1>
-        <p class="updated">Version 1.0.3 &middot; Effective May 16, 2026 &middot; Last updated November 9, 2026</p>
+        <p class="updated">Version 1.1.0 &middot; Effective May 16, 2026 &middot; Last updated December 21, 2026</p>
 
         <details class="legal-toc">
         <summary>Contents</summary>
@@ -174,7 +174,7 @@
             <li>Semantic HTML, landmark regions (<code>nav</code>, <code>main</code>, <code>footer</code>), proper heading order, and skip-to-content patterns.</li>
             <li>Text resizes cleanly up to 200% with no loss of content or functionality.</li>
             <li>Atmospheric star and fluff particles respect <code>prefers-reduced-motion</code> and are decorative (<code>aria-hidden</code>).</li>
-            <li>Both Paper and Cosmic themes meet WCAG AA contrast for body text and interactive elements.</li>
+            <li>Body text and interactive elements meet WCAG AA contrast.</li>
             <li>All images include descriptive <code>alt</code> attributes or are flagged as decorative.</li>
         </ul>
 
@@ -205,7 +205,7 @@
             <li>Dynamic Type is tested at AX5 on the smallest supported device (iPhone SE class) and on the largest (iPhone 17 Pro Max, iPad Pro).</li>
             <li>Color contrast is automatically checked with Xcode's Accessibility Inspector and the Stark plug-in.</li>
             <li>External keyboard, Switch Control, and Voice Control flows are exercised on iPadOS for any app shipping a non-trivial form or list.</li>
-            <li>The marketing website is checked with <code>axe DevTools</code> and the Pa11y CLI on every deploy.</li>
+            <li>Every page of the marketing website is checked with axe-core each time the site changes.</li>
         </ul>
 
         <h2 id="7-legal-context">7. Legal context<a class="legal-anchor" href="#7-legal-context" aria-label="Link to section: 7. Legal context"><span aria-hidden="true">#</span></a></h2>
