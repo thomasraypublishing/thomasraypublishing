@@ -312,6 +312,8 @@ stop it.
   when the craft pass wired them into every public page. A second test
   fails if any page loads a module that is not on the list.
 
+- **`w41.test.js`** — Trade RC in Chromium and WebKit: no overflow at 320px with doubled text, no dithered portrait after Pause, the typing demo's text stays readable once, and no label on a plain `div` or `span`.
+
 - **`site-rules.test.js`** — rules for the whole site, read from the files
   in under a second. The visit-counter tag, its one token and both CSP
   entries are on every public page and never on `reset-password.html` or

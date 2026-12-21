@@ -303,7 +303,7 @@ body:not(.trc-calm) .skip-link { min-height: 44px; display: inline-flex; align-i
   overflow: hidden;
 }
 .pane .pane-bar {
-  display: flex; align-items: center; gap: 10px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
   min-height: 32px; padding: 6px 14px;
   background: var(--trc-charcoal);
   border-bottom: 1px solid var(--trc-rule-mid);
@@ -315,6 +315,16 @@ body:not(.trc-calm) .skip-link { min-height: 44px; display: inline-flex; align-i
 
 /* A chat exchange embedded in the flow */
 .xchg { margin-top: 30px; }
+
+/* The typing demo (trade-rc.js): the real lines stay readable to assistive
+   technology (opacity, never visibility hidden) while an aria-hidden copy
+   types over them. */
+.pane-body.is-typing { position: relative; }
+.pane-body.is-typing > .ln { opacity: 0; }
+.typer-copy {
+  position: absolute; inset: 0; padding: inherit;
+  pointer-events: none; -webkit-user-select: none; user-select: none;
+}
 
 /* ---------- Vignettes ---------- */
 
@@ -342,6 +352,7 @@ body:not(.trc-calm) .skip-link { min-height: 44px; display: inline-flex; align-i
 .match-card .mc-name {
   font-family: var(--mono); font-weight: 500; font-size: 1.25rem;
   color: var(--trc-ink);
+  overflow-wrap: anywhere; /* a long username breaks instead of widening the page */
 }
 .match-card .mc-name .pct { color: var(--trc-acid); }
 .match-card ul {
