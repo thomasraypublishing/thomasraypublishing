@@ -88,7 +88,7 @@
   filter: drop-shadow(0 0 1.5px rgba(255, 240, 250, 0.95)) drop-shadow(0 0 4px rgba(255, 240, 250, 0.5));
 }
 .hs-spot[data-spot="bookshelf"] { --tx: 95%; --ty: 5%; --hx: -70%; }
-.hs-spot[data-spot="curtain"] { --tx: 26%; --ty: -12%; --hy: -60%; }
+.hs-spot[data-spot="curtain"] { --tx: 66%; --ty: -12%; --hy: -60%; }
 .hs-spot[data-spot="couch"] { --tx: 60%; --ty: 88%; --hy: 80%; }
 .hs-spot[data-spot="table"] { --tx: calc(var(--pom) * -0.34); --ty: 10%; --hx: 70%; --tf: -1; }
 .hs-spot[data-spot="plant"] { --tx: calc(var(--pom) * -0.24); --ty: 2%; --hx: 70%; --tf: -1; }
@@ -163,7 +163,7 @@
   .hs-portrait { width: 8.500cqw; border-width: 0.65cqw; }
   .hs-p1 { left: 56%; top: 17%; } .hs-p2 { left: 68%; right: auto; top: 23%; width: 7cqw; }
   .hs-spot[data-spot="bookshelf"] { --w: 17cqw; --x: 4%; --b: 27%; }
-  .hs-spot[data-spot="curtain"] { --w: 22cqw; --x: 24.5%; --b: 29.5%; }
+  .hs-spot[data-spot="curtain"] { --w: 22cqw; --x: 24.5%; --b: 29.5%; --tx: 26%; }
   .hs-spot[data-spot="couch"] { --w: 29cqw; --x: 52%; --b: 21%; --tx: 17%; z-index: 3; }
   .hs-spot[data-spot="table"] { --w: 21cqw; --x: 31%; --b: 4%; }
   .hs-spot[data-spot="plant"] { --w: 12.500cqw; --x: 84%; --b: 23%; }
