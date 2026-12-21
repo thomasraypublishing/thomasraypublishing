@@ -331,6 +331,8 @@ stop it.
   post is in the index, the feed, `sitemap.xml` and `routes.json`, in the
   same order, with its dates and search data in agreement.
 
+- **`w49.test.js`** — the sky's clock never goes back, a page restored by Back reads the stored motion choice, and card tilt returns after Play.
+
 - **`craft.test.js`** — in Chromium and WebKit: scroll reveals settle and
   clean up after themselves, press and hover feedback really moves, the paw
   reveal and the page's own reveal never run together, and every transition
