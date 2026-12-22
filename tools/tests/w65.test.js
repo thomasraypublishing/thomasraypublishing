@@ -1101,7 +1101,9 @@ describe('W65 page (Playwright)', () => {
       const { page } = await open(t, { viewport: { width, height: 900 }, reducedMotion: 'reduce' });
       await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
       await play(page);
-      const bad = () => page.evaluate(() => {
+      // Even under Reduce Motion a crossed-out name takes a frame to reach its place.
+      const still = () => page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'), null, { polling: 50 });
+      const bad = async () => still().then(() => page.evaluate(() => {
         const room = document.querySelector('.hs-room').getBoundingClientRect();
         const tags = [...document.querySelectorAll('.hs-tag')].map((el) => [el.textContent, el.getBoundingClientRect()]);
         const out = tags.filter(([, b]) => b.left < room.left || b.right > room.right || b.bottom > room.bottom).map(([n]) => `${n} is cut off`);
@@ -1109,11 +1111,13 @@ describe('W65 page (Playwright)', () => {
           if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) out.push(`${n} runs into ${m}`);
         }));
         return out;
-      });
+      }));
       assert.deepEqual(await bad(), [], `${width}px`);
       await page.evaluate(() => document.querySelectorAll('.hs-spot').forEach((el) => el.setAttribute('data-wrong', '')));
       assert.deepEqual(await bad(), [], `${width}px, crossed out`);
-      // Linux draws each letter up to half a pixel wider: Bookshelf ran off the picture there.
+      // Linux draws each letter up to half a pixel wider: Bookshelf ran off the
+      // picture there. On Linux itself the check above has the real letters.
+      if (process.platform === 'linux') continue;
       await page.addStyleTag({ content: '.hs-tag { letter-spacing: 0.5px !important; }' });
       assert.deepEqual(await bad(), [], `${width}px, crossed out, each letter half a pixel wider`);
     }

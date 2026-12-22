@@ -58,8 +58,10 @@ describe('W40: in-page links glide on a click, and only then', () => {
   });
 
   /** Open a page and wait until its scripts, ScrollTrigger included, are at rest. */
-  async function open(route, { from = browser, ...options } = {}) {
+  async function open(route, { from = browser, sky = true, ...options } = {}) {
     const made = await newPage(from, site.url, { viewport: WIDE, ...options });
+    // Without a sky to draw, a slow computer has time for more frames.
+    if (!sky) await made.page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
     // Every scroll-behavior written on <html>, so a test can say "never", and
     // a count of ScrollTrigger's refreshes, so a test can wait for one.
     await made.page.addInitScript(() => {
@@ -99,10 +101,18 @@ describe('W40: in-page links glide on a click, and only then', () => {
     await rest(page);
     await page.evaluate(() => {
       window.__ys = [window.scrollY];
+      window.__slowest = 0;
+      let last = performance.now();
       window.__following = true;
       const see = () => { if (window.__following) window.__ys.push(window.scrollY); };
       window.addEventListener('scroll', see);
-      (function frame() { see(); if (window.__following) requestAnimationFrame(frame); })();
+      (function frame() {
+        see();
+        const now = performance.now();
+        if (window.scrollY !== window.__ys[0]) window.__slowest = Math.max(window.__slowest, now - last);
+        last = now;
+        if (window.__following) requestAnimationFrame(frame);
+      })();
     });
     await act();
     await rest(page);
@@ -113,7 +123,7 @@ describe('W40: in-page links glide on a click, and only then', () => {
       const to = window.scrollY;
       // 30 px at either end is the top bar condensing, not a glide.
       const between = [...new Set(ys)].filter((y) => y > Math.min(from, to) + 30 && y < Math.max(from, to) - 30);
-      return { from, to, between };
+      return { from, to, between, slowest: window.__slowest };
     });
   }
 
@@ -177,11 +187,18 @@ describe('W40: in-page links glide on a click, and only then', () => {
     it('play/index.html #stickers in WebKit', async () => {
       const safari = await webkit.launch();
       try {
-        await using(await open('play/index.html', { from: safari }), async (page) => {
-          assertGlided(await clickLink(page, '#stickers'), 'WebKit');
-          await assertClear(page, '#stickers', 'WebKit');
-          assert.equal(await inline(page), '');
-        });
+        // WebKit glides for about 0.2 s. Where a frame takes longer than 50 ms there
+        // may be too few of them to tell a glide from a jump: look again, three times at most.
+        for (let look = 1, clear = false; !clear; look += 1) {
+          await using(await open('play/index.html', { from: safari, sky: false }), async (page) => {
+            const move = await clickLink(page, '#stickers');
+            clear = move.between.length >= 2 || move.slowest < 50 || look === 3;
+            if (!clear) return;
+            assertGlided(move, `WebKit (slowest frame ${Math.round(move.slowest)} ms)`);
+            await assertClear(page, '#stickers', 'WebKit');
+            assert.equal(await inline(page), '');
+          });
+        }
       } finally {
         await safari.close();
       }

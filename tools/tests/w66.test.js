@@ -89,7 +89,12 @@ for (const [engine, openBrowser] of ENGINES) {
         for (const stone of stones) await press(page, stone);
       }
     };
-    const panel = (page) => page.evaluate(() => {
+    /** Let CSS transitions, which keep real time, finish. */
+    const settled = (page) => page.waitForFunction(
+      () => document.getAnimations().every((a) => !a.effect.target.closest('#challenge-board') || a.playState !== 'running'),
+      null, { polling: 50 },
+    );
+    const look = (page) => page.evaluate(() => {
       const deal = document.getElementById('deal');
       const shown = (el) => {
         if (!el.checkVisibility()) return false;
@@ -110,6 +115,9 @@ for (const [engine, openBrowser] of ENGINES) {
         start: document.getElementById('challenge-start').textContent,
       };
     });
+    /** What the panel shows once its fades are over: on a slow computer they
+        outlast the page's clock, which these tests run ahead. */
+    const panel = async (page) => { await settled(page); return look(page); };
     /** What the pyramid at the top of the page says, once it has finished. */
     const hero = async (page) => {
       await page.evaluate(() => document.getElementById('pyramid-btn').click());
@@ -120,11 +128,6 @@ for (const [engine, openBrowser] of ENGINES) {
         spoken: document.getElementById('oracle-announce').textContent,
       }));
     };
-    /** Let CSS transitions, which keep real time, finish. */
-    const settled = (page) => page.waitForFunction(
-      () => document.getAnimations().every((a) => !a.effect.target.closest('#challenge-board') || a.playState !== 'running'),
-      null, { polling: 50 },
-    );
 
     it('before the game: no reading on show, and the status line says one is coming', async (t) => {
       const { page, faults } = await open(t);
