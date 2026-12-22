@@ -113,8 +113,14 @@ const ART = { bookshelf, curtain, couch, table, plant };
 
 /* ---------- clues ---------- */
 
-const TAIL = svg(64, 72, `<g fill="var(--hs-fur)"><path d="M4 70C-2 50 4 26 18 14Q20 4 31 7 37-1 45 6 56 4 57 15 66 21 60 30 62 40 52 41 46 48 39 42 32 44 32 37 24 42 24 52 26 62 20 71Z"/></g>
-  <g fill="none" stroke-linecap="round"><path d="M12 62C8 44 15 27 29 19 40 13 50 18 49 26 48 32 41 33 38 29" stroke="#fff" stroke-width="3.6" opacity=".5"/><path d="M19 64C17 50 20 40 27 33M31 11C37 9 43 10 47 13" stroke="#2A1230" stroke-width="2.4" opacity=".22"/></g>`);
+// Her tail: a round puff ball, as on the Pom herself (the app's tailView), with
+// the soft lobes of her mane round the edge so it reads as fluff on its own.
+// Its gradients sit in backdrop(), once, not in all five spots.
+const lobes = (count, turn, reach, r, fill) => Array.from({ length: count }, (_, i) => {
+  const angle = ((i + turn) / count) * 2 * Math.PI;
+  return `<circle cx="${(32 + reach * Math.cos(angle)).toFixed(1)}" cy="${(32 + reach * Math.sin(angle)).toFixed(1)}" r="${r}" fill="url(#hs-${fill})"/>`;
+}).join('');
+const TAIL = svg(64, 64, `<circle cx="32" cy="32" r="22" fill="var(--hs-fur)"/>${lobes(10, 0, 21, 10.5, 'tuft')}${lobes(7, 0.5, 11.5, 10.5, 'curl')}<circle cx="30" cy="29" r="15" fill="url(#hs-puff)"/>`);
 const SHAKE = svg(14, 44, '<path d="M9 3Q1 11 8 19T8 41" stroke="#FFF3C9" stroke-width="4" stroke-linecap="round" fill="none"/>');
 const BURST = svg(200, 200, [[100, 34, 11], [68, 44, 8], [134, 43, 9], [47, 52, 6], [155, 53, 7], [82, 24, 5], [120, 22, 5]].map(([x, y, r], i) => star(x, y, r, i % 2 ? '#FFD9EC' : '#FFE9A8')).join(''));
 const CROSS = svg(12, 12, '<path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>', 'hs-cross');
@@ -135,7 +141,12 @@ export function spotInner(id) {
 /* ---------- the room behind them ---------- */
 
 export function backdrop() {
-  const pane = svg(150, 230, `<defs>${grad('night', '#10143F', '#3B2C78')}<radialGradient id="hs-moon"><stop offset="0" stop-color="#FFFBE6"/><stop offset="1" stop-color="#F4E2A6"/></radialGradient></defs>
+  const stop = (offset, colour, opacity = 1) => `<stop offset="${offset}" style="stop-color: var(--hs-${colour})" stop-opacity="${opacity}"/>`;
+  const round = (id, ...stops) => `<radialGradient id="hs-${id}">${stops.join('')}</radialGradient>`;
+  const fur = round('tuft', stop(0, 'fur'), stop(0.7, 'fur', 0.92), stop(1, 'fur', 0.6))
+    + round('curl', stop(0, 'light', 0.62), stop(1, 'light', 0.06))
+    + round('puff', stop(0, 'light', 0.75), stop(1, 'light', 0));
+  const pane = svg(150, 230, `<defs>${fur}${grad('night', '#10143F', '#3B2C78')}<radialGradient id="hs-moon"><stop offset="0" stop-color="#FFFBE6"/><stop offset="1" stop-color="#F4E2A6"/></radialGradient></defs>
     <rect width="150" height="230" rx="12" fill="#E9DDFB"/><rect x="9" y="9" width="132" height="212" rx="6" fill="url(#hs-night)"/>
     <path d="M9 150Q45 118 80 138T141 112V150Q100 166 70 160T9 184Z" fill="#58C4B0" opacity=".3"/><path d="M9 122Q50 96 90 112T141 84V108Q100 128 66 124T9 148Z" fill="#E36FA8" opacity=".26"/>
     <circle cx="75" cy="62" r="33" fill="#FFF6CF" opacity=".16"/><circle cx="75" cy="62" r="21" fill="url(#hs-moon)"/><circle cx="68" cy="57" r="4" fill="#E9D08C" opacity=".6"/><circle cx="82" cy="68" r="5" fill="#E9D08C" opacity=".5"/>

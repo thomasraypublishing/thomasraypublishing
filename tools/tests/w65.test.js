@@ -526,6 +526,112 @@ describe('W65 page (Playwright)', () => {
     assert.equal(await page.locator('.hs-spot[data-wrong], .hs-spot[data-found]').count(), 0);
   });
 
+  it('3: Enter held down on Done does not start another game', async (t) => {
+    const { page } = await open(t);
+    await play(page);
+    await page.locator('.hs-hud .hs-done').focus();
+    await page.keyboard.down('Enter');
+    assert.equal(await focused(page), 'Find the Pom!');
+    await page.keyboard.down('Enter'); // still held
+    await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    await page.waitForTimeout(200);
+    assert.equal(await page.locator('.hs-room').count(), 0);
+  });
+
+  it('3: focus starts in the same place wherever she hides', async (t) => {
+    const { page } = await open(t);
+    await page.evaluate(() => { Math.random = () => 0.999; });
+    await play(page); // waits for focus on the bookshelf
+    await until(page, TAIL);
+    assert.equal(await page.locator('.hs-spot[data-tail]').getAttribute('data-spot'), 'plant');
+  });
+
+  it('3: focus has moved before the line is said, so a screen reader is not cut off', async (t) => {
+    const { page } = await open(t);
+    await page.evaluate(() => {
+      window.__focusWhenSaid = [];
+      const status = document.querySelector('.hs-status');
+      const set = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent').set;
+      Object.defineProperty(status, 'textContent', {
+        configurable: true,
+        get() { return this.innerText; },
+        set(v) {
+          if (v) window.__focusWhenSaid.push(document.activeElement.dataset.spot || document.activeElement.textContent.trim());
+          set.call(this, v);
+        },
+      });
+    });
+    await play(page);
+    await winAll(page);
+    const order = await page.evaluate(() => window.__focusWhenSaid);
+    assert.equal(order[0], 'bookshelf');
+    assert.equal(order.at(-1), 'Play Again');
+    const about = await page.evaluate(() => document.querySelector('.hs-again').getAttribute('aria-describedby').split(' ').map((id) => document.getElementById(id).textContent).join(' '));
+    assert.match(about, /Found: 3\/3/);
+  });
+
+  it('3: a visitor who has moved on is not pulled back by a slow load', async (t) => {
+    const { context, page } = await open(t);
+    let release;
+    const held = new Promise((resolve) => { release = resolve; });
+    await context.route(/hide-seek\/game\.js/, async (r) => { await held; await r.fallback(); });
+    await page.locator('[data-hs-play]').click();
+    await page.evaluate(() => { document.activeElement.blur(); window.scrollTo({ top: 0, behavior: 'instant' }); });
+    release();
+    await page.waitForFunction(() => document.querySelector('link[href="hide-seek/game.css"]'));
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(300);
+    assert.equal(await page.locator('.hs-room').count(), 0);
+    assert.equal(await page.evaluate(() => scrollY), 0);
+    await play(page); // and Play still works
+  });
+
+  it('3: a load that never ends says so', async (t) => {
+    const { context, page } = await open(t);
+    await context.route(/hide-seek\/game\.js$/, () => {});
+    await page.locator('[data-hs-play]').click();
+    await tick(page, 21);
+    await page.waitForFunction(() => document.querySelector('.hs-status').textContent === 'The game did not load. Please try again.', null, { polling: 50 });
+    await play(page); // a second try asks again
+  });
+
+  it('3: Escape and Done during a reveal end the game for good', async (t) => {
+    for (const leave of ['Escape', 'Done']) {
+      const { page, errors } = await open(t);
+      await play(page);
+      await spot(page, 'bookshelf').click();
+      if (leave === 'Escape') await page.keyboard.press('Escape');
+      else await page.locator('.hs-hud .hs-done').click();
+      await tick(page, 5);
+      assert.equal(await page.locator('.hs-room').count(), 0, leave);
+      assert.equal(await page.locator('.hs-status').textContent(), '', leave);
+      assert.deepEqual(errors, []);
+    }
+  });
+
+  it('3: Escape pressed while reading further down leaves the game alone', async (t) => {
+    const { page } = await open(t);
+    await play(page);
+    await page.evaluate(() => { document.activeElement.blur(); window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }); });
+    await page.waitForFunction(() => document.querySelector('.hs-card').dataset.clock === 'stopped', null, { polling: 50 });
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('.hs-room').count(), 1);
+  });
+
+  it('6: Reduce Motion turned on in the middle of a round stills it and keeps the round', async (t) => {
+    const { page } = await open(t);
+    await play(page);
+    await until(page, TAIL);
+    await page.waitForTimeout(800); // her tail has come out and is wagging
+    assert.ok((await moving(page)).some((m) => m.startsWith('hs-wag')));
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.waitForFunction(() => document.documentElement.dataset.motion === 'reduced', null, { polling: 50 });
+    await still(page, 'Reduce Motion');
+    await spot(page, 'bookshelf').click();
+    assert.equal((await said(page)).at(-1), FOUND('Bookshelf'));
+  });
+
   /* ---- 4: what the status line says ---- */
 
   it('4: a win', async (t) => {
@@ -771,8 +877,12 @@ describe('W65 page (Playwright)', () => {
 
   /* ---- the picture ---- */
 
+  /** Without this, a state is measured at the moment before it shows. */
+  const settle = (page) => page.addStyleTag({ content: '.hs-room, .hs-room * { transition: none !important; }' });
+
   // Forced states, measured on the real page. `seen` is the part of her picture that is not empty.
-  const covered = (page) => page.evaluate(() => {
+  const covered = async (page) => { await settle(page); return page.evaluate(coveredNow); };
+  function coveredNow() {
     const seen = { left: 0.27, right: 0.76, top: 0.12, bottom: 0.89 };
     const box = (el) => {
       const b = el.getBoundingClientRect();
@@ -800,18 +910,88 @@ describe('W65 page (Playwright)', () => {
     }));
     const portraits = [...document.querySelectorAll('.hs-portrait')].map((el) => el.offsetWidth - el.offsetHeight);
     return { out, portraits };
-  });
+  }
   for (const [name, get] of [['Chromium', () => browser], ['WebKit', () => safari]]) {
     it(`${name}: nothing covers another spot or its name, and the portraits are round`, async (t) => {
       for (const width of [320, 375, 700, 1280]) {
         const { page } = await open(t, { viewport: { width, height: 900 }, reducedMotion: 'reduce', engine: get() });
         await play(page);
-        // Otherwise every measurement is of the moment before the change.
-        await page.addStyleTag({ content: '.hs-room, .hs-room * { transition: none !important; }' });
         assert.deepEqual(await covered(page), { out: [], portraits: [0, 0] }, `${width}px`);
       }
     });
   }
+
+  // The tail is where a player taps. Most of it lies outside its spot's box.
+  const stray = (page) => page.evaluate(() => {
+    const out = [];
+    for (const spot of document.querySelectorAll('.hs-spot')) {
+      for (const [state, selector] of [['tail', '.hs-tail'], ['bark', '.hs-bark']]) {
+        spot.setAttribute(`data-${state}`, '');
+        const b = spot.querySelector(selector).getBoundingClientRect();
+        for (const [x, y] of [[0.5, 0.5], [0.15, 0.5], [0.85, 0.5], [0.5, 0.15], [0.5, 0.85]]) {
+          const hit = document.elementFromPoint(b.left + b.width * x, b.top + b.height * y)?.closest('.hs-spot');
+          if (hit !== spot) out.push(`${spot.dataset.spot} ${state} at ${x},${y}: ${hit ? hit.dataset.spot : 'nothing'}`);
+        }
+        spot.removeAttribute(`data-${state}`);
+      }
+    }
+    return out;
+  });
+  for (const [name, get] of [['Chromium', () => browser], ['WebKit', () => safari]]) {
+    it(`${name}: a tap anywhere on a tail or a bark mark counts for its own spot`, async (t) => {
+      for (const viewport of [{ width: 320, height: 800 }, { width: 375, height: 812 }, { width: 844, height: 390 }, { width: 1280, height: 900 }]) {
+        const { page } = await open(t, { viewport, reducedMotion: 'reduce', engine: get() });
+        await play(page);
+        await settle(page);
+        await page.evaluate(() => document.querySelector('.hs-room').scrollIntoView({ block: 'center', behavior: 'instant' }));
+        assert.deepEqual(await stray(page), [], `${viewport.width}px`);
+      }
+    });
+  }
+
+  it('a click on the far edge of her tail finds her', async (t) => {
+    const { page } = await open(t, { viewport: { width: 375, height: 812 }, reducedMotion: 'reduce' });
+    await play(page);
+    await until(page, TAIL);
+    await tick(page, 0.1);
+    const box = await spot(page, 'bookshelf').locator('.hs-tail').boundingBox();
+    await page.mouse.click(box.x + box.width * 0.85, box.y + box.height * 0.4);
+    assert.equal((await said(page)).at(-1), FOUND('Bookshelf'));
+  });
+
+  it('a phone held sideways shows the whole room and the clock', async (t) => {
+    for (const viewport of [{ width: 844, height: 390 }, { width: 667, height: 375 }, { width: 568, height: 320 }]) {
+      const { page } = await open(t, { viewport, reducedMotion: 'reduce' });
+      await play(page);
+      const seen = () => page.evaluate(() => {
+        const [room, time] = ['.hs-room', '.hs-time'].map((s) => document.querySelector(s).getBoundingClientRect());
+        return room.top >= -1 && time.bottom <= innerHeight + 1 ? 'both' : `room from ${Math.round(room.top)}, clock to ${Math.round(time.bottom)} of ${innerHeight}`;
+      });
+      assert.equal(await seen(), 'both', `${viewport.width}x${viewport.height}`);
+      assert.deepEqual(await covered(page), { out: [], portraits: [0, 0] }, `${viewport.width}x${viewport.height}`);
+      await winAll(page);
+      await page.locator('.hs-again').click();
+      assert.equal(await seen(), 'both', `${viewport.width}x${viewport.height}, Play Again`);
+    }
+  });
+
+  it('at 200% text no name is cut off or runs into another', async (t) => {
+    for (const width of [320, 375, 820]) {
+      const { page } = await open(t, { viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+      await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+      await play(page);
+      const bad = await page.evaluate(() => {
+        const room = document.querySelector('.hs-room').getBoundingClientRect();
+        const tags = [...document.querySelectorAll('.hs-tag')].map((el) => [el.textContent, el.getBoundingClientRect()]);
+        const out = tags.filter(([, b]) => b.left < room.left || b.right > room.right || b.bottom > room.bottom).map(([n]) => `${n} is cut off`);
+        tags.forEach(([n, a], i) => tags.slice(i + 1).forEach(([m, b]) => {
+          if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) out.push(`${n} runs into ${m}`);
+        }));
+        return out;
+      });
+      assert.deepEqual(bad, [], `${width}px`);
+    }
+  });
 
   it('the results take the spots out of the keyboard order, and a new game puts them back', async (t) => {
     const { page } = await open(t, { reducedMotion: 'reduce' });

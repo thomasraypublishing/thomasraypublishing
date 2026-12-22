@@ -129,20 +129,26 @@ export function openHideSeek({ card, timed, readCoat }) {
     results.querySelector('.hs-line').textContent = lineFor(coat, foundCount * 2 > rounds);
     const badge = document.querySelector('.hero .store-badge');
     if (badge) results.querySelector('.hs-actions').append(badge.cloneNode(true));
+    results.querySelector('.hs-counts').id = 'hs-counts';
+    results.querySelector('.hs-line').id = 'hs-line';
+    results.querySelector('.hs-again').setAttribute('aria-describedby', 'hs-counts hs-line');
     panel.insertBefore(results, status);
   }
 
-  /** Draw, say what just happened, and set the clock going or stop it. */
-  function apply(events) {
+  /** Draw, move focus, say what just happened, and set the clock going or stop
+      it. Focus goes first: moving it cuts off a screen reader in mid-sentence. */
+  function apply(events, moveFocus) {
     const over = events.some((e) => e.type === 'over');
     const hadFocus = card.contains(document.activeElement) || document.activeElement === document.body;
     render();
-    const said = events.map((e) => SENTENCES[e.type]?.(e, game.state)).filter(Boolean);
-    if (said.length) status.textContent = said.join(' ');
     if (over) {
       showResults();
       if (hadFocus) results.querySelector('.hs-again').focus();
+    } else {
+      moveFocus?.();
     }
+    const said = events.map((e) => SENTENCES[e.type]?.(e, game.state)).filter(Boolean);
+    if (said.length) status.textContent = said.join(' ');
     sync();
   }
 
@@ -157,6 +163,7 @@ export function openHideSeek({ card, timed, readCoat }) {
   }
 
   function sync() {
+    if (signal.aborted) return;
     const run = onScreen && document.visibilityState !== 'hidden' && CLOCK_PHASES.includes(game.state.phase);
     card.dataset.clock = run ? 'running' : 'stopped';
     if (!run) {
@@ -177,13 +184,14 @@ export function openHideSeek({ card, timed, readCoat }) {
     results?.remove();
     results = null;
     room.dataset.coat = coat;
-    room.style.setProperty('--hs-fur', `rgb(${COATS[coat].fur.map((v) => Math.round(v * 255)).join(' ')})`);
+    for (const shade of ['fur', 'light']) {
+      room.style.setProperty(`--hs-${shade}`, `rgb(${COATS[coat][shade].map((v) => Math.round(v * 255)).join(' ')})`);
+    }
     // Fetched ahead, away from the spots, so she is not late when found.
     new Image().src = picture();
-    apply(game.start());
+    room.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+    apply(game.start(), () => spots[0].focus({ preventScroll: true }));
   }
-
-  const toFirstSpot = () => spots[0].focus({ preventScroll: true });
 
   function close() {
     listening.abort();
@@ -202,9 +210,7 @@ export function openHideSeek({ card, timed, readCoat }) {
   room.addEventListener('click', (event) => {
     const button = event.target.closest('.hs-spot');
     const events = button ? game.guess(button.dataset.spot) : [];
-    if (!events.length) return;
-    apply(events);
-    if (game.state.phase === 'waiting') onward.focus();
+    if (events.length) apply(events, () => { if (game.state.phase === 'waiting') onward.focus(); });
   }, { signal });
 
   panel.addEventListener('click', (event) => {
@@ -212,21 +218,14 @@ export function openHideSeek({ card, timed, readCoat }) {
       close();
     } else if (event.target.closest('.hs-again')) {
       start();
-      toFirstSpot();
     } else if (event.target.closest('.hs-continue')) {
       const was = spots.find((b) => b.dataset.spot === game.state.spot);
-      const events = game.next();
-      if (events.some((e) => e.type === 'round')) was.focus({ preventScroll: true });
-      apply(events);
+      apply(game.next(), () => was.focus({ preventScroll: true }));
     }
   }, { signal });
 
-  // A key still held down from the last press must not guess.
-  card.addEventListener('keydown', (event) => {
-    if (event.repeat && event.key === 'Enter') event.preventDefault();
-  }, { signal });
   document.addEventListener('keydown', (event) => {
-    const here = card.contains(document.activeElement) || document.activeElement === document.body;
+    const here = card.contains(document.activeElement) || (onScreen && document.activeElement === document.body);
     if (event.key !== 'Escape' || event.defaultPrevented || !here) return;
     event.preventDefault();
     close();
@@ -246,7 +245,5 @@ export function openHideSeek({ card, timed, readCoat }) {
   panel.insertBefore(hud, status);
   status.after(onward);
   start();
-  room.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
-  toFirstSpot();
   watcher.observe(room);
 }

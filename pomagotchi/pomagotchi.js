@@ -421,7 +421,9 @@ function initHideSeek() {
   let failures = 0;
 
   const addStyle = (href) => new Promise((resolve, reject) => {
-    if (document.querySelector(`link[href="${href}"]`)) { resolve(); return; }
+    const there = document.querySelector(`link[href="${href}"]`);
+    if (there?.sheet) { resolve(); return; }
+    there?.remove(); // left behind by a try that took too long
     const link = document.createElement('link');
     link.rel = 'stylesheet';
     link.href = href;
@@ -432,26 +434,47 @@ function initHideSeek() {
   const readCoat = () =>
     document.querySelector('.coat-row .coat[aria-pressed="true"]')?.dataset.coat || 'sable';
 
-  button.addEventListener('click', async () => {
-    if (loading) return;
+  const inView = () => {
+    const { top, bottom } = card.getBoundingClientRect();
+    return bottom > 0 && top < window.innerHeight;
+  };
+  const focusElsewhere = () =>
+    document.activeElement !== document.body && !card.contains(document.activeElement);
+
+  // A key still held down from the last press must not press what comes next.
+  card.addEventListener('keydown', (event) => {
+    if (event.repeat && event.key === 'Enter') event.preventDefault();
+  });
+  button.addEventListener('click', async (event) => {
+    // detail 2: the second half of a double click on Done, which was here.
+    if (loading || event.detail > 1) return;
     loading = true;
     status.textContent = '';
-    // Wait for all three, failed or not, so a second try starts clean. Safari
-    // remembers a failed import, so a retry asks under a new address.
-    const loaded = await Promise.allSettled([
-      import(`./hide-seek/game.js${failures ? `?try=${failures}` : ''}`),
-      addStyle('hide-seek/scene.css'),
-      addStyle('hide-seek/game.css'),
-    ]);
-    loading = false;
+    const wasInView = inView(); // a screen reader can press what is not on screen
+    let timer;
+    const tooLong = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error('no answer in 20 seconds')), 20000);
+    });
     try {
+      // Wait for all three, failed or not, so a second try starts clean. Safari
+      // remembers a failed import, so a retry asks under a new address.
+      const loaded = await Promise.race([tooLong, Promise.allSettled([
+        import(`./hide-seek/game.js${failures ? `?try=${failures}` : ''}`),
+        addStyle('hide-seek/scene.css'),
+        addStyle('hide-seek/game.css'),
+      ])]);
       const failed = loaded.find((one) => one.status === 'rejected');
       if (failed) throw failed.reason;
+      // Someone who has moved on since is not pulled back to the game.
+      if (focusElsewhere() || (wasInView && !inView())) return;
       loaded[0].value.openHideSeek({ card, timed: !untimed.checked, readCoat });
     } catch (error) {
       failures += 1;
       status.textContent = 'The game did not load. Please try again.';
       console.warn('Hide & Seek did not load:', error);
+    } finally {
+      clearTimeout(timer);
+      loading = false;
     }
   });
 

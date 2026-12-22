@@ -436,7 +436,12 @@ html[data-motion="full"] .pom-sprite:not(.wiggle):not(.bounce):not(.sit):not(.sp
 .hs-stage { container-type: inline-size; }
 .hs-poster, .hs-poster img { display: block; width: 100%; }
 .hs-poster img { aspect-ratio: 4 / 5; object-fit: cover; border-radius: 18.5px 18.5px 0 0; }
-@container (min-width: 640px) { .hs-poster img { aspect-ratio: 16 / 9.5; } }
+/* the wide shape; the same condition as hide-seek/scene.css and the poster's <source> */
+@media (min-width: 696px), (orientation: landscape) and (max-height: 500px) { .hs-poster img { aspect-ratio: 16 / 9.5; } }
+/* a phone held sideways: the whole room and the clock under it, on one screen */
+@media (orientation: landscape) and (max-height: 500px) {
+  .hs-stage { max-width: calc((100svh - 5.25rem) * 16 / 9.5); margin-inline: auto; }
+}
 .hs-panel { padding: 20px 22px 24px; }
 @media (min-width: 560px) { .hs-panel { min-height: 12.5rem; } } /* what the results need there */
 .hs-panel h3 {

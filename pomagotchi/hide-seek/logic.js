@@ -138,15 +138,15 @@ export function createGame({ timed = true, random = Math.random } = {}) {
 
 /* ---------- the six coats, and what each one says ---------- */
 
-/** `fur` is the app's main fur colour, 0 to 1. The personality is the app's
+/** `fur` and `light` are the app's main and light fur colours, 0 to 1. The personality is the app's
     own name for it: its "gentle" coat talks Foodie, "spunky" Mischievous. */
 export const COATS = {
-  classicOrange: { personality: 'Cheerful', fur: [0.95, 0.72, 0.35] },
-  creamWhite: { personality: 'Sassy', fur: [0.96, 0.93, 0.85] },
-  black: { personality: 'Mysterious', fur: [0.18, 0.18, 0.22] },
-  chocolateBrown: { personality: 'Foodie', fur: [0.45, 0.28, 0.16] },
-  sable: { personality: 'Adventurous', fur: [0.72, 0.52, 0.30] },
-  redRust: { personality: 'Mischievous', fur: [0.78, 0.32, 0.18] },
+  classicOrange: { personality: 'Cheerful', fur: [0.95, 0.72, 0.35], light: [1, 0.93, 0.80] },
+  creamWhite: { personality: 'Sassy', fur: [0.96, 0.93, 0.85], light: [1, 0.98, 0.95] },
+  black: { personality: 'Mysterious', fur: [0.18, 0.18, 0.22], light: [0.35, 0.35, 0.40] },
+  chocolateBrown: { personality: 'Foodie', fur: [0.45, 0.28, 0.16], light: [0.62, 0.45, 0.32] },
+  sable: { personality: 'Adventurous', fur: [0.72, 0.52, 0.30], light: [0.92, 0.80, 0.62] },
+  redRust: { personality: 'Mischievous', fur: [0.78, 0.32, 0.18], light: [0.92, 0.62, 0.45] },
 };
 
 /** Copied from the app (HideAndSeekReplyLines), letter for letter. */
