@@ -378,9 +378,14 @@ describe('W65 page (Playwright)', () => {
     }
   });
 
-  for (const [width, file, natural] of [[375, 'hide-seek-poster-tall.webp', 720], [1280, 'hide-seek-poster.webp', 1224]]) {
-    it(`2: with JavaScript off the card reads complete and shows no control, ${width}px`, async (t) => {
-      const handle = await newPage(browser, site.url, { viewport: { width, height: 812 }, javaScriptEnabled: false });
+  for (const [width, height, file, natural] of [
+    [375, 812, 'hide-seek-poster-tall.webp', 720],
+    [1280, 812, 'hide-seek-poster.webp', 1224],
+    [667, 375, 'hide-seek-poster.webp', 1224], // a phone held sideways
+    [320, 162, 'hide-seek-poster-tall.webp', 720], // a laptop zoomed to 400%
+  ]) {
+    it(`2: with JavaScript off the card reads complete and shows no control, ${width}x${height}`, async (t) => {
+      const handle = await newPage(browser, site.url, { viewport: { width, height }, javaScriptEnabled: false });
       t.after(() => handle.context.close());
       const { page } = handle;
       await page.goto(`${site.url}/pomagotchi/index.html`, { waitUntil: 'load' });
@@ -401,7 +406,7 @@ describe('W65 page (Playwright)', () => {
         { file, natural },
       );
       const shape = await poster.evaluate((el) => el.clientWidth / el.clientHeight);
-      assert.ok(Math.abs(shape - (width < 640 ? 4 / 5 : 16 / 9.5)) < 0.01, `poster shape ${shape}`);
+      assert.ok(Math.abs(shape - (natural === 720 ? 4 / 5 : 16 / 9.5)) < 0.01, `poster shape ${shape}`);
     });
   }
 
@@ -547,44 +552,82 @@ describe('W65 page (Playwright)', () => {
     assert.equal(await page.locator('.hs-spot[data-tail]').getAttribute('data-spot'), 'plant');
   });
 
-  it('3: focus has moved before the line is said, so a screen reader is not cut off', async (t) => {
-    const { page } = await open(t);
-    await page.evaluate(() => {
-      window.__focusWhenSaid = [];
-      const status = document.querySelector('.hs-status');
-      const set = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent').set;
-      Object.defineProperty(status, 'textContent', {
-        configurable: true,
-        get() { return this.innerText; },
-        set(v) {
-          if (v) window.__focusWhenSaid.push(document.activeElement.dataset.spot || document.activeElement.textContent.trim());
-          set.call(this, v);
-        },
+  for (const timed of [true, false]) {
+    it(`3: focus has moved before the line is said, so a screen reader is not cut off, ${timed ? 'timed' : 'untimed'}`, async (t) => {
+      const { page } = await open(t);
+      if (!timed) await page.locator('[data-hs-untimed]').check();
+      await page.evaluate(() => {
+        window.__focusWhenSaid = [];
+        const status = document.querySelector('.hs-status');
+        const set = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent').set;
+        Object.defineProperty(status, 'textContent', {
+          configurable: true,
+          get() { return this.innerText; },
+          set(v) {
+            if (v) window.__focusWhenSaid.push(`${v.split(/[.!]/)[0]}: ${document.activeElement.dataset.spot || document.activeElement.textContent.trim()}`);
+            set.call(this, v);
+          },
+        });
       });
+      await play(page);
+      if (timed) await winAll(page);
+      else {
+        for (const id of ['bookshelf', 'curtain']) {
+          await spot(page, id).click();
+          await page.locator('.hs-continue').click();
+        }
+        await spot(page, 'couch').click();
+        await page.locator('.hs-continue').click();
+      }
+      const order = await page.evaluate(() => window.__focusWhenSaid);
+      assert.equal(order[0], 'Round 1: bookshelf');
+      assert.equal(order.at(-1), 'Game over: Play Again');
+      if (!timed) assert.deepEqual(order.slice(1, 3), ['Found: Continue', 'Round 2: bookshelf']);
+      const about = await page.evaluate(() => document.querySelector('.hs-again').getAttribute('aria-describedby').split(' ').map((id) => document.getElementById(id).textContent).join(' '));
+      assert.match(about, /Found: 3\/3/);
     });
-    await play(page);
-    await winAll(page);
-    const order = await page.evaluate(() => window.__focusWhenSaid);
-    assert.equal(order[0], 'bookshelf');
-    assert.equal(order.at(-1), 'Play Again');
-    const about = await page.evaluate(() => document.querySelector('.hs-again').getAttribute('aria-describedby').split(' ').map((id) => document.getElementById(id).textContent).join(' '));
-    assert.match(about, /Found: 3\/3/);
-  });
+  }
 
-  it('3: a visitor who has moved on is not pulled back by a slow load', async (t) => {
-    const { context, page } = await open(t);
-    let release;
-    const held = new Promise((resolve) => { release = resolve; });
-    await context.route(/hide-seek\/game\.js/, async (r) => { await held; await r.fallback(); });
-    await page.locator('[data-hs-play]').click();
-    await page.evaluate(() => { document.activeElement.blur(); window.scrollTo({ top: 0, behavior: 'instant' }); });
-    release();
-    await page.waitForFunction(() => document.querySelector('link[href="hide-seek/game.css"]'));
-    await page.waitForLoadState('networkidle');
+  // Each way of moving on while the game is still loading.
+  const LEFT = {
+    'scrolled to the top': () => { document.activeElement.blur(); window.scrollTo({ top: 0, behavior: 'instant' }); },
+    'scrolled on until only the edge shows': () => {
+      document.activeElement.blur();
+      window.scrollTo({ top: scrollY + document.querySelector('.hs-card').getBoundingClientRect().bottom - 140, behavior: 'instant' });
+    },
+    'moved to a link in the bar': () => document.querySelector('.mast a').focus({ preventScroll: true }),
+  };
+  for (const [way, leave] of Object.entries(LEFT)) {
+    it(`3: a visitor who has ${way} is not pulled back by a slow load`, async (t) => {
+      const { context, page } = await open(t);
+      let release;
+      const held = new Promise((resolve) => { release = resolve; });
+      await context.route(/hide-seek\/game\.js/, async (r) => { await held; await r.fallback(); });
+      await page.locator('[data-hs-play]').click();
+      await page.evaluate(leave);
+      const where = () => page.evaluate(() => [Math.round(scrollY), document.activeElement.outerHTML.slice(0, 60)]);
+      const before = await where();
+      release();
+      await page.waitForFunction(() => document.querySelector('link[href="hide-seek/game.css"]'));
+      await page.waitForLoadState('networkidle');
+      await page.waitForTimeout(300);
+      assert.equal(await page.locator('.hs-room').count(), 0);
+      assert.deepEqual(await where(), before);
+      await play(page); // and Play still works
+    });
+  }
+
+  it('3: the second tap of a double tap on Done does not start another game', async (t) => {
+    const { page } = await open(t);
+    await play(page);
+    await page.evaluate(() => {
+      document.querySelector('.hs-hud .hs-done').click();
+      document.querySelector('[data-hs-play]').click(); // each tap is a click of its own on iPhone
+    });
     await page.waitForTimeout(300);
     assert.equal(await page.locator('.hs-room').count(), 0);
-    assert.equal(await page.evaluate(() => scrollY), 0);
-    await play(page); // and Play still works
+    await tick(page, 1);
+    await play(page);
   });
 
   it('3: a load that never ends says so', async (t) => {
@@ -594,6 +637,21 @@ describe('W65 page (Playwright)', () => {
     await tick(page, 21);
     await page.waitForFunction(() => document.querySelector('.hs-status').textContent === 'The game did not load. Please try again.', null, { polling: 50 });
     await play(page); // a second try asks again
+  });
+
+  it('3: a style sheet that never comes is asked for again, once', async (t) => {
+    const { context, page } = await open(t);
+    await context.route(/hide-seek\/scene\.css$/, () => {}, { times: 1 });
+    await page.locator('[data-hs-play]').click();
+    await page.waitForFunction(() => document.querySelector('link[href="hide-seek/scene.css"]'));
+    await tick(page, 21);
+    await page.waitForFunction(() => document.querySelector('.hs-status').textContent === 'The game did not load. Please try again.', null, { polling: 50 });
+    await play(page);
+    assert.deepEqual(
+      await page.evaluate(() => ['scene', 'game'].map((f) => document.querySelectorAll(`link[href^="hide-seek/${f}.css"]`).length)),
+      [1, 1],
+    );
+    assert.equal(await spot(page, 'bookshelf').evaluate((el) => getComputedStyle(el).position), 'absolute');
   });
 
   it('3: Escape and Done during a reveal end the game for good', async (t) => {
@@ -960,12 +1018,12 @@ describe('W65 page (Playwright)', () => {
   });
 
   it('a phone held sideways shows the whole room and the clock', async (t) => {
-    for (const viewport of [{ width: 844, height: 390 }, { width: 667, height: 375 }, { width: 568, height: 320 }]) {
+    for (const viewport of [{ width: 844, height: 390 }, { width: 667, height: 375 }, { width: 568, height: 320 }, { width: 900, height: 490 }]) {
       const { page } = await open(t, { viewport, reducedMotion: 'reduce' });
       await play(page);
       const seen = () => page.evaluate(() => {
-        const [room, time] = ['.hs-room', '.hs-time'].map((s) => document.querySelector(s).getBoundingClientRect());
-        return room.top >= -1 && time.bottom <= innerHeight + 1 ? 'both' : `room from ${Math.round(room.top)}, clock to ${Math.round(time.bottom)} of ${innerHeight}`;
+        const [room, time, mast] = ['.hs-room', '.hs-time', '.mast'].map((s) => document.querySelector(s).getBoundingClientRect());
+        return room.top >= Math.max(0, mast.bottom) - 1 && time.bottom <= innerHeight + 1 ? 'both' : `room from ${Math.round(room.top)}, clock to ${Math.round(time.bottom)} of ${innerHeight}`;
       });
       assert.equal(await seen(), 'both', `${viewport.width}x${viewport.height}`);
       assert.deepEqual(await covered(page), { out: [], portraits: [0, 0] }, `${viewport.width}x${viewport.height}`);
@@ -975,12 +1033,24 @@ describe('W65 page (Playwright)', () => {
     }
   });
 
-  it('at 200% text no name is cut off or runs into another', async (t) => {
+  it('on a laptop zoomed in to 250% or 400% every piece is big enough to press and read', async (t) => {
+    for (const viewport of [{ width: 320, height: 162 }, { width: 512, height: 260 }]) {
+      const { page } = await open(t, { viewport, reducedMotion: 'reduce' });
+      await play(page);
+      const small = await page.evaluate(() => [
+        ...[...document.querySelectorAll('.hs-spot')].map((el) => [el.dataset.spot, Math.min(el.offsetWidth, el.offsetHeight), 44]),
+        ...[...document.querySelectorAll('.hs-tag')].map((el) => [`${el.textContent}, its name`, parseFloat(getComputedStyle(el).fontSize), 11]),
+      ].filter(([, size, least]) => size < least));
+      assert.deepEqual(small, [], `${viewport.width}x${viewport.height}`);
+    }
+  });
+
+  it('at 200% text no name is cut off or runs into another, crossed out or not', async (t) => {
     for (const width of [320, 375, 820]) {
       const { page } = await open(t, { viewport: { width, height: 900 }, reducedMotion: 'reduce' });
       await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
       await play(page);
-      const bad = await page.evaluate(() => {
+      const bad = () => page.evaluate(() => {
         const room = document.querySelector('.hs-room').getBoundingClientRect();
         const tags = [...document.querySelectorAll('.hs-tag')].map((el) => [el.textContent, el.getBoundingClientRect()]);
         const out = tags.filter(([, b]) => b.left < room.left || b.right > room.right || b.bottom > room.bottom).map(([n]) => `${n} is cut off`);
@@ -989,7 +1059,9 @@ describe('W65 page (Playwright)', () => {
         }));
         return out;
       });
-      assert.deepEqual(bad, [], `${width}px`);
+      assert.deepEqual(await bad(), [], `${width}px`);
+      await page.evaluate(() => document.querySelectorAll('.hs-spot').forEach((el) => el.setAttribute('data-wrong', '')));
+      assert.deepEqual(await bad(), [], `${width}px, crossed out`);
     }
   });
 
