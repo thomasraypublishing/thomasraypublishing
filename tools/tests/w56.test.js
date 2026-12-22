@@ -31,8 +31,9 @@ const size = (width) => ({ width, height: width <= 480 ? 812 : width <= 900 ? 10
 
 /** Resolves once nothing inside the scene is mid-transition. */
 const settled = (page) => page.waitForFunction(
+  // The top bar too: it slims on scrolling, and growing back it moves the page.
   () => document.getAnimations().every((a) => !(a instanceof CSSTransition)
-    || !a.effect.target.closest('.pomscene') || a.playState !== 'running'),
+    || !a.effect.target.closest('.pomscene, nav.top') || a.playState !== 'running'),
   null,
   { polling: 'raf', timeout: 8000 },
 );
@@ -62,10 +63,12 @@ const collisions = (page) => page.evaluate(() => {
   if (!pom.width || !pom.height) return [];
   const lines = (el) => { const r = document.createRange(); r.selectNodeContents(el); return [...r.getClientRects()]; };
   const hero = document.querySelector('.hero--landing');
+  // Another system's letters break the lines elsewhere: one may end anywhere in the paragraph's measure.
+  const measure = hero.querySelector('.lede').getBoundingClientRect().right;
   const boxes = [
     ...lines(hero.querySelector('.eyebrow .mono')).map((r) => ['catalogue line', r]),
     ...lines(hero.querySelector('h1')).map((r) => ['headline', r]),
-    ...lines(hero.querySelector('.lede')).map((r) => ['introduction', r]),
+    ...lines(hero.querySelector('.lede')).map((r) => ['introduction', new DOMRect(r.left, r.top, measure - r.left, r.height)]),
     ...[...hero.querySelectorAll('.door')].map((d) => [d.getAttribute('href'), d.getBoundingClientRect()]),
   ];
   const out = boxes
@@ -304,13 +307,15 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
       });
 
       // Linux draws each letter up to half a pixel wider: the glow touched the
-      // headline there. On Linux itself the real letters are measured.
+      // headline there, and the button the catalogue line. On Linux itself the
+      // real letters are measured.
       const wider = process.platform === 'linux' ? '0px' : '0.5px';
-      it('layout: on small phones she still covers nothing with headline letters as wide as Linux draws them', async () => {
+      it('layout: on small phones she still covers nothing with letters as wide as Linux draws them', async () => {
         const bad = {};
-        for (const width of [320, 330, 344, 359, 360, 375, 390]) {
+        for (const width of [320, 330, 344, 359, 360, 366, 374, 375, 390]) {
           await home('?static=1', { viewport: size(width) }, async (page) => {
-            await page.addStyleTag({ content: `.hero--landing h1 { letter-spacing: calc(-0.025em + ${wider}) !important; }` });
+            const own = await page.locator('.hero--landing .eyebrow .mono').evaluate((m) => parseFloat(getComputedStyle(m).letterSpacing) || 0);
+            await page.addStyleTag({ content: `.hero--landing h1 { letter-spacing: calc(-0.025em + ${wider}) !important; } .hero--landing .eyebrow .mono { letter-spacing: calc(${own}px + ${wider}) !important; }` });
             await page.evaluate(() => document.fonts.ready);
             const hit = await collisions(page);
             if (hit.length) bad[width] = hit;
@@ -667,8 +672,10 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
             await page.touchscreen.tap(x, y);
             await hears(page, words);
             // A second tap while she is busy changes nothing.
+            await hold(page);
             await page.touchscreen.tap(x, y);
             assert.equal(await said(page), words);
+            await release(page);
             await hears(page, '');
             await settled(page);
             assert.deepEqual(await everything(page), rest, words);
@@ -714,7 +721,7 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
               if (how !== 'Pause') await page.waitForFunction(() => document.querySelector('.pomscene').classList.contains('is-off'), null, { polling: 'raf' });
               const after = await everything(page);
               assert.deepEqual([after.said, after.tricks, after.puffs], ['', 0, 0], `${how}, ${what}: still going`);
-              if (how !== 'Pause') { await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' })); await page.waitForFunction(() => !document.querySelector('.pomscene').classList.contains('is-off')); }
+              if (how !== 'Pause') { await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' })); await page.waitForFunction(() => !document.querySelector('.pomscene').classList.contains('is-off') && !document.querySelector('nav.top').classList.contains('condensed')); }
               await settled(page);
               assert.deepEqual(await everything(page), how === 'Pause' ? { ...rest, running: [] } : rest, `${how}, ${what}`);
               // And she answers the next press.
@@ -755,9 +762,11 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
           const [x, y] = await spotOf(page, 'planet');
           await wants(page, 'planet');
           await page.mouse.click(x, y);
+          await hold(page);
           await door(page, 'tools').hover();
-          await page.waitForFunction(() => document.querySelector('.moon--tools').classList.contains('on'), null, { polling: 'raf', timeout: 2000 });
+          await page.waitForFunction(() => document.querySelector('.moon--tools').classList.contains('on'), null, { polling: 'raf', timeout: 8000 });
           assert.equal(await said(page), PLANET, 'the trick is still running');
+          await release(page);
           await hears(page, '');
           await settled(page);
           assert.deepEqual(await look(page), tools);

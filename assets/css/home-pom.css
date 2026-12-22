@@ -13,13 +13,14 @@
    above the doors, and is pulled up so that the planet tucks 8% of its own
    height behind the door tops and the moons stay above them. Its width gives
    way to the window's height and to the introduction, whose measure grows
-   with the text size, so that neither the ring nor a lit moon reaches it;
-   under 240px there is no room and it takes none.
+   with the text size, so that neither the ring nor a moon in flight reaches
+   it, wherever in that measure a line ends; under 220px there is no room and
+   it takes none.
    The button is a second layer of the same size, over the text's boxes but
    cut to the outline of the picture, so it never covers a word or a door. */
 .pomscene, .pomtap {
-    --room: calc((100% - 35.7rem) * 1.03);
-    --w: min(49%, 600px, 76svh, var(--room), max(0px, (var(--room) - 240px) * 1000));
+    --room: calc((100% - 36.3rem) * 1.03);
+    --w: min(49%, 600px, 76svh, var(--room), max(0px, (var(--room) - 220px) * 1000));
     position: absolute; right: 0;
     width: var(--w); margin-top: calc(var(--w) * -.6587); aspect-ratio: 600 / 430;
 }
@@ -115,9 +116,10 @@ html[data-motion="full"] .pomscene.is-off * { animation-play-state: paused !impo
     /* The bigger moons need a tighter halo, or the scene's edge cuts it flat. */
     .pomscene .halo { transform: scale(.78); transform-box: fill-box; transform-origin: center; }
 }
-/* Small phones: smaller, clear of the headline; the narrowest: below the catalogue line too. */
-@media (max-width: 374px) { .pomscene, .pomtap { width: 148px; } }
-@media (max-width: 359px) { .pomscene, .pomtap { top: 14px; width: 112px; } }
+/* Small phones: smaller and lower, between the end of the catalogue line and
+   the headline, with room for letters half a pixel wider (Linux). */
+@media (max-width: 374px) { .pomscene, .pomtap { top: 6px; width: 140px; } }
+@media (max-width: 359px) { .pomscene, .pomtap { top: 18px; width: 112px; } }
 
 /* Where the planet is behind a door, the door's focus ring would run over
    its bright surface: a band of page colour carries the ring over it. */
