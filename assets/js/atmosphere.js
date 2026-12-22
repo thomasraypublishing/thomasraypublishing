@@ -201,13 +201,15 @@ export function createAtmosphere(canvas, { mobile = false } = {}) {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    // Sizing clears the canvas. A stopped sky has no next frame to refill it.
+    if (!raf) renderer.render(scene, camera);
   }
+  let raf = null;
   resize();
   let rzT;
   window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(resize, 150); });
 
   // ---- render loop --------------------------------------------------------
-  let raf = null;
   let scrollTarget = 0;
   const clock = new THREE.Clock();
 

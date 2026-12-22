@@ -311,7 +311,7 @@ stop it.
   when the craft pass wired them into every public page. A second test
   fails if any page loads a module that is not on the list.
 
-- **`w40.test.js`** — smooth scrolling comes only from a click on an in-page link under full motion: never from a stylesheet, an arrival, Back, Pause or Reduce Motion.
+- **`w40.test.js`** — the page itself scrolls smoothly only after a click on an in-page link under full motion: never from a stylesheet, an arrival, Back, Pause or Reduce Motion.
 
 - **`w41.test.js`** — Trade RC in Chromium and WebKit: no overflow at 320px with doubled text, no dithered portrait after Pause, the typing demo's text stays readable once, and no label on a plain `div` or `span`.
 
@@ -334,9 +334,9 @@ stop it.
   post is in the index, the feed, `sitemap.xml` and `routes.json`, in the
   same order, with its dates and search data in agreement.
 
-- **`w49.test.js`** — the sky's clock never goes back, a page restored by Back reads the stored motion choice, and card tilt returns after Play.
+- **`w49.test.js`** — the sky's clock never goes back, a paused sky is redrawn after a resize, a page restored by Back reads the stored motion choice (or keeps its own when the browser stores nothing), and card tilt returns after Play.
 
-- **`w55.test.js`** — in Chromium and WebKit: nothing loops on a page whose scripts failed to load, and every page that loops shows its Pause button. Every looping rule in a stylesheet must wait for `data-motion-control`.
+- **`w55.test.js`** — in Chromium and WebKit: nothing loops on a page whose scripts failed to load, and every page that loops shows its Pause button. A loop is frozen on its first frame until then, so nothing jumps when it starts. Every looping rule in a stylesheet must end with `animation-play-state: var(--loops, paused)`.
 
 - **`craft.test.js`** — in Chromium and WebKit: scroll reveals settle and
   clean up after themselves, press and hover feedback really moves, the paw

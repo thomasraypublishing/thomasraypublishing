@@ -187,6 +187,8 @@ function initChallenge() {
     if (on) b.removeAttribute('aria-disabled');
     else b.setAttribute('aria-disabled', 'true');
   });
+  // Firefox can bring back a stone's last state on reload.
+  bricks.forEach((b) => { b.disabled = true; });
   const clearLit = () => bricks.forEach((b) => b.classList.remove('lit'));
 
   const light = async (brick, ms, mine) => {

@@ -118,9 +118,9 @@ html[data-motion="full"] .skip-link {
   background-size: 340px 340px;
 }
 /* the drift is opt-in with the rest of the site's motion */
-html[data-motion="full"]:where([data-motion-control]) .starlayer.s1 { animation: drift-a 160s linear infinite; }
-html[data-motion="full"]:where([data-motion-control]) .starlayer.s2 { animation: drift-b 240s linear infinite; }
-html[data-motion="full"]:where([data-motion-control]) .starlayer.s3 { animation: drift-c 320s linear infinite; }
+html[data-motion="full"] .starlayer.s1 { animation: drift-a 160s linear infinite; animation-play-state: var(--loops, paused); }
+html[data-motion="full"] .starlayer.s2 { animation: drift-b 240s linear infinite; animation-play-state: var(--loops, paused); }
+html[data-motion="full"] .starlayer.s3 { animation: drift-c 320s linear infinite; animation-play-state: var(--loops, paused); }
 @keyframes drift-a { to { background-position: -190px 190px; } }
 @keyframes drift-b { to { background-position: 260px -260px; } }
 @keyframes drift-c { to { background-position: -340px -340px; } }
@@ -144,7 +144,7 @@ main, header.mast, footer.foot { position: relative; z-index: 1; }
   opacity: 0.15;
   filter: saturate(1.15) brightness(0.85);
 }
-html[data-motion="full"]:where([data-motion-control]) .cosmos .webb-glow { animation: webb-drift 140s ease-in-out infinite alternate; }
+html[data-motion="full"] .cosmos .webb-glow { animation: webb-drift 140s ease-in-out infinite alternate; animation-play-state: var(--loops, paused); }
 @keyframes webb-drift {
   from { transform: translate3d(-1.6%, -1%, 0) scale(1); }
   to { transform: translate3d(1.6%, 1.2%, 0) scale(1.07); }

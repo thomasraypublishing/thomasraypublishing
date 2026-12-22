@@ -63,9 +63,10 @@ document.addEventListener('click', (event) => {
 window.addEventListener('click', (event) => {
     const root = document.documentElement;
     const anchor = plainLink(event);
-    if (!anchor || !anchor.hash || root.dataset.motion !== 'full') return;
+    if (!anchor || !anchor.href.includes('#') || root.dataset.motion !== 'full') return;
     if (anchor.href.split('#')[0] !== window.location.href.split('#')[0]) return;
-    if (!document.getElementById(anchor.hash.slice(1))) return;
+    // A bare "#" (the home page's logo) is the top of the page.
+    if (anchor.hash && !document.getElementById(anchor.hash.slice(1))) return;
     root.style.scrollBehavior = 'smooth';
     // Two frames: the jump starts in the first one's layout.
     requestAnimationFrame(() => requestAnimationFrame(() => root.style.removeProperty('scroll-behavior')));

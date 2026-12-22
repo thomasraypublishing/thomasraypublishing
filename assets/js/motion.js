@@ -4,8 +4,8 @@
    paw-head.js, before first paint, and kept up to date here. So the settled
    page is what you get with no JavaScript, under ?static=1 (the CI render),
    under Reduce Motion, and when the visitor has paused motion on the site.
-   Stylesheets key their animations off the attribute, and looping ones also
-   wait for the Pause button (data-motion-control, quiet.js); scripts read
+   Stylesheets key their animations off the attribute, and looping ones stay
+   frozen until the Pause button works (--loops, quiet.js); scripts read
    isStatic() at use time, so a live preference change takes effect without
    a reload and onMotionChange() lets running systems settle themselves.
 
@@ -21,6 +21,7 @@ const params = new URLSearchParams(window.location.search);
 const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 const staticParam = params.has('static');
 const listeners = new Set();
+let remembers = true; // false once the browser has refused to store the choice
 
 function readPaused() {
   try { return window.localStorage.getItem(STORAGE_KEY) === 'paused'; } catch { return false; }
@@ -29,7 +30,7 @@ function writePaused(on) {
   try {
     if (on) window.localStorage.setItem(STORAGE_KEY, 'paused');
     else window.localStorage.removeItem(STORAGE_KEY);
-  } catch { /* private mode: the choice lasts for this page only */ }
+  } catch { remembers = false; /* the choice lasts for this page only */ }
 }
 
 let paused = readPaused();
@@ -110,7 +111,8 @@ window.addEventListener('storage', (e) => {
 // Compared with `applied`, not the attribute: paw-head.js may rewrite that first.
 window.addEventListener('pageshow', (e) => {
   if (!e.persisted) return;
-  paused = readPaused();
+  if (remembers) paused = readPaused();
+  document.documentElement.dataset.motion = motionState();
   if (`${motionState()} ${paused}` !== applied) apply();
 });
 
