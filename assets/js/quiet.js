@@ -5,6 +5,10 @@
    is remembered and applies to every page. The button stays hidden when
    the OS or ?static=1 has already stilled the page: there is nothing to
    pause. Without JavaScript nothing moves, so the button never shows.
+   Every looping rule in the stylesheets starts frozen on its first frame
+   (animation-play-state: var(--loops, paused)) and runs once the button
+   works: if this script never arrives, nothing loops that a visitor could
+   not stop, and when it does nothing jumps.
    ======================================================================== */
 
 import { canPause, isPaused, setPaused, onMotionChange } from './motion.js';
@@ -40,4 +44,5 @@ export function initQuietControl() {
 
   onMotionChange(render);
   render();
+  document.documentElement.style.setProperty('--loops', 'running');
 }

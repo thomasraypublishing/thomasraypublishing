@@ -201,20 +201,23 @@ export function createAtmosphere(canvas, { mobile = false } = {}) {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    // Sizing clears the canvas. A stopped sky has no next frame to refill it.
+    if (!raf) renderer.render(scene, camera);
   }
+  let raf = null;
   resize();
   let rzT;
   window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(resize, 150); });
 
   // ---- render loop --------------------------------------------------------
-  let raf = null;
   let scrollTarget = 0;
   const clock = new THREE.Clock();
 
   function frame() {
     raf = requestAnimationFrame(frame);
     const u = uniforms;
-    u.uTime.value = clock.getElapsedTime();
+    // Accumulated, so a stop and restart carries on; a late frame adds 0.1 s.
+    u.uTime.value += Math.min(clock.getDelta(), 0.1);
 
     u.uSpeed.value    += (target.speed    - u.uSpeed.value)    * LERP;
     u.uScale.value    += (target.scale    - u.uScale.value)    * LERP;

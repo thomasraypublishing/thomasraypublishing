@@ -52,7 +52,6 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-padding-top: calc(var(--mast-h) + 16px); background: var(--bg); }
-html[data-motion="full"] { scroll-behavior: smooth; }
 
 body {
   margin: 0;
@@ -583,13 +582,12 @@ html[data-motion="full"] .stepper.is-live .fig.is-active { transition: opacity 1
 @keyframes route-march { to { stroke-dashoffset: -24; } }
 @keyframes ring-pulse { from { transform: scale(0.55); opacity: 0.85; } to { transform: scale(1.7); opacity: 0; } }
 @keyframes scan-sweep { from { top: 8%; } to { top: 86%; } }
-html[data-motion="full"] .route-line { animation: route-march 1.6s linear infinite; }
-html[data-motion="full"] .node-now-ring { animation: ring-pulse 2.4s linear infinite; }
-html[data-motion="full"] .scan-line { animation: scan-sweep 2.8s linear infinite alternate; }
+html[data-motion="full"] .route-line { animation: route-march 1.6s linear infinite; animation-play-state: var(--loops, paused); }
+html[data-motion="full"] .node-now-ring { animation: ring-pulse 2.4s linear infinite; animation-play-state: var(--loops, paused); }
+html[data-motion="full"] .scan-line { animation: scan-sweep 2.8s linear infinite alternate; animation-play-state: var(--loops, paused); }
 html[data-motion="full"] .btn, html[data-motion="full"] .motion-toggle { transition: background-color var(--motion-fast) linear, color var(--motion-fast) linear, border-color var(--motion-fast) linear; }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 

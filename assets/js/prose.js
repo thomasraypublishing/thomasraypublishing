@@ -5,7 +5,7 @@
    instant transitions when gsap is absent.
    ======================================================================== */
 
-import { isStatic } from './motion.js'; // sets html[data-motion]; smooth scrolling keys off it
+import { isStatic } from './motion.js'; // keeps html[data-motion] up to date
 import { initNav } from './nav.js';
 
 initNav({ motion: () => !isStatic() });
