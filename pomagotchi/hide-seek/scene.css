@@ -80,8 +80,8 @@
 .hs-spot[data-spot="couch"] .hs-tag { bottom: 9%; }
 .hs-cross { display: none !important; width: 0.72em !important; height: 0.72em !important; margin-right: 0.35em; }
 
-/* Tail: a round puff ball, tucked behind the piece until the first clue and
-   never wholly clear of it. Each piece has its own place for it, so a tail
+/* Tail: a round puff ball, tucked behind the piece until the first clue. Then
+   half to three quarters of it shows (a test measures it). Each piece has its own place for it, so a tail
    can never be read as belonging to a neighbour: beside the shelf, under the
    curtain's hem, over the couch's back, by the tablecloth, beside the pot. */
 .hs-tail {
@@ -89,11 +89,11 @@
   opacity: 0; transform: translate(var(--hx, 0), var(--hy, 0));
   filter: drop-shadow(0 0 1.5px rgba(255, 240, 250, 0.95)) drop-shadow(0 0 4px rgba(255, 240, 250, 0.5));
 }
-.hs-spot[data-spot="bookshelf"] { --tx: 84%; --ty: 6%; --hx: -70%; }
-.hs-spot[data-spot="curtain"] { --tx: 62%; --ty: -13%; --hy: -60%; }
-.hs-spot[data-spot="couch"] { --tx: 52.5%; --ty: 88%; --hy: 80%; }
-.hs-spot[data-spot="table"] { --tx: calc(var(--pom) * -0.25); --ty: 12%; --hx: 70%; }
-.hs-spot[data-spot="plant"] { --tx: calc(var(--pom) * -0.17); --ty: 3%; --hx: 70%; }
+.hs-spot[data-spot="bookshelf"] { --tx: calc(100% - var(--pom) * 0.175); --ty: 6%; --hx: -70%; }
+.hs-spot[data-spot="curtain"] { --tx: 62%; --ty: calc(var(--pom) * -0.18); --hy: -60%; }
+.hs-spot[data-spot="couch"] { --tx: 52.5%; --ty: calc(100% - var(--pom) * 0.2); --hy: 80%; }
+.hs-spot[data-spot="table"] { --tx: calc(var(--pom) * -0.18); --ty: 12%; --hx: 70%; }
+.hs-spot[data-spot="plant"] { --tx: calc(var(--pom) * -0.165); --ty: 3%; --hx: 70%; }
 .hs-spot[data-tail] .hs-tail { opacity: 1; transform: none; }
 /* A clue is what people tap, and it hangs out over its neighbours. */
 .hs-spot[data-tail] { z-index: 5; }
@@ -171,9 +171,9 @@
   .hs-p1 { --pw: 8.500cqw; left: 56%; top: 17%; } .hs-p2 { --pw: 7cqw; left: 68%; right: auto; top: 23%; }
   .hs-spot[data-spot="bookshelf"] { --w: 17cqw; --x: 4%; --b: 27%; --tag-most: 3.2cqw; }
   .hs-spot[data-spot="curtain"] { --w: 22cqw; --x: 24.5%; --b: 29.5%; --tx: 6%; }
-  .hs-spot[data-spot="couch"] { --w: 29cqw; --x: 52%; --b: 21%; --tx: 17%; --z: 3; }
+  .hs-spot[data-spot="couch"] { --w: 29cqw; --x: 52%; --b: 21%; --tx: 17%; --ty: calc(100% - var(--pom) * 0.22); --z: 3; }
   .hs-spot[data-spot="table"] { --w: 21cqw; --x: 31%; --b: 4%; }
-  .hs-spot[data-spot="plant"] { --w: 12.500cqw; --x: 84%; --b: 23%; }
+  .hs-spot[data-spot="plant"] { --w: 12.500cqw; --x: 84%; --b: 23%; --tx: calc(var(--pom) * -0.085); }
 }
 
 /* ---------- movement ---------- */
@@ -187,7 +187,7 @@ html[data-motion="full"] .hs-spot[data-bark] .hs-bark { animation: hs-bark 0.5s 
 html[data-motion="full"] .hs-spot[data-rustle]:not([data-found], [data-peek]) .hs-art { animation: hs-rustle 0.16s ease-in-out infinite alternate; animation-play-state: var(--loops, paused); }
 html[data-motion="full"] .hs-spot[data-found] .hs-pom-img { animation: hs-jump 0.5s ease-out 0.15s 2 alternate; }
 html[data-motion="full"] .hs-spot:is([data-found], [data-peek]) :is(.hs-tail svg, .hs-bark) { animation: none; }
-@keyframes hs-wag { from { transform: rotate(-9deg); } to { transform: rotate(13deg); } }
+@keyframes hs-wag { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
 @keyframes hs-bark { from { transform: scale(1); } to { transform: scale(1.160); } }
 @keyframes hs-rustle { from { transform: translateX(-0.35cqw) rotate(-0.8deg); } to { transform: translateX(0.35cqw) rotate(0.8deg); } }
 @keyframes hs-jump { from { transform: none; } to { transform: translateY(-14%); } }

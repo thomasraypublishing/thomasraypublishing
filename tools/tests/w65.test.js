@@ -1007,6 +1007,56 @@ describe('W65 page (Playwright)', () => {
     });
   }
 
+  // Sean, 2026-12-21: half to three quarters of the puff ball shows, no more.
+  // Counted in pixels: the tail as a plain magenta ball, with and without the
+  // furniture and names in front of it.
+  for (const [name, get] of [['Chromium', () => browser], ['WebKit', () => safari]]) {
+    it(`${name}: half to three quarters of her tail shows at every spot`, async (t) => {
+      const lab = await get().newPage();
+      t.after(() => lab.close());
+      const magenta = async (png) => lab.evaluate(async (b64) => {
+        const img = new Image();
+        img.src = `data:image/png;base64,${b64}`;
+        await img.decode();
+        const canvas = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height });
+        const paper = canvas.getContext('2d');
+        paper.drawImage(img, 0, 0);
+        const { data } = paper.getImageData(0, 0, img.width, img.height);
+        let n = 0;
+        // Magenta in the furniture's soft shadow is darker, and still seen.
+        for (let i = 0; i < data.length; i += 4) {
+          const least = Math.min(data[i], data[i + 2]);
+          if (least > 100 && data[i + 1] < 0.25 * least) n += 1;
+        }
+        return n;
+      }, png.toString('base64'));
+
+      await Promise.all([[320, 800], [375, 812], [844, 390], [1280, 900]].map(async ([width, height]) => {
+        const { page } = await open(t, { viewport: { width, height }, reducedMotion: 'reduce', engine: get() });
+        await play(page);
+        await settle(page);
+        await page.addStyleTag({ content: `
+          .hs-tail svg { visibility: hidden; }
+          .hs-room .hs-tail { background: #f0f; filter: none; }
+          .hs-room.bare :is(.hs-art, .hs-tag) { visibility: hidden; }` });
+        const shares = {};
+        for (const id of ['bookshelf', 'curtain', 'couch', 'table', 'plant']) {
+          const seen = [];
+          for (const bare of [false, true]) {
+            await page.evaluate(([which, all]) => {
+              document.querySelector('.hs-room').classList.toggle('bare', all);
+              for (const el of document.querySelectorAll('.hs-spot')) el.toggleAttribute('data-tail', el.dataset.spot === which);
+            }, [id, bare]);
+            seen.push(await magenta(await page.locator('.hs-room').screenshot()));
+          }
+          shares[id] = Math.round((100 * seen[0]) / seen[1]);
+        }
+        const off = Object.entries(shares).filter(([, share]) => !(share >= 50 && share <= 75));
+        assert.deepEqual(off, [], `${width}px: ${JSON.stringify(shares)}`);
+      }));
+    });
+  }
+
   it('a click on the far edge of her tail finds her', async (t) => {
     const { page } = await open(t, { viewport: { width: 375, height: 812 }, reducedMotion: 'reduce' });
     await play(page);
