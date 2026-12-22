@@ -7,6 +7,10 @@
 /* The header's own width, in rem, decides whether there is room for her. */
 .hero--landing { container-type: inline-size; }
 .hero--landing > .wrap { position: relative; }
+/* The introduction's measure: 52 zeros as macOS and iOS draw them. In ch it is
+   6% wider wherever a system rounds the zero up to a whole pixel, as Linux
+   does, and the paragraph would run in under the picture. */
+.hero--landing p.lede { max-width: 30.0625em; }
 
 /* Behind the header's text and doors (the header is its own stacking
    context). On a desktop window it stands where it falls in the flow, just

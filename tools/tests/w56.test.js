@@ -311,6 +311,19 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
         assert.deepEqual(bad, {});
       });
 
+      // Linux draws the zero 11px wide, not 10.4: a measure in ch ran in under the picture there.
+      it('layout: the introduction is as wide whatever letters it is drawn in', async () => {
+        await home('?static=1', { viewport: size(1024) }, async (page) => {
+          await page.evaluate(() => document.fonts.ready);
+          const widths = await page.locator('.hero--landing .lede').evaluate((p) => ['', 'monospace', 'serif'].map((family) => {
+            p.style.fontFamily = family;
+            return p.getBoundingClientRect().width;
+          }));
+          assert.ok(Math.abs(widths[0] - 541.125) < 0.1, `it is ${widths[0]}px wide`);
+          assert.deepEqual(widths, [widths[0], widths[0], widths[0]]);
+        });
+      });
+
       // Linux draws each letter up to half a pixel wider: the glow touched the
       // headline there, and the button the catalogue line. On Linux itself the
       // real letters are measured.

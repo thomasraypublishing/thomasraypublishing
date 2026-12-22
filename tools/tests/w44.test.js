@@ -272,26 +272,32 @@ describe('W44: Pause, keyboard focus, labels, first paint', () => {
       it(name, async () => {
         const own = await launcher();
         try {
-          const read = async (page, selector) => {
-            await page.waitForFunction(
-              (s) => document.querySelector(s).getAnimations().every((a) => a.playState !== 'running'),
-              selector,
-              { polling: 100, timeout: PATIENCE },
-            );
-            return page.evaluate(([s, keys]) => {
-              const computed = getComputedStyle(document.querySelector(s));
-              return Object.fromEntries(keys.map((k) => [k, computed.getPropertyValue(k)]));
-            }, [selector, Object.keys(selector === '#demo-start' ? expected.button.rest : expected.stone.rest)]);
+          // Read once the pointer is noticed, no fade is running, and two looks in a row agree.
+          // A slow computer may notice the pointer late and only then start the fade, and WebKit
+          // may call a fade over just before it shows the last of it.
+          const read = async (page, selector, over, down) => {
+            const settled = await page.waitForFunction(([s, keys, hover, active]) => {
+              const control = document.querySelector(s);
+              const ready = control.matches(':hover') === hover && control.matches(':active') === active
+                && control.getAnimations().every((a) => a.playState !== 'running');
+              const computed = getComputedStyle(control);
+              const now = ready ? Object.fromEntries(keys.map((k) => [k, computed.getPropertyValue(k)])) : null;
+              const agree = now && JSON.stringify(now) === window.__look;
+              window.__look = agree ? null : now && JSON.stringify(now);
+              return agree ? now : null;
+            }, [selector, Object.keys(selector === '#demo-start' ? expected.button.rest : expected.stone.rest), over, down],
+            { polling: 100, timeout: PATIENCE });
+            return settled.jsonValue();
           };
           const look = async (page, selector) => {
             await page.locator(selector).evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
             await page.mouse.move(0, 0);
-            const rest = await read(page, selector);
+            const rest = await read(page, selector, false, false);
             const box = await page.locator(selector).boundingBox();
             await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-            const hover = await read(page, selector);
+            const hover = await read(page, selector, true, false);
             await page.mouse.down();
-            const press = await read(page, selector);
+            const press = await read(page, selector, true, true);
             await page.mouse.up();
             return { rest, hover, press };
           };
