@@ -237,6 +237,19 @@ describe('W40: in-page links glide on a click, and only then', () => {
       });
     }
 
+    // The WebKit glide above takes one position on the way as proof, so a jump there must pass through none.
+    it('?static=1 in WebKit: play/index.html #stickers', async () => {
+      const safari = await webkit.launch();
+      try {
+        await using(await open('play/index.html?static=1', { from: safari, sky: false }), async (page) => {
+          assertJumped(await clickLink(page, '#stickers'), 'WebKit');
+          await assertClear(page, '#stickers', 'WebKit');
+        });
+      } finally {
+        await safari.close();
+      }
+    });
+
     it('no JavaScript: play/index.html #books jumps', async () => {
       const { context, page } = await newPage(browser, site.url, { viewport: WIDE, javaScriptEnabled: false });
       try {
