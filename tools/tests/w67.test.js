@@ -1031,7 +1031,8 @@ describe('W67 page (Playwright)', () => {
       }
       await until(page, OVER);
       await check('ended');
-      if (scale === 1) { // letters are up to this much wider on some computers
+      // Linux draws each letter up to half a pixel wider. On Linux itself 'ended' has measured the real ones.
+      if (scale === 1 && process.platform !== 'linux') {
         const wider = await page.addStyleTag({ content: '.agf-end * { letter-spacing: 0.5px !important; }' });
         await check('ended, in wider letters');
         await wider.evaluate((el) => el.remove());

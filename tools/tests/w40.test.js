@@ -130,9 +130,9 @@ describe('W40: in-page links glide on a click, and only then', () => {
   const link = (page, hash) => page.locator(`a[href="${hash}"]:not(.skip-link)`).filter({ visible: true }).first();
   const clickLink = (page, hash) => follow(page, () => link(page, hash).click());
 
-  const assertGlided = (move, label) => {
+  const assertGlided = (move, label, positions = 2) => {
     assert.ok(Math.abs(move.to - move.from) > 100, `${label}: the page did not move (${move.from} to ${move.to})`);
-    assert.ok(move.between.length >= 2, `${label}: expected a glide from ${move.from} to ${move.to}, saw only [${move.between}] between`);
+    assert.ok(move.between.length >= positions, `${label}: expected a glide from ${move.from} to ${move.to}, saw only [${move.between}] between`);
   };
   const assertJumped = (move, label) => {
     assert.ok(Math.abs(move.to - move.from) > 100, `${label}: the page did not move (${move.from} to ${move.to})`);
@@ -187,14 +187,16 @@ describe('W40: in-page links glide on a click, and only then', () => {
     it('play/index.html #stickers in WebKit', async () => {
       const safari = await webkit.launch();
       try {
-        // WebKit glides for about 0.2 s. Where a frame takes longer than 50 ms there
-        // may be too few of them to tell a glide from a jump: look again, three times at most.
+        // WebKit glides for about 0.2 s. Where a frame takes longer than 50 ms there may be
+        // too few of them to see two positions on the way. A jump passes through none
+        // (assertJumped), so one is proof there; with none, look again, five times at most.
         for (let look = 1, clear = false; !clear; look += 1) {
           await using(await open('play/index.html', { from: safari, sky: false }), async (page) => {
             const move = await clickLink(page, '#stickers');
-            clear = move.between.length >= 2 || move.slowest < 50 || look === 3;
+            const slow = move.slowest >= 50;
+            clear = move.between.length >= 1 || !slow || look === 5;
             if (!clear) return;
-            assertGlided(move, `WebKit (slowest frame ${Math.round(move.slowest)} ms)`);
+            assertGlided(move, `WebKit (slowest frame ${Math.round(move.slowest)} ms)`, slow ? 1 : 2);
             await assertClear(page, '#stickers', 'WebKit');
             assert.equal(await inline(page), '');
           });
