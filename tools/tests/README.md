@@ -258,7 +258,7 @@ stop it.
   then watches 1.5 s more for a second round, so a slow runner cannot
   fail it.
 
-- **`w56.test.js`** — the Pomeranian on her planet in the home page's header, in Chromium and WebKit: a silent picture with one button beside it, clear of the headline, introduction and doors at every width and text size, the pointed-at door's moon, still under every still state. The button is pressed by finger, mouse and keyboard at real places on the screen; each trick must leave everything exactly as it was, stop at once on Pause or off screen, and move nothing where motion is off.
+- **`w56.test.js`** — the Pomeranian on her planet in the home page's header, in Chromium and WebKit: a silent picture with one button beside it, clear of the headline, introduction and doors at every width and text size, the pointed-at door's moon, still under every still state. The button is pressed by finger, mouse and keyboard at real places on the screen. A press plays one of three motions at random, so a test names the one it needs (`wants`) and the page's next two random numbers are chosen to match; one test leaves chance alone and presses 480 times. Each motion must leave everything exactly as it was, stop at once on Pause or off screen, and move nothing where motion is off. The planet's day and night colours are read from screenshots, with the visitor's clock set by the test.
 
 - **`links.test.js`** — every internal `href`/`src`/`srcset` on every
   route in `routes.json` resolves to a file git tracks, in the same upper

@@ -220,7 +220,7 @@ if (pom) {
     if (busy) return;
     const mine = {};
     const [trick, key] = pick();
-    busy = mine; gaze = null; lit = null;
+    busy = mine; gaze = null;
     said.textContent = WORDS[trick];
     try {
       if (isStatic() || scene.classList.contains('is-off')) { STILLS[trick](key); show(); await wait(1800); } else await TRICKS[trick](key);

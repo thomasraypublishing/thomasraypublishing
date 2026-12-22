@@ -235,6 +235,14 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
     assert.ok(bytes < 13 * 1024, `${bytes} bytes added`);
   });
 
+  it('the picture, its styles and its script are asked for by one number, so a saved old copy is never mixed with a new one', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const numbers = [...html.matchAll(/home-pom\.(?:css|js)\?v=(\d+)"/g)].map((m) => m[1]);
+    assert.equal(html.match(/home-pom\./g).length, 2 + (html.match(/colours in home-pom\.css/g) || []).length);
+    assert.equal(numbers.length, 2);
+    assert.equal(numbers[0], numbers[1]);
+  });
+
   for (const [engine, open] of [['Chromium', () => launch()], ['WebKit', () => webkit.launch()]]) {
     describe(engine, () => {
       let browser;
@@ -249,6 +257,17 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
           if (init) await page.addInitScript(init);
           await page.goto(`${site.url}/index.html${query}`, { waitUntil: 'load' });
           assert.equal(await page.locator('.hero--landing .pomscene .pom').count(), 1, 'the scene is not in the header');
+          // Now and then the page still settles by half a pixel just after it has loaded.
+          await page.evaluate(async () => {
+            await document.fonts.ready;
+            const top = () => document.querySelector('.pomscene .planet').getBoundingClientRect().top;
+            for (let same = 0, was = top(); same < 10;) {
+              await new Promise(requestAnimationFrame);
+              const now = top();
+              same = now === was ? same + 1 : 0;
+              was = now;
+            }
+          });
           await run(page);
           assert.deepEqual(errors, [], `page/console error(s):\n  ${errors.join('\n  ')}`);
         } finally {
@@ -567,14 +586,18 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
         for (const [hour, sky] of [[0, NIGHT], [6, NIGHT], [7, DAY], [12, DAY], [18, DAY], [19, NIGHT], [23, NIGHT]]) {
           await home('?static=1', { init: `window.__hour = ${hour};` }, async (page) => assert.deepEqual(await painted(page), sky, `${hour} o'clock`));
         }
-        // On a phone, with motion; and a page left open changes when it is looked at again.
-        await home('', { viewport: size(390), init: 'window.__hour = 12;' }, async (page) => {
-          assert.deepEqual((await painted(page))[0], 'sunset');
-          await page.evaluate(() => { window.__hour = 20; document.dispatchEvent(new Event('visibilitychange')); });
-          assert.deepEqual((await painted(page))[0], 'violet', 'looked at again in the evening');
-          await page.evaluate(() => { window.__hour = 9; window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
-          assert.deepEqual((await painted(page))[0], 'sunset', 'shown again from memory in the morning');
-        });
+        // With motion, a page left open changes whole when it is looked at again.
+        for (const width of [1280, 390]) {
+          await home('', { viewport: size(width), init: 'window.__hour = 12;' }, async (page) => {
+            const whole = width > 900 ? 2 : 1; // on a phone a flower is too small to read
+            const now = async () => (await painted(page)).slice(0, whole);
+            assert.deepEqual(await now(), DAY.slice(0, whole));
+            await page.evaluate(() => { window.__hour = 20; document.dispatchEvent(new Event('visibilitychange')); });
+            assert.deepEqual(await now(), NIGHT.slice(0, whole), `${width}: looked at again in the evening`);
+            await page.evaluate(() => { window.__hour = 9; window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
+            assert.deepEqual(await now(), DAY.slice(0, whole), `${width}: shown again from memory in the morning`);
+          });
+        }
       });
 
       it('pressed from the keyboard while she is off screen, nothing moves out of sight', async () => {
@@ -741,7 +764,7 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
         });
       });
 
-      it('under a mouse her head follows it, a trick included; moving off puts her back', async () => {
+      it('under a mouse her head follows it, and again after a trick; moving off puts her back', async () => {
         await home('', {}, async (page) => {
           const rest = await everything(page);
           const [x, y] = await spotOf(page, 'social');
