@@ -58,14 +58,15 @@ export function openFeed({ card, isStatic, onMotionChange }) {
   let saidAt = -HOLD;
   let waiting = '';
 
+  const scene = openScene(stage);
+  const game = createGame({ view: scene.view(), still: isStatic() });
+  // Only now, so that a fault above leaves the card as it was.
   poster.hidden = true;
   intro.hidden = true;
   card.dataset.open = '';
   stage.setAttribute('role', 'img');
   stage.setAttribute('aria-label', poster.querySelector('img').alt);
   panel.append(row);
-  const scene = openScene(stage);
-  const game = createGame({ view: scene.view(), still: isStatic() });
 
   /* ---------- what is said ---------- */
 

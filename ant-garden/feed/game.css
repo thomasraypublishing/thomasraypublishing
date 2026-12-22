@@ -42,16 +42,10 @@
 .agf-stage[data-ready] { cursor: pointer; }
 .agf-stage svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 
-/* the same room for a game and for its ending, so nothing below moves */
-.agf[data-open] .agf-panel { min-height: 8.5rem; }
 .agf-line { min-height: 1.65em; }
 .agf-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 18px; margin-top: 12px; }
 .agf-hint { color: var(--ink-2); }
-.agf-drop[aria-disabled="true"] { background: transparent; border-color: var(--rule); color: var(--ink-2); box-shadow: none; transform: none; cursor: default; }
+html .agf .agf-drop[aria-disabled="true"] { background: transparent; border-color: var(--rule); color: var(--ink-2); box-shadow: none; transform: none; cursor: default; }
 .agf-end { display: grid; justify-items: center; gap: 6px; }
 .agf-end h3 { font-size: 1.5rem; }
-@media (max-width: 560px) { .agf[data-open] .agf-panel { min-height: 8.75rem; } }
-@media (max-width: 374.98px) { /* a line can take two rows, and so do the last buttons */
-  .agf[data-open] .agf-panel { min-height: 12.75rem; }
-  .agf-line { min-height: 3.3em; }
-}
+@media (max-width: 374.98px) { .agf-line { min-height: 3.3em; } } /* a line can take two rows */

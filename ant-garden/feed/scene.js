@@ -99,13 +99,14 @@ export function openScene(stage) {
         const group = node('g', surface);
         const load = node('use', group); // behind the jaws
         put(load, 'transform', `translate(${HELD})`);
+        put(load, 'href', '#agf-seed-held');
         ants.set(ant.id, { group, load, body: node('use', group) });
       }
       const { group, load, body } = ants.get(ant.id);
       const { x, y, lean } = place(ant.side, ant.s);
       put(group, 'transform', at(x, y, lean, width(ant)));
       put(body, 'href', `#agf-${pose(ant, state)}`);
-      put(load, 'href', ant.job === 'carry' ? '#agf-seed-held' : '#');
+      put(load, 'visibility', ant.job === 'carry' ? 'visible' : 'hidden');
       if (ant.job === 'lift') lifting.set(ant.seed.id, { up: lifted(ant), x: x + HELD[0] * SCALE * ant.face, y: y + HELD[1] * SCALE });
     }
     for (const seed of state.seeds) {

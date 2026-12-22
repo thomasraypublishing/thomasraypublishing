@@ -227,16 +227,89 @@ describe('W67 logic (no browser)', () => {
     }
   });
 
-  it('ants go up one at a time', () => {
-    for (let seed = 1; seed <= 25; seed += 1) {
-      const game = L.createGame({ view: WIDE, random: seeded(seed) });
-      for (const x of [240, 300, 600]) game.drop(x);
-      for (let i = 0; i < 60 * 40; i += 1) {
-        game.tick(1 / 60);
-        const up = game.state.ants.filter((a) => a.job === 'return' && a.s > 0);
-        assert.ok(up.length <= 1, `random ${seed}: ${up.length} at once`);
+  /** Every way of dropping three seeds that puts ants under strain. */
+  const RUSHES = [[240, 300, 600], [560, 600, 630], [340, 345, 390], [470, 500, 530], [undefined, undefined, undefined]];
+  /** Where each ant is, for those the picture shows: it ends at y = 112. */
+  const onShow = (game) => new Map(game.state.ants.map((a) => [a.id, { ...L.place(a.side, a.s), side: a.side, job: a.job, s: a.s }]).filter(([, p]) => p.y < 118));
+
+  it('no ant appears from nowhere: on show, each moves only a step at a time', () => {
+    for (let seed = 1; seed <= 12; seed += 1) {
+      for (const view of [WIDE, PHONE]) {
+        for (const drops of RUSHES) {
+          const game = L.createGame({ view, random: seeded(seed) });
+          let was = new Map();
+          for (let i = 0; i < 60 * 25; i += 1) {
+            if (i % 40 === 20 && i < 120) game.drop(drops[Math.floor(i / 40)]);
+            game.tick(1 / 60);
+            const now = onShow(game);
+            for (const [id, p] of now) {
+              const before = was.get(id);
+              if (!i) continue;
+              if (!before) assert.ok(p.y > 112, `random ${seed}: ant ${id} appeared at ${p.x.toFixed(0)}, ${p.y.toFixed(0)}`);
+              else assert.ok(Math.hypot(p.x - before.x, p.y - before.y) < 2.5, `random ${seed}: ant ${id} jumped to ${p.x.toFixed(0)}, ${p.y.toFixed(0)}`);
+            }
+            was = now;
+          }
+        }
       }
     }
+  });
+
+  it('ants on their way up keep a body apart, so two are never drawn as one blur', () => {
+    // Two that meet head on, where the way from the right doubles back, only pass each other.
+    const heading = (side, s) => {
+      const [a, b] = [L.place(side, s), L.place(side, s - 1)];
+      return [b.x - a.x, b.y - a.y];
+    };
+    for (let seed = 1; seed <= 12; seed += 1) {
+      for (const view of [WIDE, PHONE]) {
+        for (const drops of RUSHES) {
+          const game = L.createGame({ view, random: seeded(seed) });
+          for (let i = 0; i < 60 * 25; i += 1) {
+            if (i % 20 === 10 && i < 60) game.drop(drops[Math.floor(i / 20)]);
+            game.tick(1 / 60);
+            const up = [...onShow(game).values()].filter((p) => ['fetch', 'return'].includes(p.job) && p.s > 0);
+            for (const [a, one] of up.entries()) {
+              for (const two of up.slice(a + 1)) {
+                const [[ax, ay], [bx, by]] = [heading(one.side, one.s), heading(two.side, two.s)];
+                if (ax * bx + ay * by <= 0) continue;
+                assert.ok(Math.hypot(one.x - two.x, one.y - two.y) > 20, `random ${seed}: two at ${one.x.toFixed(0)}, ${one.y.toFixed(0)}`);
+              }
+            }
+          }
+        }
+      }
+    }
+  });
+
+  it('with motion off no picture shows two ants in one place', () => {
+    for (let seed = 1; seed <= 12; seed += 1) {
+      for (const view of [WIDE, PHONE]) {
+        for (const x of [240, 340, 390, 470, 600]) {
+          const game = L.createGame({ view, still: true, random: seeded(seed) });
+          while (game.state.phase === 'playing') {
+            if (game.state.home === 3 - game.state.left) game.drop(x);
+            if (!game.tick(1 / 60).some((e) => e.type !== 'land')) continue;
+            const shown = [...onShow(game).values()];
+            for (const [a, one] of shown.entries()) {
+              for (const two of shown.slice(a + 1)) assert.ok(Math.hypot(one.x - two.x, one.y - two.y) > 6, `random ${seed}, seed at ${x}: two at ${one.x.toFixed(0)}, ${one.y.toFixed(0)}`);
+            }
+          }
+        }
+      }
+    }
+  });
+
+  it('an ant at the door when motion is turned off still goes on down', () => {
+    const game = L.createGame({ view: WIDE, random: seeded(2) });
+    game.drop(300);
+    const nearly = () => game.state.ants.find((a) => a.job === 'carry' && L.place(a.side, a.s).y > 26.3 && L.place(a.side, a.s).y < 27);
+    for (let i = 0; i < 60 * 30 && !nearly(); i += 1) game.tick(1 / 120);
+    const ant = nearly();
+    assert.ok(ant, 'no ant came to the door');
+    game.setStill(true);
+    for (let i = 0; i < 60 * 8; i += 1) game.tick(1 / 60);
+    assert.equal(ant.job, 'below', `it is still in the tunnel, going ${ant.pace.toFixed(2)} a second`);
   });
 
   it('a turning ant narrows and widens, and a lifted seed rises, both without leaving their range', () => {
@@ -377,7 +450,7 @@ describe('W67 page (Playwright)', () => {
   /** Everything scene.js has drawn. */
   const picture = (page) =>
     page.evaluate(() => [...document.querySelectorAll('.agf-stage svg:last-of-type > g use, .agf-stage svg:last-of-type > g > g')]
-      .map((el) => `${el.getAttribute('transform')} ${el.getAttribute('href')}`).join('\n'));
+      .map((el) => `${el.getAttribute('transform')} ${el.getAttribute('href')} ${el.getAttribute('visibility')}`).join('\n'));
   /** Animations and transitions in the card longer than the 0.01 ms Reduce Motion leaves. */
   const moving = (page) =>
     page.evaluate(() =>
@@ -680,14 +753,36 @@ describe('W67 page (Playwright)', () => {
       const where = () => page.evaluate(() => [Math.round(scrollY), document.activeElement.outerHTML.slice(0, 60)]);
       const was = await where();
       release();
-      await page.waitForFunction(() => document.querySelector('link[href="feed/game.css"]'));
-      await page.waitForLoadState('networkidle');
+      // The same address is the same module: this is over when the page's own request is.
+      await page.evaluate(() => import('/ant-garden/feed/game.js'));
+      await page.waitForFunction(() => document.querySelector('link[href="feed/game.css"]')?.sheet, null, { polling: 50 });
       await page.waitForTimeout(300);
       assert.equal(await page.locator('.agf-stage svg').count(), 0);
       assert.deepEqual(await where(), was);
       await play(page); // and Play still works
     });
   }
+
+  it('the button is plainly out of use with no seeds left: it does not lift under the pointer', async (t) => {
+    const { page } = await open(t);
+    await play(page);
+    for (let i = 0; i < 3; i += 1) await drop(page);
+    await dropButton(page).hover({ force: true });
+    await page.waitForFunction(() => document.querySelector('.agf-drop').getAnimations().length === 0, null, { polling: 50 });
+    assert.equal(await dropButton(page).evaluate((el) => getComputedStyle(el).transform), 'none');
+  });
+
+  it('a fault while opening leaves the card as it was', async (t) => {
+    const { context, page } = await open(t);
+    await context.route('**/feed/logic.js', async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, body: (await response.text()).replace('export function createGame(', "export function createGame() { throw new Error('broken'); }\nfunction unused(") });
+    });
+    await playButton(page).click();
+    await page.waitForFunction((text) => document.querySelector('.agf-line').textContent === text, FAILED, { polling: 50 });
+    assert.ok(await playButton(page).isVisible());
+    assert.ok(await page.locator('.agf-poster').isVisible());
+  });
 
   it('a load that never ends says so, and a second try asks again', async (t) => {
     const { context, page } = await open(t);
@@ -899,9 +994,15 @@ describe('W67 page (Playwright)', () => {
       }
       await until(page, OVER);
       await check('ended');
+      await page.locator('.agf-again').click();
+      // The longest line there is, which one seed at a time never says.
+      await page.evaluate(() => { document.querySelector('.agf-line').textContent = 'An ant is bringing a seed back to the nest.'; });
+      await check('the longest line');
+      await page.keyboard.press('Escape');
+      await check('closed again');
       assert.equal(new Set(Object.values(seen).map((l) => l.stage)).size, 1, 'the picture changed height');
       if (scale === 1) {
-        const heights = Object.fromEntries(Object.entries(seen).filter(([k]) => k !== 'closed').map(([k, l]) => [k, l.height]));
+        const heights = Object.fromEntries(Object.entries(seen).map(([k, l]) => [k, l.height]));
         assert.equal(new Set(Object.values(heights)).size, 1, `the card changed height: ${JSON.stringify(heights)}`);
       }
     });
@@ -948,11 +1049,12 @@ describe('W67 page (Playwright)', () => {
     await play(page);
     await finish(page);
     await page.keyboard.press('Escape');
-    await page.waitForLoadState('networkidle');
     assert.equal(await storage(), stored);
+    const after = requests.slice(asked); // pictures further down the page may still be coming
+    assert.deepEqual(after.filter((u) => !u.startsWith(`${site.url}/ant-garden/`)), []);
     assert.deepEqual(
-      requests.slice(asked).map((u) => u.replace(`${site.url}/ant-garden/`, '')).sort(),
-      ['feed/art.js', 'feed/game.css', 'feed/game.js', 'feed/logic.js', 'feed/scene.js'],
+      after.filter((u) => u.includes('/feed/')).map((u) => u.split('/feed/')[1]).sort(),
+      ['art.js', 'game.css', 'game.js', 'logic.js', 'scene.js'],
     );
     assert.deepEqual(await page.evaluate(() => window.__csp), []);
     assert.deepEqual(errors, []);

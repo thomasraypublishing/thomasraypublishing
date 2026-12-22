@@ -198,15 +198,23 @@ export function createGame({ view = [220, 640], still = false, random = Math.ran
     return stride === Math.abs(gap);
   }
 
+  /** Two going up together would be drawn as one blur, so an ant sets off for `side` only when it
+      will be a body behind, both here and in the shaft: the way up on the right is longer. */
+  const clearBelow = (side) => !state.ants.some((a) => ['fetch', 'return'].includes(a.job) && a.s > 0
+    && (ROUTES[a.side].end - a.s < 45 || Math.abs(ROUTES[side].end - a.s) < 45));
+  /** Below, an ant can take either way up. */
+  const from = (ant, side) => (ant.job === 'below' ? ROUTES[side].end : ant.s);
+
   /** The nearest ant with nothing to do goes to each seed that lies still. */
   function assign() {
     for (const seed of state.seeds) {
       if (seed.where !== 'ground' || seed.ant !== null) continue;
-      const free = state.ants.filter((a) => (['rest', 'stroll', 'return'].includes(a.job) && a.side === seed.side) || a.job === 'below');
-      const best = free.sort((a, b) => Math.abs(a.s - seed.s) - Math.abs(b.s - seed.s))[0];
+      const free = state.ants.filter((a) =>
+        (a.job === 'below' ? clearBelow(seed.side) : ['rest', 'stroll', 'return'].includes(a.job) && a.side === seed.side));
+      const far = (ant) => Math.abs(from(ant, seed.side) - seed.s);
+      const best = free.sort((a, b) => far(a) - far(b))[0];
       if (!best) continue;
-      best.side = seed.side; // from below, both ways up start in the same place
-      best.seed = seed;
+      Object.assign(best, { s: from(best, seed.side), side: seed.side, seed });
       seed.ant = best.id;
       // Stop with the seed in reach; beside the entrance there is room only on the far side.
       const near = best.s > seed.s && seed.s + REACH <= -4;
@@ -248,6 +256,8 @@ export function createGame({ view = [220, 640], still = false, random = Math.ran
           seed.where = 'nest';
           state.home += 1;
           say('home', { seed: seed.id });
+          ant.by = ant.goal; // the rest of the way is a walk of its own
+          setPace(ant);
           if (state.home === SEEDS) {
             state.phase = 'over';
             say('over');
@@ -266,10 +276,8 @@ export function createGame({ view = [220, 640], still = false, random = Math.ran
       case 'below': {
         ant.wait -= seconds;
         const side = ['left', 'right'].sort((a, b) => (crowd(a) - room(a)) - (crowd(b) - room(b)))[0];
-        // One at a time: two going up together would be drawn as one blur.
-        const busy = state.ants.some((a) => a.job === 'return' && a.s > 0);
-        if (ant.wait > 0 || state.still || busy || crowd(side) >= room(side)) break;
-        ant.side = side;
+        if (ant.wait > 0 || state.still || !clearBelow(side) || crowd(side) >= room(side)) break;
+        Object.assign(ant, { s: from(ant, side), side });
         send(ant, 'return', between(...reachOf(side)));
         break;
       }
@@ -289,8 +297,11 @@ export function createGame({ view = [220, 640], still = false, random = Math.ran
       state.ants.at(-1).wait = between(0.2, 1.6);
     });
   }
-  addAnt('left', ROUTES.left.home, 'rest');
-  if (!still) send(state.ants.at(-1), 'leave', ROUTES.left.end);
+  // (With motion off that one would stand in the doorway for good, so it is below too.)
+  if (!still) {
+    addAnt('left', ROUTES.left.home, 'leave');
+    send(state.ants.at(-1), 'leave', ROUTES.left.end);
+  }
   while (state.ants.length < 7) addAnt('left', ROUTES.left.end, 'below');
 
   return {
