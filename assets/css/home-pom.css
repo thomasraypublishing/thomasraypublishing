@@ -71,9 +71,8 @@ html[data-motion="full"] .pomscene.is-off * { animation-play-state: paused !impo
     .pomscene .halo { transform: scale(.78); transform-box: fill-box; transform-origin: center; }
     .pomscene .ring { stroke-width: 2.4; }
 }
-/* Small phones: a little smaller, so that a lit moon stays clear of the headline. */
+/* Small phones: smaller, clear of the headline; the narrowest: below the catalogue line too. */
 @media (max-width: 374px) { .pomscene { width: 148px; } }
-/* The narrowest phones: smaller, below the catalogue line and right of the headline. */
 @media (max-width: 359px) { .pomscene { top: 14px; width: 112px; } }
 
 /* Where the planet is behind a door, its focus ring would be orange on
