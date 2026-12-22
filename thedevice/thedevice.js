@@ -97,6 +97,27 @@ const ORACLE = [
   'The pyramid has seen your browser tabs. It forgives you.'
 ];
 
+/** Tonight's sample reading. The whole day shares one, so tapping the pyramid
+    and winning the memory game always give the same reading. */
+function readingFor(now) {
+  const phase = moonPhase(now);
+  const season = seasonFor(now);
+  const weekday = now.toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase();
+  const n = dayNumber(now);
+  const seed = now.getFullYear() * 366 + now.getMonth() * 31 + now.getDate();
+  const line = ORACLE[seed % ORACLE.length]
+    .replaceAll('%PHASE%', phase)
+    .replaceAll('%SEASON%', season)
+    .replaceAll('%N%', String(n));
+  return {
+    inputs: [phase, weekday, season, `today's number: ${n}`],
+    line,
+    spoken: `Tonight: ${phase}, ${weekday}, ${season}, number ${n}. ${line}`,
+  };
+}
+const TONIGHT = readingFor(new Date());
+const ONE_PER_VISIT = 'One reading per visit. The app pours a fresh one every day.';
+
 function initRitual() {
   const btn = document.getElementById('pyramid-btn');
   const inputsEl = document.getElementById('reading-inputs');
@@ -104,20 +125,14 @@ function initRitual() {
   const announceEl = document.getElementById('oracle-announce');
   if (!btn || !inputsEl || !lineEl) return;
 
-  const now = new Date();
-  const phase = moonPhase(now);
-  const season = seasonFor(now);
-  const weekday = now.toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase();
-  const n = dayNumber(now);
-
   let consulted = false;
 
   const announce = (text) => { if (announceEl) announceEl.textContent = text; };
 
   btn.addEventListener('click', async () => {
     if (consulted) {
-      lineEl.textContent = 'One reading per visit. The app pours a fresh one every day.';
-      announce('One reading per visit. The app pours a fresh one every day.');
+      lineEl.textContent = ONE_PER_VISIT;
+      announce(ONE_PER_VISIT);
       return;
     }
     consulted = true;
@@ -128,17 +143,11 @@ function initRitual() {
     }
 
     const sep = '<span class="sep" aria-hidden="true">·</span>';
-    inputsEl.innerHTML =
-      `<span>${phase}</span>${sep}<span>${weekday}</span>${sep}<span>${season}</span>${sep}<span>today's number: ${n}</span>`;
-
-    const seed = now.getFullYear() * 366 + now.getMonth() * 31 + now.getDate();
-    const raw = ORACLE[seed % ORACLE.length]
-      .replaceAll('%PHASE%', phase)
-      .replaceAll('%SEASON%', season)
-      .replaceAll('%N%', String(n));
+    inputsEl.innerHTML = TONIGHT.inputs.map((input) => `<span>${input}</span>`).join(sep);
+    const raw = TONIGHT.line;
 
     // Screen readers get the whole line exactly once; the typewriter is visual.
-    announce(`Tonight: ${phase}, ${weekday}, ${season}, number ${n}. ${raw}`);
+    announce(TONIGHT.spoken);
 
     if (isStatic()) {
       lineEl.textContent = raw;
@@ -155,8 +164,10 @@ function initRitual() {
 
 /* ========================================================================
    3. The Daily Challenge demo — three rounds of the pyramid's memory
-      game (the app climbs from 3 to 20). Fully keyboard accessible;
-      status changes announce via the aria-live node.
+      game (the app climbs from 3 to 20), and then the stones deal tonight's
+      reading. Fully keyboard accessible; status changes announce via the
+      aria-live node, which also names the stones that lit, for anyone who
+      plays by ear.
    ======================================================================== */
 
 function initChallenge() {
@@ -177,6 +188,18 @@ function initChallenge() {
   // new round (W09).
   let session = 0;
   const alive = (mine) => mine === session;
+  const deal = initDeal(board, bricks);
+
+  /** The status line. `heard` is spoken with it and not shown. */
+  const say = (text, heard) => {
+    status.textContent = text;
+    if (!heard) return;
+    const span = document.createElement('span');
+    span.className = 'visually-hidden';
+    span.textContent = ` ${heard}`;
+    status.append(span);
+  };
+  const named = (stones) => `Stone ${stones.map((i) => i + 1).join(', stone ')}.`;
 
   // Once a game starts, an unavailable stone is aria-disabled, not disabled:
   // disabled drops keyboard focus in the middle of a round. The click handler
@@ -213,7 +236,7 @@ function initChallenge() {
     accepting = true;
     inputIndex = 0;
     setBricksEnabled(true);
-    status.textContent = `Round ${round + 1} — your turn. ${sequence.length} stones.`;
+    say(`Round ${round + 1} — your turn. ${sequence.length} stones.`, named(sequence));
   };
 
   const startRound = async (mine) => {
@@ -230,6 +253,7 @@ function initChallenge() {
     session += 1; // every pending continuation is now stale
     accepting = false;
     clearLit();
+    deal?.clear();
     board.classList.remove('shake');
     round = 0;
     startBtn.textContent = 'Restart';
@@ -248,8 +272,14 @@ function initChallenge() {
           setBricksEnabled(false);
           round++;
           if (round >= lengths.length) {
-            status.textContent = 'Round 3 clear. In the app, the pyramid climbs to twenty — and the reading engine watches how you did.';
             startBtn.textContent = 'Play again';
+            if (!deal) { say('Round 3 clear.'); return; }
+            if (!isStatic()) {
+              say('Round 3 clear. The Device reads your cosmic energy...');
+              if (!await deal.play(() => alive(mine))) return;
+            }
+            deal.settle();
+            say('Round 3 clear.', `${TONIGHT.spoken} For entertainment only.`);
           } else {
             status.textContent = 'The pyramid remembers. Next round.';
             await wait(900);
@@ -271,6 +301,98 @@ function initChallenge() {
       }
     });
   });
+}
+
+/* ------------------------------------------------------------------------
+   The deal: a won game ends in tonight's reading, the way the app reveals
+   one (MASHRevealView). Every stone flares, all go quiet, then the pyramid
+   lights from its lower corner to its top. Each stone on the way deals one
+   of tonight's inputs and the top one deals the line, a word at a time in
+   space already kept for it. Still pages skip to the last frame.
+   ------------------------------------------------------------------------ */
+
+function initDeal(board, bricks) {
+  const panel = document.getElementById('deal');
+  if (!panel) return null;
+  const chips = Array.from(panel.querySelectorAll('.deal-chip'));
+  const line = panel.querySelector('.deal-line');
+  const note = panel.querySelector('.deal-note');
+  const climb = [10, 6, 3, 1]; // up the left edge
+  const top = 0;
+  let dealt = false;
+
+  chips.forEach((chip, i) => { chip.textContent = TONIGHT.inputs[i]; });
+  line.textContent = TONIGHT.line;
+  const badge = document.querySelector('.hero .store-badge');
+  if (badge) panel.querySelector('.deal-store').append(badge.cloneNode(true));
+
+  const speak = (i) => bricks[i].classList.add('spoke');
+  /** Scroll only as far as the reading needs to be seen. */
+  const intoView = () => panel.querySelector('.deal-stone')
+    .scrollIntoView({ block: 'nearest', behavior: isStatic() ? 'instant' : 'smooth' });
+
+  /** The finished reading, all of it, at once. */
+  const settle = () => {
+    const unseen = !board.classList.contains('hush');
+    board.classList.remove('flare');
+    board.classList.add('hush');
+    [...climb, top].forEach(speak);
+    line.textContent = TONIGHT.line;
+    panel.hidden = false;
+    panel.classList.add('open', 'done');
+    chips.forEach((chip) => chip.classList.add('in'));
+    if (dealt) note.textContent = ONE_PER_VISIT;
+    dealt = true;
+    if (unseen) intoView();
+  };
+
+  const clear = () => {
+    board.classList.remove('flare', 'hush');
+    bricks.forEach((brick) => brick.classList.remove('spoke'));
+    chips.forEach((chip) => chip.classList.remove('in'));
+    panel.classList.remove('open', 'top', 'done');
+    panel.hidden = true;
+  };
+
+  /** Plays the deal. False when a restart cut it short. A pause pressed on the
+      way ends the waiting, and settle() shows the rest. */
+  const play = async (alive) => {
+    const step = async (ms) => {
+      for (let left = ms; left > 0 && !isStatic(); left -= 50) await wait(Math.min(50, left));
+      return alive();
+    };
+    if (!await step(380)) return false;
+    line.innerHTML = '';
+    const words = TONIGHT.line.split(' ').map((word) => {
+      const span = document.createElement('span');
+      span.textContent = word;
+      line.append(span, ' ');
+      return span;
+    });
+    panel.hidden = false;
+    board.classList.add('flare');
+    void panel.offsetHeight; // the closed panel is laid out before it opens
+    panel.classList.add('open');
+    if (!await step(1050)) return false;
+    board.classList.replace('flare', 'hush');
+    intoView();
+    if (!await step(650)) return false;
+    for (const [i, stone] of climb.entries()) {
+      speak(stone);
+      chips[i].classList.add('in');
+      if (!await step(430)) return false;
+    }
+    speak(top);
+    panel.classList.add('top');
+    if (!await step(380)) return false;
+    for (const word of words) {
+      word.classList.add('in');
+      if (!await step(70)) return false;
+    }
+    return step(420);
+  };
+
+  return { play, settle, clear };
 }
 
 /* ========================================================================

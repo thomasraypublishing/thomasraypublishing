@@ -263,7 +263,20 @@
                     <div class="brick-row"><button type="button" class="brick b-coral" aria-label="Stone 7" disabled></button><button type="button" class="brick b-lilac" aria-label="Stone 8" disabled></button><button type="button" class="brick b-pink" aria-label="Stone 9" disabled></button><button type="button" class="brick b-lav" aria-label="Stone 10" disabled></button></div>
                     <div class="brick-row"><button type="button" class="brick b-mint" aria-label="Stone 11" disabled></button><button type="button" class="brick b-peach" aria-label="Stone 12" disabled></button><button type="button" class="brick b-sky" aria-label="Stone 13" disabled></button><button type="button" class="brick b-lemon" aria-label="Stone 14" disabled></button><button type="button" class="brick b-coral" aria-label="Stone 15" disabled></button></div>
                 </div>
-                <p class="challenge-status" id="challenge-status" role="status" aria-live="polite">Three rounds. The pyramid goes first.</p>
+                <p class="challenge-status" id="challenge-status" role="status" aria-live="polite">Three rounds, then your reading. The pyramid goes first.</p>
+                <!-- A won game ends here: thedevice.js fills in tonight's sample reading, the same one the pyramid above gives. -->
+                <div class="deal" id="deal" hidden>
+                    <div class="deal-in">
+                        <h3 class="readout">tonight's sample reading</h3>
+                        <p class="deal-chips"><span class="deal-chip"></span> <span class="deal-chip"></span> <span class="deal-chip"></span> <span class="deal-chip"></span></p>
+                        <div class="deal-stone">
+                            <p class="deal-line"></p>
+                            <p class="deal-fine">For entertainment only — readings are not divination, advice, or predictions of real events.</p>
+                        </div>
+                        <p class="deal-note">In the app, the pyramid climbs to twenty — and the reading engine watches how you did.</p>
+                        <p class="deal-store"></p>
+                    </div>
+                </div>
                 <div class="challenge-controls">
                     <button type="button" class="btn" id="challenge-start">Begin</button>
                 </div>
