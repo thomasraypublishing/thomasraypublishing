@@ -188,16 +188,40 @@ function initChallenge() {
   // new round (W09).
   let session = 0;
   const alive = (mine) => mine === session;
-  const deal = initDeal(board, bricks);
+  // The reading's reveal is its own download, asked for by the first Begin.
+  // Without it (or after a try that failed) the game still ends in words.
+  let deal = null;
+  let loading = null;
+  let tries = 0;
+  const loadDeal = () => {
+    if (deal || loading) return;
+    const tag = tries ? `?try=${tries}` : ''; // Safari remembers a failed import
+    tries += 1;
+    const style = new Promise((resolve, reject) => {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = `deal.css${tag}`;
+      link.onload = resolve;
+      link.onerror = () => { link.remove(); reject(new Error('could not load deal.css')); };
+      document.head.append(link);
+    });
+    loading = Promise.all([import(`./deal.js${tag}`), style])
+      .then(([{ createDeal }]) => { deal = createDeal({ board, bricks, reading: TONIGHT, again: ONE_PER_VISIT }); })
+      .catch((error) => { console.warn('The reading did not load:', error); })
+      .finally(() => { loading = null; });
+  };
 
-  /** The status line. `heard` is spoken with it and not shown. */
+  /** The status line. `heard` is spoken with it and not shown; both arrive in
+      one change, so a screen reader speaks the line once and whole. */
   const say = (text, heard) => {
-    status.textContent = text;
-    if (!heard) return;
-    const span = document.createElement('span');
-    span.className = 'visually-hidden';
-    span.textContent = ` ${heard}`;
-    status.append(span);
+    const parts = [text];
+    if (heard) {
+      const span = document.createElement('span');
+      span.className = 'visually-hidden';
+      span.textContent = ` ${heard}`;
+      parts.push(span);
+    }
+    status.replaceChildren(...parts);
   };
   const named = (stones) => `Stone ${stones.map((i) => i + 1).join(', stone ')}.`;
 
@@ -254,6 +278,7 @@ function initChallenge() {
     accepting = false;
     clearLit();
     deal?.clear();
+    loadDeal();
     board.classList.remove('shake');
     round = 0;
     startBtn.textContent = 'Restart';
@@ -273,7 +298,12 @@ function initChallenge() {
           round++;
           if (round >= lengths.length) {
             startBtn.textContent = 'Play again';
-            if (!deal) { say('Round 3 clear.'); return; }
+            if (loading) await Promise.race([loading, wait(4000)]);
+            if (!alive(mine)) return;
+            if (!deal) {
+              say('Round 3 clear. In the app, the pyramid climbs to twenty — and the reading engine watches how you did.');
+              return;
+            }
             if (!isStatic()) {
               say('Round 3 clear. The Device reads your cosmic energy...');
               if (!await deal.play(() => alive(mine))) return;
@@ -301,98 +331,6 @@ function initChallenge() {
       }
     });
   });
-}
-
-/* ------------------------------------------------------------------------
-   The deal: a won game ends in tonight's reading, the way the app reveals
-   one (MASHRevealView). Every stone flares, all go quiet, then the pyramid
-   lights from its lower corner to its top. Each stone on the way deals one
-   of tonight's inputs and the top one deals the line, a word at a time in
-   space already kept for it. Still pages skip to the last frame.
-   ------------------------------------------------------------------------ */
-
-function initDeal(board, bricks) {
-  const panel = document.getElementById('deal');
-  if (!panel) return null;
-  const chips = Array.from(panel.querySelectorAll('.deal-chip'));
-  const line = panel.querySelector('.deal-line');
-  const note = panel.querySelector('.deal-note');
-  const climb = [10, 6, 3, 1]; // up the left edge
-  const top = 0;
-  let dealt = false;
-
-  chips.forEach((chip, i) => { chip.textContent = TONIGHT.inputs[i]; });
-  line.textContent = TONIGHT.line;
-  const badge = document.querySelector('.hero .store-badge');
-  if (badge) panel.querySelector('.deal-store').append(badge.cloneNode(true));
-
-  const speak = (i) => bricks[i].classList.add('spoke');
-  /** Scroll only as far as the reading needs to be seen. */
-  const intoView = () => panel.querySelector('.deal-stone')
-    .scrollIntoView({ block: 'nearest', behavior: isStatic() ? 'instant' : 'smooth' });
-
-  /** The finished reading, all of it, at once. */
-  const settle = () => {
-    const unseen = !board.classList.contains('hush');
-    board.classList.remove('flare');
-    board.classList.add('hush');
-    [...climb, top].forEach(speak);
-    line.textContent = TONIGHT.line;
-    panel.hidden = false;
-    panel.classList.add('open', 'done');
-    chips.forEach((chip) => chip.classList.add('in'));
-    if (dealt) note.textContent = ONE_PER_VISIT;
-    dealt = true;
-    if (unseen) intoView();
-  };
-
-  const clear = () => {
-    board.classList.remove('flare', 'hush');
-    bricks.forEach((brick) => brick.classList.remove('spoke'));
-    chips.forEach((chip) => chip.classList.remove('in'));
-    panel.classList.remove('open', 'top', 'done');
-    panel.hidden = true;
-  };
-
-  /** Plays the deal. False when a restart cut it short. A pause pressed on the
-      way ends the waiting, and settle() shows the rest. */
-  const play = async (alive) => {
-    const step = async (ms) => {
-      for (let left = ms; left > 0 && !isStatic(); left -= 50) await wait(Math.min(50, left));
-      return alive();
-    };
-    if (!await step(380)) return false;
-    line.innerHTML = '';
-    const words = TONIGHT.line.split(' ').map((word) => {
-      const span = document.createElement('span');
-      span.textContent = word;
-      line.append(span, ' ');
-      return span;
-    });
-    panel.hidden = false;
-    board.classList.add('flare');
-    void panel.offsetHeight; // the closed panel is laid out before it opens
-    panel.classList.add('open');
-    if (!await step(1050)) return false;
-    board.classList.replace('flare', 'hush');
-    intoView();
-    if (!await step(650)) return false;
-    for (const [i, stone] of climb.entries()) {
-      speak(stone);
-      chips[i].classList.add('in');
-      if (!await step(430)) return false;
-    }
-    speak(top);
-    panel.classList.add('top');
-    if (!await step(380)) return false;
-    for (const word of words) {
-      word.classList.add('in');
-      if (!await step(70)) return false;
-    }
-    return step(420);
-  };
-
-  return { play, settle, clear };
 }
 
 /* ========================================================================

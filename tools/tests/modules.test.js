@@ -50,6 +50,7 @@ const MODULES = [
   'pomagotchi/hide-seek/logic.js',
   'pomagotchi/hide-seek/scene.js',
   'thedevice/thedevice.js',
+  'thedevice/deal.js',
   'trade-rc/trade-rc.js',
   'hush-hush-snap-snap/hhss.js',
   'ant-garden/ant-garden.js',

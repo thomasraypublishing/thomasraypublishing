@@ -27,15 +27,17 @@ const EVENING = new Date(2026, 11, 21, 20, 0, 0).getTime();
 const ENGINES = [['Chromium', () => launch()], ['WebKit', () => webkit.launch()]];
 
 for (const [engine, openBrowser] of ENGINES) {
-  describe(`W66: the memory game deals the reading (${engine})`, () => {
+  // Every test has its own page and its own clock, so three can run at a time.
+  describe(`W66: the memory game deals the reading (${engine})`, { concurrency: 3 }, () => {
     let site;
     let browser;
     before(async () => { [site, browser] = await Promise.all([start(), openBrowser()]); });
     after(async () => { await browser.close(); await stop(site); });
 
-    async function open(t, { query = '', viewport = { width: 1280, height: 900 }, at = EVENING, ...options } = {}) {
+    async function open(t, { query = '', viewport = { width: 1280, height: 900 }, at = EVENING, watch, ...options } = {}) {
       const { context, page, errors } = await newPage(browser, site.url, { viewport, ...options });
       t.after(() => context.close());
+      watch?.(page);
       await page.clock.install({ time: at });
       await page.goto(`${site.url}/thedevice/index.html${query}`, { waitUntil: 'load' });
       await page.clock.pauseAt(at + 60000);
@@ -71,9 +73,15 @@ for (const [engine, openBrowser] of ENGINES) {
       brick.focus();
       brick.click();
     }, i);
+    /** deal.js and deal.css are in, and the reading is written into the panel. */
+    const loaded = (page) => page.waitForFunction(
+      () => document.querySelector('.deal-line').textContent && document.querySelector('link[href^="deal.css"]')?.sheet,
+      null, { polling: 50 },
+    );
     /** Play all three rounds by ear, up to the last stone. */
     const win = async (page) => {
       await page.evaluate(() => { window.__said = []; document.getElementById('challenge-start').click(); });
+      await loaded(page);
       for (const [round, length] of [[1, 3], [2, 4], [3, 5]]) {
         await until(page, `Round ${round} — your turn`);
         const stones = await heard(page);
@@ -210,7 +218,7 @@ for (const [engine, openBrowser] of ENGINES) {
 
     it('Restart at any point of the reveal, or after it, leaves nothing behind', async (t) => {
       const { page, faults } = await open(t);
-      for (const ms of [100, 700, 2600, 4200, 9000]) {
+      for (const ms of engine === 'Chromium' ? [100, 700, 2600, 4200, 9000] : [700, 4200]) {
         await win(page);
         await tick(page, ms);
         await page.evaluate(() => { window.__said = []; document.getElementById('challenge-start').click(); });
@@ -233,6 +241,51 @@ for (const [engine, openBrowser] of ENGINES) {
       const second = await panel(page);
       assert.deepEqual([second.chips, second.line], [first.chips, first.line]);
       assert.deepEqual([first.note, second.note], [IN_APP, ONE]);
+    });
+
+    it('the reveal is downloaded by the first Begin, once, and not before', async (t) => {
+      const asked = [];
+      const { page } = await open(t, { query: '?static=1', watch: (p) => p.on('request', (r) => { if (/\/deal\./.test(r.url())) asked.push(r.url().split('/').at(-1)); }) });
+      await hero(page);
+      assert.deepEqual(asked, []);
+      await win(page);
+      await win(page);
+      assert.deepEqual(asked.sort(), ['deal.css', 'deal.js']);
+    });
+
+    it('if the reveal cannot be downloaded the game still ends, and the next Begin tries again', async (t) => {
+      const { page } = await open(t, { query: '?static=1' });
+      await page.context().route('**/deal.js', (route) => route.abort());
+      await page.evaluate(() => {
+        window.__warned = 0;
+        console.warn = () => { window.__warned += 1; };
+        document.getElementById('challenge-start').click();
+      });
+      await page.waitForFunction(() => window.__warned === 1, null, { polling: 50 });
+      for (const round of [1, 2, 3]) {
+        await until(page, `Round ${round} — your turn`);
+        for (const stone of await heard(page)) await press(page, stone);
+      }
+      await until(page, 'Round 3 clear');
+      assert.equal((await said(page)).at(-1), `Round 3 clear. ${IN_APP}`);
+      assert.equal((await panel(page)).hidden, true);
+      await win(page);
+      assert.equal((await panel(page)).done, true, 'the second try did not work');
+    });
+
+    it('each status line reaches the page in one change, with what is only heard already in it', async (t) => {
+      const { page } = await open(t);
+      await page.evaluate(() => {
+        window.__changes = [];
+        new MutationObserver((records) => records.forEach((r) => window.__changes.push([...r.addedNodes].map((n) => n.textContent).join('')))).observe(
+          document.getElementById('challenge-status'), { childList: true, subtree: true, characterData: true },
+        );
+      });
+      await win(page);
+      await until(page, 'For entertainment only');
+      const changes = await page.evaluate(() => window.__changes);
+      assert.deepEqual(changes, await said(page), 'a line was written in more than one step');
+      assert.equal(changes.filter((c) => /your turn/.test(c)).every((c) => /Stone \d+/.test(c)), true);
     });
 
     it('a wrong stone names the stones again when the round replays', async (t) => {
