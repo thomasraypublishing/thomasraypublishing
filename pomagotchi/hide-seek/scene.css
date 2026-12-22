@@ -173,7 +173,7 @@
   .hs-spot[data-spot="curtain"] { --w: 22cqw; --x: 24.5%; --b: 29.5%; --tx: 6%; }
   .hs-spot[data-spot="couch"] { --w: 29cqw; --x: 52%; --b: 21%; --tx: 17%; --ty: calc(100% - var(--pom) * 0.22); --z: 3; }
   .hs-spot[data-spot="table"] { --w: 21cqw; --x: 31%; --b: 4%; }
-  .hs-spot[data-spot="plant"] { --w: 12.500cqw; --x: 84%; --b: 23%; --tx: calc(var(--pom) * -0.085); }
+  .hs-spot[data-spot="plant"] { --w: 12.500cqw; --x: 84%; --b: 23%; --tx: calc(var(--pom) * -0.12); --ty: 16%; }
 }
 
 /* ---------- movement ---------- */
