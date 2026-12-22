@@ -7,7 +7,9 @@
    a glide whenever it refreshed on a scrolled page (a resize), and it left
    an inline scroll-behavior: smooth on <html>, which beats the Pause and
    Reduce Motion rules. Now assets/js/paw-reveal.js asks for a glide for the
-   length of one click and the browser does the rest. */
+   length of one click and the browser does the rest. The strips and panes
+   that scroll inside a page (the frame counter, the slash commands) ask for
+   their own and are not covered here. */
 
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
@@ -30,6 +32,7 @@ const LINKS = [
   ['trade-rc/index.html', '#beta'],
   ['hush-hush-snap-snap/index.html', '#demo'],
   ['ant-garden/index.html', '#colony'],
+  ['privacy.html', '#6-why-we-use-information-and-our-legal-bases'],
 ];
 // The app and wing pages that load ScrollTrigger, with a hash to arrive on
 // that still has triggers below it (most fire once and are then gone).
@@ -189,13 +192,18 @@ describe('W40: in-page links glide on a click, and only then', () => {
     const ways = {
       'Reduce Motion': { options: { reducedMotion: 'reduce' } },
       '?static=1': { query: '?static=1' },
-      'Pause, pressed after load': { then: (page) => page.locator('[data-motion-toggle]').filter({ visible: true }).first().click() },
+      'Pause, pressed after load': { button: true, then: (page) => page.locator('[data-motion-toggle]').filter({ visible: true }).first().click() },
       'Reduce Motion, turned on after load': { then: (page) => page.emulateMedia({ reducedMotion: 'reduce' }) },
     };
     for (const [route, hash] of LINKS) {
       it(route, async () => {
-        for (const [way, { options = {}, query = '', then }] of Object.entries(ways)) {
+        for (const [way, { options = {}, query = '', button, then }] of Object.entries(ways)) {
           await using(await open(route + query, options), async (page) => {
+            // The legal pages loop nothing, so they have no Pause button.
+            if (button && route === 'privacy.html') {
+              assert.equal(await page.locator('[data-motion-toggle]').filter({ visible: true }).count(), 0);
+              return;
+            }
             if (then) {
               await then(page);
               await page.waitForFunction(() => document.documentElement.dataset.motion !== 'full');
@@ -359,12 +367,11 @@ describe('W40: in-page links glide on a click, and only then', () => {
       });
     }
 
-    it('"#" alone jumps to the top at once', async () => {
+    it('"#" alone, as on the home page logo, glides to the top', async () => {
       await using(await open('play/index.html'), async (page) => {
         const r = await clickMade(page, { href: '#' });
-        assertJumped(r.move, '"#"');
+        assert.deepEqual(r.asked, ['smooth']);
         assert.equal(r.move.to, 0);
-        assert.deepEqual(r.inline, []);
       });
     });
 

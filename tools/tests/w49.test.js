@@ -22,9 +22,11 @@ const PAUSED = { motion: 'paused', paused: true, sky: false, label: 'Play motion
 /** Record every value of the sky shader's uTime, as the GPU receives it. */
 function spyOnSkyTime() {
   window.__times = [];
+  window.__draws = 0;
   const clocks = new WeakSet();
   const gl = window.WebGL2RenderingContext.prototype;
-  const { getUniformLocation, uniform1f } = gl;
+  const { getUniformLocation, uniform1f, drawArrays } = gl;
+  gl.drawArrays = function (...args) { window.__draws += 1; return drawArrays.apply(this, args); };
   gl.getUniformLocation = function (program, name) {
     const location = getUniformLocation.call(this, program, name);
     if (location && name === 'uTime') clocks.add(location);
@@ -44,8 +46,8 @@ const state = (page) => page.evaluate(() => ({
 }));
 const skyRuns = (page, running) => page.waitForFunction((want) => window.__trpSky?.running === want, running, WAIT);
 const skyMoves = async (page, frames = 3) => {
-  const count = await page.evaluate(() => window.__times.length);
-  await page.waitForFunction((n) => window.__times.length >= n, count + frames, WAIT);
+  const [count, last] = await page.evaluate(() => [window.__times.length, window.__times.at(-1)]);
+  await page.waitForFunction(([n, t]) => window.__times.length >= n && window.__times.at(-1) > t, [count + frames, last], WAIT);
 };
 const toggle = async (page) => {
   await page.locator('[data-motion-toggle]').filter({ visible: true }).first().click();
@@ -190,6 +192,41 @@ describe('W49: shared scripts', () => {
         await restore(page, 'paused', { persisted: false });
         assert.deepEqual(await state(page), PLAYING);
       });
+    });
+  });
+
+  it('a browser that refuses to store anything keeps the pause through Back', async () => {
+    await using('index.html', {}, async (page) => {
+      await page.evaluate(() => {
+        for (const name of ['getItem', 'setItem', 'removeItem']) {
+          Storage.prototype[name] = () => { throw new DOMException('blocked', 'SecurityError'); };
+        }
+      });
+      await skyRuns(page, true);
+      await toggle(page);
+      await skyRuns(page, false);
+      await page.evaluate(() => {
+        // paw-head.js cannot read the choice either, and says "full".
+        document.documentElement.dataset.motion = 'full';
+        window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+      });
+      assert.deepEqual(await state(page), PAUSED);
+    });
+  });
+
+  it('a paused sky is drawn once more after the window changes size, and stays paused', async () => {
+    await using('index.html', {}, async (page) => {
+      await skyRuns(page, true);
+      await skyMoves(page);
+      await toggle(page);
+      await skyRuns(page, false);
+      const [draws, time] = await page.evaluate(() => [window.__draws, window.__times.at(-1)]);
+      await page.setViewportSize({ width: 1000, height: 700 });
+      await page.waitForFunction((w) => document.getElementById('atmo-canvas').width >= w && document.getElementById('atmo-canvas').width < 1366, 1000, WAIT);
+      const after = await page.evaluate(() => [window.__draws, window.__times.at(-1)]);
+      assert.ok(after[0] > draws, 'the canvas was cleared and never drawn again');
+      assert.equal(after[1], time, 'the paused sky moved on');
+      assert.deepEqual(await state(page), PAUSED);
     });
   });
 

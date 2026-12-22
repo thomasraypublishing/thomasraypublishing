@@ -226,6 +226,13 @@ describe('W41: Trade RC with enlarged text, Pause and a screen reader', () => {
         try {
           const below = await page.evaluate((sel) => document.querySelector(sel).closest('.pane').getBoundingClientRect().top > innerHeight, PANE);
           assert.ok(below, 'the demo must start below the fold');
+          // The copy lies over the real lines: same pane, same places.
+          const layout = () => page.evaluate((sel) => {
+            const pane = document.querySelector(sel);
+            const box = pane.getBoundingClientRect();
+            const place = (ln) => Math.round(ln.getBoundingClientRect().top - box.top);
+            return { height: Math.round(box.height), real: [...pane.querySelectorAll(':scope > .ln')].map(place), copy: [...pane.querySelectorAll('[aria-hidden="true"] .ln')].map(place) };
+          }, PANE);
           assertWhole(await read(page), want, 'before');
 
           await scrollToPane(page);
@@ -233,10 +240,13 @@ describe('W41: Trade RC with enlarged text, Pause and a screen reader', () => {
           assertWhole(await read(page), want, 'during');
           const doubled = await page.evaluate((sel) => [...document.querySelectorAll(`${sel} > .ln`)].filter((ln) => getComputedStyle(ln).opacity !== '0').length, PANE);
           assert.equal(doubled, 0, 'real lines are painted under the typed copy');
+          const during = await layout();
+          assert.equal(during.copy[0], during.real[0], 'the typed copy does not start where the real lines do');
           assert.ok(await page.evaluate(typing, PANE), 'the demo finished before it could be read mid-way');
 
           await page.waitForFunction(finished, PANE, { timeout: 120000 });
           assertWhole(await read(page), want, 'after');
+          assert.equal((await layout()).height, during.height, 'the pane changed height when the demo finished');
           assert.equal(await page.locator(PANE).innerHTML(), want.markup, 'after: the pane is not the markup of the still page');
           assert.equal(await page.locator(PANE).getAttribute('class'), 'pane-body');
           assert.deepEqual(unexpected(errors), []);
