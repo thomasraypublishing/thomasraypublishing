@@ -1,8 +1,8 @@
 /* home-pom.css — the Pomeranian on her planet, in the home page's header.
-   The picture is the inline SVG in index.html; assets/js/home-pom.js only
-   says where she looks and which moon is lit. As on the rest of the site,
-   motion is opt-in on html[data-motion="full"]: everything else, no
-   JavaScript included, is the finished still picture, facing front. */
+   The picture is the inline SVG in index.html; assets/js/home-pom.js says
+   where she looks, which moon is lit and what a tap does. As on the rest of
+   the site, motion is opt-in on html[data-motion="full"]: everything else,
+   no JavaScript included, is the finished still picture, facing front. */
 
 /* The header's own width, in rem, decides whether there is room for her. */
 .hero--landing { container-type: inline-size; }
@@ -14,20 +14,38 @@
    height behind the door tops and the moons stay above them. Its width gives
    way to the window's height and to the introduction, whose measure grows
    with the text size, so that neither the ring nor a lit moon reaches it;
-   under 240px there is no room and it takes none. */
-.pomscene {
+   under 240px there is no room and it takes none.
+   The button is a second layer of the same size, over the text's boxes but
+   cut to the outline of the picture, so it never covers a word or a door. */
+.pomscene, .pomtap {
     --room: calc((100% - 35.7rem) * 1.03);
     --w: min(49%, 600px, 76svh, var(--room), max(0px, (var(--room) - 240px) * 1000));
-    position: absolute; z-index: -1; right: 0;
+    position: absolute; right: 0;
     width: var(--w); margin-top: calc(var(--w) * -.6587); aspect-ratio: 600 / 430;
-    pointer-events: none;
+}
+.pomscene { z-index: -1; pointer-events: none; }
+.pomtap {
+    padding: 0; border: 0; background: none; cursor: pointer;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    /* Her, the ring with its moons, and the planet down to the doors. */
+    clip-path: polygon(4% 78%, 5.5% 70%, 16.5% 60%, 30% 53%, 30.5% 40%, 29.5% 28%, 34% 14%, 43% 5%, 52% 3%, 62% 5%, 72% 14%, 76% 26%, 75% 42%, 73.5% 48%, 86.5% 47.5%, 96.5% 51%, 98.5% 57%, 97% 70%, 91% 76%, 88% 80%, 91% 91%, 13% 91%, 7% 87%);
+}
+/* Its focus ring is drawn in the picture, round her: the cut would hide an outline. */
+.pomtap:focus-visible { outline: none; }
+.pomscene .focus { opacity: 0; stroke: var(--paper); stroke-width: 9px; }
+.pomscene .focus * { vector-effect: non-scaling-stroke; }
+.pomscene .focus :last-child { stroke: var(--ginger); stroke-width: 3px; }
+.pomtap:focus-visible ~ .pomscene .focus { opacity: 1; }
+
+/* The fade is on the planet alone, so that a hop is never cut off at the top. */
+.pomscene .world {
+    position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible;
     -webkit-mask-image: linear-gradient(#000 90%, transparent);
     mask-image: linear-gradient(#000 90%, transparent);
 }
-.pomscene .world { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .pomscene .pom {
     position: absolute; width: 41%; left: 31.2%; top: 7.5%;
-    display: block; overflow: visible;
+    display: block; overflow: visible; transform-origin: 50% 95%;
     /* The resting pose: looking very slightly down. */
     --x: 0; --y: .12; --z: 0;
 }
@@ -42,22 +60,28 @@ html[data-motion="full"] .pomscene .pom { --x: var(--gx, 0); --y: var(--gy, .12)
 .pom .torso { transform-origin: 450px 960px; }
 .pom .eyes { transform-origin: 450px 396px; }
 
-.pomscene .ring { stroke: #F5B07A; stroke-opacity: .42; stroke-width: 1.4; }
-.pomscene .ring--front { stroke-opacity: .8; }
-.pomscene .halo { fill: #fff; opacity: 0; }
-.moon--play .halo { fill: #F5B07A; }
-.moon--tools .halo { fill: #8FA8FF; }
-.moon--social .halo { fill: #7FFF6B; }
+/* Delighted: starry eyes and brighter cheeks, as in the app. */
+.pom .starry { display: none; }
+.pom.joy .starry { display: inline; }
+.pom.joy .glint { display: none; }
+.pom .cheek { opacity: .42; }
+.pom.joy .cheek { opacity: .8; }
+
+.pomscene .turn { transform-origin: 310px 500px; }
+.pomscene .foot { transform-box: fill-box; transform-origin: center; }
+.pomscene .glow { opacity: .72; }
+.pomscene .world.lit .glow { opacity: 1; }
+.pomscene .halo { opacity: 0; }
 .pomscene .moon { transform-box: fill-box; transform-origin: center; }
 .pomscene .moon.on { transform: scale(1.35); }
-.pomscene .moon.on .halo { opacity: .28; }
+.pomscene .moon.on .halo { opacity: .9; }
 
 html[data-motion="full"] .pom :is(.head, .face, .ears, .mane) { transition: transform .55s cubic-bezier(.2, .8, .2, 1); }
 html[data-motion="full"] .pom .torso { animation: pom-breathe 4.2s ease-in-out infinite; animation-play-state: var(--loops, paused); }
 html[data-motion="full"] .pom .eyes { animation: pom-blink 5.4s linear infinite; animation-play-state: var(--loops, paused); }
 html[data-motion="full"] .pom.wag .tail { animation: pom-wag .34s ease-in-out infinite alternate; animation-play-state: var(--loops, paused); }
 html[data-motion="full"] .pomscene .moon { transition: transform .5s cubic-bezier(.34, 1.56, .64, 1); }
-html[data-motion="full"] .pomscene .halo { transition: opacity .3s; }
+html[data-motion="full"] .pomscene :is(.halo, .glow, .cheek) { transition: opacity .3s; }
 html[data-motion="full"] .pomscene.is-off * { animation-play-state: paused !important; }
 @keyframes pom-breathe { 50% { transform: scale(1.012, 1.022); } }
 @keyframes pom-blink { 0%, 95.4%, 100% { transform: scaleY(1); } 97.6% { transform: scaleY(.06); } }
@@ -65,15 +89,14 @@ html[data-motion="full"] .pomscene.is-off * { animation-play-state: paused !impo
 
 /* Stacked doors: she sits small beside the headline. */
 @media (max-width: 900px) {
-    .pomscene { top: -14px; margin-top: 0; width: clamp(158px, 30vw, 262px); }
+    .pomscene, .pomtap { top: -14px; margin-top: 0; width: clamp(158px, 30vw, 262px); }
     .pomscene .moon { scale: 1.5; }
     /* The bigger moons need a tighter halo, or the scene's edge cuts it flat. */
     .pomscene .halo { transform: scale(.78); transform-box: fill-box; transform-origin: center; }
-    .pomscene .ring { stroke-width: 2.4; }
 }
 /* Small phones: smaller, clear of the headline; the narrowest: below the catalogue line too. */
-@media (max-width: 374px) { .pomscene { width: 148px; } }
-@media (max-width: 359px) { .pomscene { top: 14px; width: 112px; } }
+@media (max-width: 374px) { .pomscene, .pomtap { width: 148px; } }
+@media (max-width: 359px) { .pomscene, .pomtap { top: 14px; width: 112px; } }
 
 /* Where the planet is behind a door, its focus ring would be orange on
    orange: a band of page colour carries the ring over it. */
@@ -83,7 +106,7 @@ html[data-motion="full"] .pomscene.is-off * { animation-play-state: paused !impo
 @media (prefers-reduced-motion: reduce) { .pomscene * { transition: none !important; } }
 
 /* No room beside large text, and no picture under forced colours. */
-@container (max-width: 19.75rem) { .pomscene { display: none; } }
+@container (max-width: 19.75rem) { .pomscene, .pomtap { display: none; } }
 /* Text a quarter larger on a phone about 400px wide: the headline reaches her. */
-@container (min-width: 330px) and (max-width: 20.05rem) { .pomscene { display: none; } }
-@media (forced-colors: active) { .pomscene { display: none; } }
+@container (min-width: 330px) and (max-width: 20.05rem) { .pomscene, .pomtap { display: none; } }
+@media (forced-colors: active) { .pomscene, .pomtap { display: none; } }
