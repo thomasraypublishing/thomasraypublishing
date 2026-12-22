@@ -170,12 +170,17 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
       });
 
       // Linux draws each letter up to half a pixel wider: the glow touched the headline there.
-      it('layout: at 320px she still covers nothing with every headline letter half a pixel wider', async () => {
-        await home('?static=1', { viewport: size(320) }, async (page) => {
-          await page.addStyleTag({ content: '.hero--landing h1 { letter-spacing: calc(-0.025em + 0.5px) !important; }' });
-          await page.evaluate(() => document.fonts.ready);
-          assert.deepEqual(await collisions(page), []);
-        });
+      it('layout: on small phones she still covers nothing with every headline letter half a pixel wider', async () => {
+        const bad = {};
+        for (const width of [320, 330, 344, 359, 360, 375, 390]) {
+          await home('?static=1', { viewport: size(width) }, async (page) => {
+            await page.addStyleTag({ content: '.hero--landing h1 { letter-spacing: calc(-0.025em + 0.5px) !important; }' });
+            await page.evaluate(() => document.fonts.ready);
+            const hit = await collisions(page);
+            if (hit.length) bad[width] = hit;
+          });
+        }
+        assert.deepEqual(bad, {});
       });
 
       it('layout: at larger text, up to 200%, she covers nothing, and hides only where recorded', async () => {
