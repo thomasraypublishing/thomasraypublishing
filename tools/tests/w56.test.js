@@ -143,6 +143,11 @@ const collisions = (page) => page.evaluate(() => {
       }
     }
   }
+  // Where things were, for a report from a computer that nobody can look at.
+  if (out.length) {
+    const at = scene.getBoundingClientRect();
+    out.push(`picture from ${Math.round(at.left)} to ${Math.round(at.right)}; ${text.map(([name, r]) => `${name} to ${r.right.toFixed(1)}`).join(', ')}`);
+  }
   return [...new Set(out)];
 });
 
