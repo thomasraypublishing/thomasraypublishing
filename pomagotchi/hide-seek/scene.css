@@ -59,16 +59,16 @@
 .hs-spot {
   position: absolute; display: block; padding: 0; margin: 0; border: 0;
   background: none; color: inherit; font: inherit; cursor: pointer;
-  width: var(--w); aspect-ratio: var(--ar); left: var(--x); bottom: var(--b);
+  width: var(--w); aspect-ratio: var(--ar); left: var(--x); bottom: var(--b); z-index: var(--z);
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
 .hs-spot > span { position: absolute; display: block; pointer-events: none; }
 .hs-art { inset: 0; filter: drop-shadow(0 0.8cqw 1cqw rgba(16, 8, 40, 0.42)); }
-.hs-spot[data-spot="bookshelf"] { --w: 25cqw; --ar: 130 / 235; --x: 3.5%; --b: 34%; z-index: 2; }
-.hs-spot[data-spot="curtain"] { --w: 37cqw; --ar: 190 / 300; --x: 34.5%; --b: 36.5%; z-index: 1; }
-.hs-spot[data-spot="couch"] { --w: 49cqw; --ar: 230 / 135; --x: 4%; --b: 7%; z-index: 4; }
-.hs-spot[data-spot="table"] { --w: 35cqw; --ar: 170 / 110; --x: 60%; --b: 4.5%; z-index: 4; }
-.hs-spot[data-spot="plant"] { --w: 19cqw; --ar: 100 / 180; --x: 77%; --b: 33.5%; z-index: 3; }
+.hs-spot[data-spot="bookshelf"] { --w: 25cqw; --ar: 130 / 235; --x: 3.5%; --b: 34%; --z: 2; --tag-most: 4.4cqw; } /* room for its cross */
+.hs-spot[data-spot="curtain"] { --w: 37cqw; --ar: 190 / 300; --x: 34.5%; --b: 36.5%; --z: 1; }
+.hs-spot[data-spot="couch"] { --w: 49cqw; --ar: 230 / 135; --x: 4%; --b: 7%; --z: 4; }
+.hs-spot[data-spot="table"] { --w: 35cqw; --ar: 170 / 110; --x: 60%; --b: 4.5%; --z: 4; }
+.hs-spot[data-spot="plant"] { --w: 19cqw; --ar: 100 / 180; --x: 77%; --b: 33.5%; --z: 3; }
 
 .hs-tag {
   left: 50%; bottom: 3%; transform: translateX(-50%);
@@ -158,7 +158,7 @@
 .hs-room .hs-spot:focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 10px; box-shadow: 0 0 0 9px rgba(33, 21, 63, 0.85); }
 
 /* ---------- the wide room: wide windows, and a phone held sideways ---------- */
-@media (min-width: 696px), (orientation: landscape) and (max-height: 500px) {
+@media (min-width: 696px), (orientation: landscape) and (max-height: 500px) and (min-width: 480px) {
   .hs-room { aspect-ratio: 16 / 9.5; --floor: 33%; --pom: 15cqw; --tag-most: 3.2cqw; }
   .hs-lights { height: 5cqw; }
   .hs-lights svg { width: 100%; }
@@ -169,9 +169,9 @@
   .hs-rug { left: 25%; width: 50%; bottom: 1%; }
   .hs-portrait { border-width: 0.65cqw; }
   .hs-p1 { --pw: 8.500cqw; left: 56%; top: 17%; } .hs-p2 { --pw: 7cqw; left: 68%; right: auto; top: 23%; }
-  .hs-spot[data-spot="bookshelf"] { --w: 17cqw; --x: 4%; --b: 27%; }
+  .hs-spot[data-spot="bookshelf"] { --w: 17cqw; --x: 4%; --b: 27%; --tag-most: 3.2cqw; }
   .hs-spot[data-spot="curtain"] { --w: 22cqw; --x: 24.5%; --b: 29.5%; --tx: 6%; }
-  .hs-spot[data-spot="couch"] { --w: 29cqw; --x: 52%; --b: 21%; --tx: 17%; z-index: 3; }
+  .hs-spot[data-spot="couch"] { --w: 29cqw; --x: 52%; --b: 21%; --tx: 17%; --z: 3; }
   .hs-spot[data-spot="table"] { --w: 21cqw; --x: 31%; --b: 4%; }
   .hs-spot[data-spot="plant"] { --w: 12.500cqw; --x: 84%; --b: 23%; }
 }

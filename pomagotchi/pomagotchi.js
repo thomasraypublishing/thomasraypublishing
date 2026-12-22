@@ -420,13 +420,16 @@ function initHideSeek() {
   let loading = false;
   let failures = 0;
 
+  // After a failure, ask under a new address: Safari remembers a failed import,
+  // and a new request for the same address waits behind one that is stuck.
+  const again = () => (failures ? `?try=${failures}` : '');
   const addStyle = (href) => new Promise((resolve, reject) => {
-    const there = document.querySelector(`link[href="${href}"]`);
+    const there = document.querySelector(`link[href^="${href}"]`);
     if (there?.sheet) { resolve(); return; }
     there?.remove(); // left behind by a try that took too long
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = href;
+    link.href = href + again();
     link.onload = resolve;
     link.onerror = () => { link.remove(); reject(new Error(`could not load ${href}`)); };
     document.head.append(link);
@@ -434,9 +437,10 @@ function initHideSeek() {
   const readCoat = () =>
     document.querySelector('.coat-row .coat[aria-pressed="true"]')?.dataset.coat || 'sable';
 
+  /** More than an edge of the card is on screen. */
   const inView = () => {
-    const { top, bottom } = card.getBoundingClientRect();
-    return bottom > 0 && top < window.innerHeight;
+    const { top, height } = card.getBoundingClientRect();
+    return top + height / 2 > 0 && top + height / 2 < window.innerHeight;
   };
   const focusElsewhere = () =>
     document.activeElement !== document.body && !card.contains(document.activeElement);
@@ -445,9 +449,13 @@ function initHideSeek() {
   card.addEventListener('keydown', (event) => {
     if (event.repeat && event.key === 'Enter') event.preventDefault();
   });
-  button.addEventListener('click', async (event) => {
-    // detail 2: the second half of a double click on Done, which was here.
-    if (loading || event.detail > 1) return;
+  let doneAt = -Infinity;
+  card.addEventListener('click', (event) => {
+    if (event.target.closest('.hs-done')) doneAt = performance.now();
+  }, true);
+  button.addEventListener('click', async () => {
+    // Play comes back where Done was, under the second tap of a double tap.
+    if (loading || performance.now() - doneAt < 500) return;
     loading = true;
     status.textContent = '';
     const wasInView = inView(); // a screen reader can press what is not on screen
@@ -456,10 +464,9 @@ function initHideSeek() {
       timer = setTimeout(() => reject(new Error('no answer in 20 seconds')), 20000);
     });
     try {
-      // Wait for all three, failed or not, so a second try starts clean. Safari
-      // remembers a failed import, so a retry asks under a new address.
+      // Wait for all three, failed or not, so a second try starts clean.
       const loaded = await Promise.race([tooLong, Promise.allSettled([
-        import(`./hide-seek/game.js${failures ? `?try=${failures}` : ''}`),
+        import(`./hide-seek/game.js${again()}`),
         addStyle('hide-seek/scene.css'),
         addStyle('hide-seek/game.css'),
       ])]);
