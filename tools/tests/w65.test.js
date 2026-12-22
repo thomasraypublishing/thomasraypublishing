@@ -417,7 +417,7 @@ describe('W65 page (Playwright)', () => {
     assert.match(await page.locator('.hs-room').getAttribute('style'), /--hs-fur:\s*rgb\(184,? 133,? 77\)/);
     await spot(page, 'bookshelf').click();
     assert.equal(await spot(page, 'bookshelf').getAttribute('data-found'), '');
-    assert.equal(await spot(page, 'bookshelf').locator('img.hs-pom-img').getAttribute('src'), 'images/pom/sable_ecstatic.webp');
+    assert.equal(await spot(page, 'bookshelf').locator('img.hs-pom-img').getAttribute('src'), 'images/pom/sable_content.webp');
     assert.equal(await page.locator('.hs-pom-img[src]').count(), 1);
     await tick(page, 1.7);
     assert.equal(await spot(page, 'bookshelf').getAttribute('data-found'), '', 'the reveal holds');
@@ -559,7 +559,7 @@ describe('W65 page (Playwright)', () => {
     const peek = spot(page, 'bookshelf');
     assert.equal(await peek.getAttribute('data-peek'), '');
     assert.equal(await peek.getAttribute('data-found'), null);
-    assert.equal(await peek.locator('img.hs-pom-img').getAttribute('src'), 'images/pom/sable_happy.webp');
+    assert.equal(await peek.locator('img.hs-pom-img').getAttribute('src'), 'images/pom/sable_content.webp');
     assert.equal(await clockText(page), '0.0s');
     await until(page, ROUND(2));
     for (const id of ['bookshelf', 'couch', 'table', 'plant']) await spot(page, id).click();
@@ -615,7 +615,7 @@ describe('W65 page (Playwright)', () => {
     assert.match(await page.locator('.hs-room').getAttribute('style'), /--hs-fur:\s*rgb\(46,? 46,? 56\)/);
     await winAll(page);
     assert.equal(await page.locator('.hs-line').textContent(), '...you have sharp eyes.');
-    assert.equal(await spot(page, 'couch').locator('img.hs-pom-img').getAttribute('src'), 'images/pom/black_ecstatic.webp');
+    assert.equal(await spot(page, 'couch').locator('img.hs-pom-img').getAttribute('src'), 'images/pom/black_content.webp');
   });
 
   it('a game she mostly wins ends on her missed line', async (t) => {
@@ -767,6 +767,60 @@ describe('W65 page (Playwright)', () => {
       await until(page, ROUND(2));
       await check('round 2, after a find');
     }
+  });
+
+  /* ---- the picture ---- */
+
+  // Forced states, measured on the real page. `seen` is the part of her picture that is not empty.
+  const covered = (page) => page.evaluate(() => {
+    const seen = { left: 0.27, right: 0.76, top: 0.12, bottom: 0.89 };
+    const box = (el) => {
+      const b = el.getBoundingClientRect();
+      if (!el.matches('.hs-pom')) return b;
+      return { left: b.left + b.width * seen.left, right: b.left + b.width * seen.right, top: b.top + b.height * seen.top, bottom: b.top + b.height * seen.bottom };
+    };
+    const meet = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+    const spots = [...document.querySelectorAll('.hs-spot')];
+    const parts = { found: '.hs-burst svg > *, .hs-pom', peek: '.hs-pom', tail: '.hs-tail', bark: '.hs-bark' };
+    const out = [];
+    for (const spot of spots) {
+      for (const [state, selector] of Object.entries(parts)) {
+        spot.setAttribute(`data-${state}`, '');
+        for (const other of spots.filter((s) => s !== spot)) {
+          const tag = other.querySelector('.hs-tag');
+          if (getComputedStyle(tag).opacity === '0') continue;
+          if ([...spot.querySelectorAll(selector)].some((p) => meet(box(p), box(tag)))) out.push(`${spot.dataset.spot} ${state} over "${other.dataset.spot}"`);
+        }
+        spot.removeAttribute(`data-${state}`);
+      }
+    }
+    const portraits = [...document.querySelectorAll('.hs-portrait')].map((el) => el.offsetWidth - el.offsetHeight);
+    return { out, portraits };
+  });
+  for (const [name, get] of [['Chromium', () => browser], ['WebKit', () => safari]]) {
+    it(`${name}: no clue and no find covers another spot's name, and the portraits are round`, async (t) => {
+      for (const width of [320, 375, 700, 1280]) {
+        const { page } = await open(t, { viewport: { width, height: 900 }, reducedMotion: 'reduce', engine: get() });
+        await play(page);
+        // Otherwise every measurement is of the moment before the change.
+        await page.addStyleTag({ content: '.hs-room, .hs-room * { transition: none !important; }' });
+        assert.deepEqual(await covered(page), { out: [], portraits: [0, 0] }, `${width}px`);
+      }
+    });
+  }
+
+  it('the results take the spots out of the keyboard order, and a new game puts them back', async (t) => {
+    const { page } = await open(t, { reducedMotion: 'reduce' });
+    await play(page);
+    for (const [round, id] of [[2, 'bookshelf'], [3, 'curtain'], [0, 'couch']]) {
+      await spot(page, id).click();
+      await until(page, round ? ROUND(round) : 'Game over. Found 3 of 3.');
+    }
+    assert.equal(await page.evaluate(() => document.querySelector('.hs-room').inert), true);
+    assert.equal(await page.evaluate(() => document.activeElement.className.includes('hs-again')), true);
+    await page.locator('.hs-again').click();
+    assert.equal(await page.evaluate(() => document.querySelector('.hs-room').inert), false);
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.spot), 'bookshelf');
   });
 
   /* ---- 8: axe ---- */

@@ -81,6 +81,9 @@ export function openHideSeek({ card, timed, readCoat }) {
 
   /* ---------- drawing ---------- */
 
+  // Her closed smile: at this size her open mouth reads as a frown.
+  const picture = () => `images/pom/${coat}_content.webp`;
+
   function render() {
     const s = game.state;
     for (const button of spots) {
@@ -95,8 +98,7 @@ export function openHideSeek({ card, timed, readCoat }) {
       const heard = spent ? SPENT_WORDS : CLUE_WORDS.find(([clue]) => here && s.clues[clue])?.[1];
       put(button, 'aria-label', heard ? `${nameOf(id)}, ${heard}` : nameOf(id));
       // A picture only once she is out, and only in her spot.
-      const mood = s.found ? 'ecstatic' : 'happy';
-      put(button.querySelector('.hs-pom-img'), 'src', here && s.found !== null ? `images/pom/${coat}_${mood}.webp` : null);
+      put(button.querySelector('.hs-pom-img'), 'src', here && s.found !== null ? picture() : null);
     }
 
     write(roundShown, `Round ${s.round}/${s.rounds}`);
@@ -110,7 +112,10 @@ export function openHideSeek({ card, timed, readCoat }) {
       time.toggleAttribute('data-urgent', left <= 3);
       bar.firstElementChild.style.transform = `scaleX(${left / s.limit})`;
     }
-    hud.hidden = s.phase === 'over';
+    const over = s.phase === 'over';
+    hud.hidden = over;
+    room.inert = over; // nothing left to guess
+    status.classList.toggle('visually-hidden', over); // the results say it on the page
     onward.hidden = s.phase !== 'waiting';
   }
 
@@ -174,7 +179,7 @@ export function openHideSeek({ card, timed, readCoat }) {
     room.dataset.coat = coat;
     room.style.setProperty('--hs-fur', `rgb(${COATS[coat].fur.map((v) => Math.round(v * 255)).join(' ')})`);
     // Fetched ahead, away from the spots, so she is not late when found.
-    for (const mood of ['ecstatic', 'happy']) new Image().src = `images/pom/${coat}_${mood}.webp`;
+    new Image().src = picture();
     apply(game.start());
   }
 
@@ -188,6 +193,8 @@ export function openHideSeek({ card, timed, readCoat }) {
     poster.hidden = false;
     intro.hidden = false;
     status.textContent = '';
+    status.classList.remove('visually-hidden');
+    panel.style.minHeight = '';
     delete card.dataset.clock;
     part('[data-hs-play]').focus();
   }
@@ -231,6 +238,8 @@ export function openHideSeek({ card, timed, readCoat }) {
     sync();
   });
 
+  // The closed card's height, so Play moves nothing below it.
+  panel.style.minHeight = `${panel.offsetHeight}px`;
   poster.hidden = true;
   intro.hidden = true;
   stage.append(room);

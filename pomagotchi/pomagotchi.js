@@ -456,5 +456,4 @@ function initHideSeek() {
   });
 
   card.querySelectorAll('[data-hs-control]').forEach((el) => { el.hidden = false; });
-  card.classList.add('hs-ready');
 }

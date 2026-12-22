@@ -116,7 +116,7 @@ const ART = { bookshelf, curtain, couch, table, plant };
 const TAIL = svg(64, 72, `<g fill="var(--hs-fur)"><path d="M4 70C-2 50 4 26 18 14Q20 4 31 7 37-1 45 6 56 4 57 15 66 21 60 30 62 40 52 41 46 48 39 42 32 44 32 37 24 42 24 52 26 62 20 71Z"/></g>
   <g fill="none" stroke-linecap="round"><path d="M12 62C8 44 15 27 29 19 40 13 50 18 49 26 48 32 41 33 38 29" stroke="#fff" stroke-width="3.6" opacity=".5"/><path d="M19 64C17 50 20 40 27 33M31 11C37 9 43 10 47 13" stroke="#2A1230" stroke-width="2.4" opacity=".22"/></g>`);
 const SHAKE = svg(14, 44, '<path d="M9 3Q1 11 8 19T8 41" stroke="#FFF3C9" stroke-width="4" stroke-linecap="round" fill="none"/>');
-const BURST = svg(200, 200, [[100, 12, 11], [38, 38, 8], [162, 36, 9], [14, 92, 7], [186, 96, 8], [62, 12, 5], [140, 8, 5]].map(([x, y, r], i) => star(x, y, r, i % 2 ? '#FFD9EC' : '#FFE9A8')).join(''));
+const BURST = svg(200, 200, [[100, 34, 11], [68, 44, 8], [134, 43, 9], [47, 52, 6], [155, 53, 7], [82, 24, 5], [120, 22, 5]].map(([x, y, r], i) => star(x, y, r, i % 2 ? '#FFD9EC' : '#FFE9A8')).join(''));
 const CROSS = svg(12, 12, '<path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>', 'hs-cross');
 
 /** What goes inside one spot's button. Every spot gets the same parts, so
@@ -145,7 +145,8 @@ export function backdrop() {
   for (let i = 0; i <= 16; i += 1) {
     const x = i * 50;
     const y = 8 + 20 * Math.abs(Math.sin((Math.PI * i) / 4));
-    bulbs.push(`<circle class="hs-bulb" cx="${x}" cy="${(y + 6).toFixed(1)}" r="4.6" fill="${['#FFE9A8', '#FFB9DA', '#BFE6FF', '#CDBBFF'][i % 4]}"/>`);
+    // The glow is two faint circles: Safari draws no filter inside an SVG.
+    bulbs.push(`<g transform="translate(${x} ${(y + 6).toFixed(1)})"><circle r="11" fill="#FFE9A8" opacity=".16"/><circle r="7.5" fill="#FFE9A8" opacity=".3"/><circle r="4.6" fill="${['#FFE9A8', '#FFB9DA', '#BFE6FF', '#CDBBFF'][i % 4]}"/></g>`);
   }
   const lights = svg(800, 40, `<path d="${[0, 200, 400, 600].map((x) => `M${x} 8Q${x + 100} 48 ${x + 200} 8`).join('')}" stroke="#9E86C9" stroke-width="2" fill="none"/>${bulbs.join('')}`);
   const paw = '<g fill="#F9D3E6" opacity=".7"><ellipse cx="200" cy="52" rx="21" ry="10"/><ellipse cx="172" cy="40" rx="9" ry="5"/><ellipse cx="190" cy="33" rx="9" ry="5"/><ellipse cx="211" cy="33" rx="9" ry="5"/><ellipse cx="229" cy="40" rx="9" ry="5"/></g>';

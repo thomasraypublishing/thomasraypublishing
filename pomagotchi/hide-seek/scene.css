@@ -7,6 +7,7 @@
    ======================================================================== */
 .hs-room {
   position: relative; width: 100%; aspect-ratio: 4 / 5; overflow: hidden;
+  border-radius: 18.5px 18.5px 0 0; /* the poster's, inside the card's border */
   --floor: 40%; --pom: 30cqw;
   color: #fff; background: #2A2052; isolation: isolate;
 }
@@ -24,7 +25,6 @@
 }
 .hs-lights { inset: -0.5cqw 0 auto 0; height: 9cqw; }
 .hs-lights svg { width: 200%; height: auto; }
-.hs-bulb { filter: drop-shadow(0 0 5px currentColor); color: #FFE9A8; }
 .hs-panels {
   inset: auto 0 var(--floor) 0; height: 15%;
   border-top: 0.9cqw solid #B79BE0;
@@ -45,13 +45,13 @@
 .hs-rug { left: 14%; width: 74%; bottom: 3%; }
 .hs-window { left: 39%; width: 27cqw; top: 18.5%; }
 .hs-portrait {
-  position: absolute; width: 15cqw; aspect-ratio: 1; border-radius: 50%; overflow: hidden;
+  position: absolute; width: var(--pw, 15cqw); height: var(--pw, 15cqw); border-radius: 50%; overflow: hidden;
   border: 1.2cqw solid #F2C66D; background: radial-gradient(#8FB6F2, #5A64B8);
   box-shadow: 0 0.6cqw 1.6cqw rgba(16, 8, 40, 0.45);
 }
 .hs-portrait img { display: block; width: 100%; height: 100%; }
 .hs-p1 { left: 8%; top: 11%; }
-.hs-p2 { right: 5%; top: 15%; width: 13cqw; background: radial-gradient(#FFD0E6, #C46BA6); }
+.hs-p2 { --pw: 13cqw; right: 5%; top: 15%; background: radial-gradient(#FFD0E6, #C46BA6); }
 
 /* ---------- the five spots ---------- */
 
@@ -89,7 +89,7 @@
 }
 .hs-spot[data-spot="bookshelf"] { --tx: 95%; --ty: 5%; --hx: -70%; }
 .hs-spot[data-spot="curtain"] { --tx: 66%; --ty: -12%; --hy: -60%; }
-.hs-spot[data-spot="couch"] { --tx: 60%; --ty: 88%; --hy: 80%; }
+.hs-spot[data-spot="couch"] { --tx: 52.5%; --ty: 88%; --hy: 80%; }
 .hs-spot[data-spot="table"] { --tx: calc(var(--pom) * -0.34); --ty: 10%; --hx: 70%; --tf: -1; }
 .hs-spot[data-spot="plant"] { --tx: calc(var(--pom) * -0.24); --ty: 2%; --hx: 70%; --tf: -1; }
 .hs-spot[data-tail] .hs-tail { opacity: 1; transform: scaleX(var(--tf, 1)); }
@@ -113,7 +113,7 @@
    piece's width and height); --kx and --ky tuck her part-way back when the time
    runs out and she only peeks. */
 .hs-spot { --pl: 50%; --pb: 0%; --kx: 0%; --ky: 0%; }
-.hs-spot[data-spot="bookshelf"] { --pl: calc(100% + var(--pom) * 0.2); --pb: 1%; --kx: -15%; }
+.hs-spot[data-spot="bookshelf"] { --pl: calc(100% + var(--pom) * 0.14); --pb: 1%; --kx: -15%; }
 .hs-spot[data-spot="curtain"] { --pb: 4%; }
 .hs-spot[data-spot="couch"] { --pb: 78%; --ky: 12%; }
 .hs-spot[data-spot="table"] { --pb: 54%; --ky: 22%; }
@@ -126,13 +126,15 @@
 .hs-pom-img:not([src]) { visibility: hidden; }
 .hs-burst {
   width: calc(var(--pom) * 1.35); aspect-ratio: 1; left: var(--pl); margin-left: calc(var(--pom) * -0.675);
-  bottom: calc(var(--pb) - 6cqw); opacity: 0; transform: scale(0.6);
+  bottom: calc(var(--pb) - var(--pom) * 0.2); opacity: 0; transform: scale(0.6);
 }
 .hs-spot[data-found] .hs-pom { opacity: 1; transform: scale(1.12); }
 .hs-spot[data-peek] .hs-pom { opacity: 1; transform: translate(var(--kx), var(--ky)); }
 .hs-spot[data-found] .hs-burst { opacity: 1; transform: none; }
 .hs-spot:is([data-found], [data-peek]) { z-index: 6; }
-.hs-spot:is([data-found], [data-peek]) :is(.hs-tail, .hs-lines, .hs-bark, .hs-tag) { opacity: 0; }
+.hs-spot:is([data-found], [data-peek]) :is(.hs-tail, .hs-lines, .hs-bark) { opacity: 0; }
+/* The guessing is over, so no name is left for her or her stars to cover. */
+.hs-room:has([data-found], [data-peek]) .hs-tag { opacity: 0; }
 .hs-spot:is([data-found], [data-peek]) .hs-art { transform: none; }
 .hs-spot[data-found] .hs-art { filter: drop-shadow(0 0 1.6cqw rgba(255, 233, 168, 0.85)); }
 .hs-spot[data-found] .hs-drape-l { transform: translateX(-34px); }
@@ -160,12 +162,12 @@
   .hs-window { left: 27%; width: 17cqw; top: 13%; }
   .hs-beam { inset: 66% 44% 4% 18%; }
   .hs-rug { left: 25%; width: 50%; bottom: 1%; }
-  .hs-portrait { width: 8.500cqw; border-width: 0.65cqw; }
-  .hs-p1 { left: 56%; top: 17%; } .hs-p2 { left: 68%; right: auto; top: 23%; width: 7cqw; }
+  .hs-portrait { border-width: 0.65cqw; }
+  .hs-p1 { --pw: 8.500cqw; left: 56%; top: 17%; } .hs-p2 { --pw: 7cqw; left: 68%; right: auto; top: 23%; }
   .hs-spot[data-spot="bookshelf"] { --w: 17cqw; --x: 4%; --b: 27%; }
   .hs-spot[data-spot="curtain"] { --w: 22cqw; --x: 24.5%; --b: 29.5%; --tx: 26%; }
   .hs-spot[data-spot="couch"] { --w: 29cqw; --x: 52%; --b: 21%; --tx: 17%; z-index: 3; }
-  .hs-spot[data-spot="table"] { --w: 21cqw; --x: 31%; --b: 4%; }
+  .hs-spot[data-spot="table"] { --w: 21cqw; --x: 34.5%; --b: 4%; }
   .hs-spot[data-spot="plant"] { --w: 12.500cqw; --x: 84%; --b: 23%; }
 }
 
@@ -175,9 +177,9 @@ html[data-motion="full"] .hs-pom { transition: opacity 0.12s ease, transform 0.5
 html[data-motion="full"] .hs-burst { transition: opacity 0.3s ease 0.12s, transform 0.5s ease 0.12s; }
 html[data-motion="full"] .hs-bark { transition: opacity 0.12s ease; }
 html[data-motion="full"] :is(.hs-drape, .hs-art) { transition: transform 0.45s cubic-bezier(0.2, 0, 0, 1), filter 0.2s ease, opacity 0.2s ease; }
-html[data-motion="full"] .hs-spot[data-tail] .hs-tail svg { animation: hs-wag 0.42s ease-in-out infinite alternate; transform-origin: 40% 100%; }
-html[data-motion="full"] .hs-spot[data-bark] .hs-bark { animation: hs-bark 0.5s ease-in-out infinite alternate; }
-html[data-motion="full"] .hs-spot[data-rustle]:not([data-found], [data-peek]) .hs-art { animation: hs-rustle 0.16s ease-in-out infinite alternate; }
+html[data-motion="full"] .hs-spot[data-tail] .hs-tail svg { animation: hs-wag 0.42s ease-in-out infinite alternate; animation-play-state: var(--loops, paused); transform-origin: 40% 100%; }
+html[data-motion="full"] .hs-spot[data-bark] .hs-bark { animation: hs-bark 0.5s ease-in-out infinite alternate; animation-play-state: var(--loops, paused); }
+html[data-motion="full"] .hs-spot[data-rustle]:not([data-found], [data-peek]) .hs-art { animation: hs-rustle 0.16s ease-in-out infinite alternate; animation-play-state: var(--loops, paused); }
 html[data-motion="full"] .hs-spot[data-found] .hs-pom-img { animation: hs-jump 0.5s ease-out 0.15s 2 alternate; }
 html[data-motion="full"] .hs-spot:is([data-found], [data-peek]) :is(.hs-tail svg, .hs-bark) { animation: none; }
 @keyframes hs-wag { from { transform: rotate(-9deg); } to { transform: rotate(13deg); } }

@@ -438,10 +438,7 @@ html[data-motion="full"] .pom-sprite:not(.wiggle):not(.bounce):not(.sit):not(.sp
 .hs-poster img { aspect-ratio: 4 / 5; object-fit: cover; border-radius: 18.5px 18.5px 0 0; }
 @container (min-width: 640px) { .hs-poster img { aspect-ratio: 16 / 9.5; } }
 .hs-panel { padding: 20px 22px 24px; }
-/* room for the clock and the results, so nothing below jumps; from 560px
-   the results' buttons and badge share a row and need less */
-.hs-ready .hs-panel { min-height: 20rem; }
-@media (min-width: 560px) { .hs-ready .hs-panel { min-height: 16rem; } }
+@media (min-width: 560px) { .hs-panel { min-height: 12.5rem; } } /* what the results need there */
 .hs-panel h3 {
   margin: 0 0 6px; color: var(--pg-ink);
   font-family: var(--fredoka); font-weight: 600; font-size: 1.25rem; line-height: 1.2;
