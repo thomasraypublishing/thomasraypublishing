@@ -331,6 +331,7 @@ stop it.
   post is in the index, the feed, `sitemap.xml` and `routes.json`, in the
   same order, with its dates and search data in agreement.
 
+- **`w65.test.js`** (W65): Pomagotchi's Hide & Seek, the rules without a browser and the card in Chromium and WebKit on a paused clock.
 - **`craft.test.js`** — in Chromium and WebKit: scroll reveals settle and
   clean up after themselves, press and hover feedback really moves, the paw
   reveal and the page's own reveal never run together, and every transition

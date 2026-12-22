@@ -425,6 +425,37 @@ html[data-motion="full"] .pom-sprite:not(.wiggle):not(.bounce):not(.sit):not(.sp
 .cards.cards-2x2 { grid-template-columns: 1fr; }
 @media (min-width: 600px) { .cards.cards-2x2 { grid-template-columns: repeat(2, 1fr); } }
 
+/* ---------- Hide & Seek: the closed card ----------
+   Only what it needs before Play; hide-seek/scene.css and game.css arrive
+   then. The poster takes the room's two shapes, so Play moves nothing. */
+.hs-card {
+  margin-top: 16px;
+  background: var(--pg-card);
+  border: 1.5px solid var(--pg-rule); border-radius: 20px;
+}
+.hs-card [hidden] { display: none; }
+.hs-stage { container-type: inline-size; }
+.hs-poster, .hs-poster img { display: block; width: 100%; }
+.hs-poster img { aspect-ratio: 4 / 5; object-fit: cover; border-radius: 18.5px 18.5px 0 0; }
+@container (min-width: 640px) { .hs-poster img { aspect-ratio: 16 / 9.5; } }
+.hs-panel { padding: 20px 22px 24px; }
+/* room for the clock and the results, so nothing below jumps; from 560px
+   the results' buttons and badge share a row and need less */
+.hs-ready .hs-panel { min-height: 20rem; }
+@media (min-width: 560px) { .hs-ready .hs-panel { min-height: 16rem; } }
+.hs-panel h3 {
+  margin: 0 0 6px; color: var(--pg-ink);
+  font-family: var(--fredoka); font-weight: 600; font-size: 1.25rem; line-height: 1.2;
+}
+.hs-panel p { margin: 0; font-size: 0.9375rem; color: var(--pg-ink2); }
+.hs-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 14px; }
+.hs-check {
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 44px; min-width: 44px; font-size: 0.9375rem; cursor: pointer;
+}
+.hs-check input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--pg-btn-bg); }
+.hs-panel .hs-status:not(:empty) { margin-top: 12px; }
+
 .shot-row {
   display: grid; grid-template-columns: 1fr;
   gap: 28px 18px; margin-top: 30px; align-items: start;

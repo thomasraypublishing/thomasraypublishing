@@ -1,0 +1,38 @@
+/* ========================================================================
+   game.css: the Hide & Seek panel while a game is on: round, clock, status
+   and results. Loaded when Play is pressed. The closed card is styled in
+   pomagotchi.css, the room in scene.css. Colours are the page's own, so all
+   four times of day follow. Nothing here moves.
+   ======================================================================== */
+.hs-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.hs-panel .hs-round, .hs-time {
+  font-family: var(--fredoka); font-weight: 500; font-size: 1.0625rem; color: var(--pg-ink);
+}
+.hs-time { padding: 2px 10px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+/* the last three seconds: a ring and heavier figures, not a colour */
+.hs-time[data-urgent] { outline: 2px solid var(--pg-ink); font-weight: 600; }
+.hs-done { margin-left: auto; }
+.hs-hud .hs-done { min-height: 44px; padding: 8px 20px; }
+
+.hs-bar { height: 8px; margin-top: 10px; overflow: hidden; border-radius: 999px; background: var(--pg-rule); }
+.hs-bar span { display: block; height: 100%; background: var(--pg-tx-accent); transform-origin: left center; }
+
+.hs-continue { margin-top: 12px; }
+
+.hs-results h3 {
+  margin: 0; color: var(--pg-ink);
+  font-family: var(--fredoka); font-weight: 600; font-size: 1.5rem; line-height: 1.2;
+}
+.hs-panel .hs-counts { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 4px; color: var(--pg-ink); font-weight: 600; }
+.hs-panel .hs-line { margin-top: 4px; color: var(--pg-tx-accent); font-family: var(--fredoka); font-weight: 500; font-size: 1.0625rem; }
+.hs-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+.hs-actions .hs-done { margin-left: 0; }
+
+/* the page's button and badge ease on hover; here that waits for full motion */
+html:not([data-motion="full"]) .hs-card :is(.btn, .store-badge, button) { transition: none; }
+
+@media (forced-colors: active) {
+  .hs-bar { border: 1px solid CanvasText; }
+  .hs-bar span { background: CanvasText; }
+  .hs-time[data-urgent] { outline-color: CanvasText; }
+}

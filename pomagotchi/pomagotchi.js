@@ -302,6 +302,7 @@ function initReveals() {
 initQuietControl();
 initTimeOfDay();
 initPom();
+initHideSeek(); // before the reveals: it sets the card's height
 initReveals();
 
 
@@ -404,3 +405,56 @@ function initClip() {
 }
 
 initClip();
+
+/* ========================================================================
+   Hide & Seek. The page carries only the closed card. The game's two
+   stylesheets and its module are asked for when Play is pressed, and take
+   the card over once all three have arrived.
+   ======================================================================== */
+function initHideSeek() {
+  const card = document.getElementById('hide-and-seek');
+  if (!card) return;
+  const button = card.querySelector('[data-hs-play]');
+  const untimed = card.querySelector('[data-hs-untimed]');
+  const status = card.querySelector('.hs-status');
+  let loading = false;
+  let failures = 0;
+
+  const addStyle = (href) => new Promise((resolve, reject) => {
+    if (document.querySelector(`link[href="${href}"]`)) { resolve(); return; }
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    link.onload = resolve;
+    link.onerror = () => { link.remove(); reject(new Error(`could not load ${href}`)); };
+    document.head.append(link);
+  });
+  const readCoat = () =>
+    document.querySelector('.coat-row .coat[aria-pressed="true"]')?.dataset.coat || 'sable';
+
+  button.addEventListener('click', async () => {
+    if (loading) return;
+    loading = true;
+    status.textContent = '';
+    // Wait for all three, failed or not, so a second try starts clean. Safari
+    // remembers a failed import, so a retry asks under a new address.
+    const loaded = await Promise.allSettled([
+      import(`./hide-seek/game.js${failures ? `?try=${failures}` : ''}`),
+      addStyle('hide-seek/scene.css'),
+      addStyle('hide-seek/game.css'),
+    ]);
+    loading = false;
+    try {
+      const failed = loaded.find((one) => one.status === 'rejected');
+      if (failed) throw failed.reason;
+      loaded[0].value.openHideSeek({ card, timed: !untimed.checked, readCoat });
+    } catch (error) {
+      failures += 1;
+      status.textContent = 'The game did not load. Please try again.';
+      console.warn('Hide & Seek did not load:', error);
+    }
+  });
+
+  card.querySelectorAll('[data-hs-control]').forEach((el) => { el.hidden = false; });
+  card.classList.add('hs-ready');
+}
