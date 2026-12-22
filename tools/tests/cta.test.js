@@ -11,7 +11,7 @@
         (an href, a JSON-LD "installUrl" string, anything).
 
    Out of scope on purpose: apps.apple.com links whose slug isn't one of
-   ours (the five iMessage sticker packs on index.html — different Apple
+   ours (the three iMessage sticker packs on play/index.html — different Apple
    apps entirely) and Apple's own generic destinations (apps.apple.com/redeem,
    apps.apple.com/account/subscriptions). Those are a different Apple
    destination by design, not a drifted product link — see products.json. */

@@ -284,7 +284,7 @@ stop it.
   products' slugs, wherever it appears (an `href`, a JSON-LD `installUrl`
   string) — it must match that product's canonical URL exactly, catching a
   wrong id or a country/locale drift anywhere on the site. Out of scope on
-  purpose: the five iMessage sticker packs on `play/index.html` (different Apple
+  purpose: the three iMessage sticker packs on `play/index.html` (different Apple
   apps entirely) and Apple's own generic destinations
   (`apps.apple.com/redeem`, `apps.apple.com/account/subscriptions`) — see
   the comment at the top of `products.json`.
@@ -313,6 +313,7 @@ stop it.
   when the craft pass wired them into every public page. A second test
   fails if any page loads a module that is not on the list.
 
+- **`w31.test.js`** — the sticker packs: the cards on `play/index.html`, the search data, the four pages that say how many there are and the home page figure all agree; addresses that have gone stay gone; and the cards make one row under the headline.
 - **`w40.test.js`** — the page itself scrolls smoothly only after a click on an in-page link under full motion: never from a stylesheet, an arrival, Back, Pause or Reduce Motion.
 
 - **`w41.test.js`** — Trade RC in Chromium and WebKit: no overflow at 320px with doubled text, no dithered portrait after Pause, the typing demo's text stays readable once, and no label on a plain `div` or `span`.

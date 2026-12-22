@@ -458,20 +458,6 @@
         "delay": "0s"
       }
     },
-    "#stickers > div.wrap > div.stickers > a.stk:nth-of-type(4)": {
-      "background-color": {
-        "duration": "1.2s",
-        "timingFunction": "ease",
-        "delay": "0s"
-      }
-    },
-    "#stickers > div.wrap > div.stickers > a.stk:nth-of-type(5)": {
-      "background-color": {
-        "duration": "1.2s",
-        "timingFunction": "ease",
-        "delay": "0s"
-      }
-    },
     "#contact": {
       "background-color": {
         "duration": "1.2s",
