@@ -28,6 +28,7 @@ const UP = (spot) => `Time's up. Your pom was hiding behind the ${spot}.`;
 const NOT = (spot) => `Not behind the ${spot}.`;
 const LOST = ' 3 seconds lost.';
 const FAILED = 'The game did not load. Please try again.';
+const LOADING = 'The game is loading.';
 const STORE = 'https://apps.apple.com/us/app/pomagotchi/id6759592794';
 
 /* ---------- logic ---------- */
@@ -603,19 +604,63 @@ describe('W65 page (Playwright)', () => {
       let release;
       const held = new Promise((resolve) => { release = resolve; });
       await context.route(/hide-seek\/game\.js/, async (r) => { await held; await r.fallback(); });
-      await page.locator('[data-hs-play]').click();
+      // Playwright's own click can scroll the card away before it presses.
+      await page.locator('[data-hs-play]').evaluate((el) => {
+        el.scrollIntoView({ block: 'center', behavior: 'instant' });
+        el.focus({ preventScroll: true });
+        el.click();
+      });
       await page.evaluate(leave);
       const where = () => page.evaluate(() => [Math.round(scrollY), document.activeElement.outerHTML.slice(0, 60)]);
       const before = await where();
+      await tick(page, 1.1);
+      assert.equal(await page.locator('.hs-status').textContent(), LOADING);
       release();
       await page.waitForFunction(() => document.querySelector('link[href="hide-seek/game.css"]'));
       await page.waitForLoadState('networkidle');
       await page.waitForTimeout(300);
       assert.equal(await page.locator('.hs-room').count(), 0);
+      assert.equal(await page.locator('.hs-status').textContent(), '', 'the loading line stayed');
       assert.deepEqual(await where(), before);
       await play(page); // and Play still works
     });
   }
+
+  for (const [width, scale] of [[320, 1], [375, 2], [1280, 1]]) {
+    it(`3: a slow load says so after a second, moves nothing, and stops saying it when the game opens, ${width}px at ${scale * 100}% text`, async (t) => {
+      const { context, page } = await open(t, { viewport: { width, height: 900 } });
+      if (scale === 2) await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+      let release;
+      const held = new Promise((resolve) => { release = resolve; });
+      await context.route(/hide-seek\/game\.js/, async (r) => { await held; await r.fallback(); });
+      const places = () => page.evaluate(() => ['.hs-card', '.hs-card h3', '[data-hs-play]', '.hs-check'].map((s) => {
+        const [r, card] = [s, '.hs-card'].map((one) => document.querySelector(one).getBoundingClientRect());
+        return [s, r.left, r.top - card.top, r.width, r.height].map((n) => (typeof n === 'number' ? Math.round(n * 10) / 10 : n)).join(' ');
+      }));
+      const line = () => page.locator('.hs-status').textContent();
+      await page.locator('[data-hs-play]').hover();
+      await page.waitForFunction(() => document.querySelector('[data-hs-play]').getAnimations().length === 0, null, { polling: 50 });
+      const closed = await places();
+      await page.locator('[data-hs-play]').click();
+      await tick(page, 0.9);
+      assert.equal(await line(), '');
+      await tick(page, 0.2);
+      assert.equal(await line(), LOADING);
+      assert.deepEqual(await places(), closed);
+      assert.equal(await focused(page), 'Find the Pom!');
+      release();
+      await page.waitForFunction(() => document.activeElement?.dataset.spot === 'bookshelf', null, { polling: 50 });
+      assert.notEqual(await line(), LOADING);
+      assert.equal(await page.locator('.hs-card[data-loading]').count(), 0);
+    });
+  }
+
+  it('3: a quick load never says it is loading', async (t) => {
+    const { page } = await open(t);
+    await play(page);
+    await tick(page, 2);
+    assert.ok(!(await said(page)).includes(LOADING));
+  });
 
   it('3: the second tap of a double tap on Done does not start another game', async (t) => {
     const { page } = await open(t);

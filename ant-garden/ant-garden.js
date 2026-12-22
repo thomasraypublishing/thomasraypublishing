@@ -118,6 +118,8 @@ function initFeed() {
     loading = true;
     status.textContent = '';
     const wasInView = inView(); // a screen reader can press what is not on screen
+    // On a slow connection, say that the press was heard.
+    const slow = setTimeout(() => { status.textContent = 'The game is loading.'; }, 1000);
     let timer;
     const tooLong = new Promise((_, reject) => {
       timer = setTimeout(() => reject(new Error('no answer in 20 seconds')), 20000);
@@ -127,7 +129,7 @@ function initFeed() {
       const loaded = await Promise.race([tooLong, Promise.allSettled([
         import(`./feed/game.js${again()}`),
         addStyle('feed/game.css'),
-      ])]);
+      ])]).finally(() => { clearTimeout(slow); status.textContent = ''; });
       const failed = loaded.find((one) => one.status === 'rejected');
       if (failed) throw failed.reason;
       // Someone who has moved on since is not pulled back to the game.

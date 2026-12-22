@@ -459,6 +459,11 @@ function initHideSeek() {
     loading = true;
     status.textContent = '';
     const wasInView = inView(); // a screen reader can press what is not on screen
+    // On a slow connection, say that the press was heard.
+    const slow = setTimeout(() => {
+      card.dataset.loading = '';
+      status.textContent = 'The game is loading.';
+    }, 1000);
     let timer;
     const tooLong = new Promise((_, reject) => {
       timer = setTimeout(() => reject(new Error('no answer in 20 seconds')), 20000);
@@ -469,7 +474,11 @@ function initHideSeek() {
         import(`./hide-seek/game.js${again()}`),
         addStyle('hide-seek/scene.css'),
         addStyle('hide-seek/game.css'),
-      ])]);
+      ])]).finally(() => {
+        clearTimeout(slow);
+        delete card.dataset.loading;
+        status.textContent = '';
+      });
       const failed = loaded.find((one) => one.status === 'rejected');
       if (failed) throw failed.reason;
       // Someone who has moved on since is not pulled back to the game.

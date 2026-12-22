@@ -29,6 +29,7 @@ const CARRY = 'It is bringing the seed back to the nest.';
 const HOME = 'The seed is home.';
 const OVER = 'Three seeds, carried home. Coming soon to iPhone, iPad and Mac.';
 const FAILED = 'The game did not load. Please try again.';
+const LOADING = 'The game is loading.';
 const MOODS = ['day', 'dusk', 'night', 'contrast'];
 
 function seeded(seed) {
@@ -748,20 +749,56 @@ describe('W67 page (Playwright)', () => {
       let release;
       const held = new Promise((resolve) => { release = resolve; });
       await context.route(/feed\/game\.js/, async (r) => { await held; await r.fallback(); });
-      await playButton(page).click();
+      // Playwright's own click can scroll the card away before it presses.
+      await playButton(page).evaluate((el) => {
+        el.scrollIntoView({ block: 'center', behavior: 'instant' });
+        el.focus({ preventScroll: true });
+        el.click();
+      });
       await page.evaluate(leave);
       const where = () => page.evaluate(() => [Math.round(scrollY), document.activeElement.outerHTML.slice(0, 60)]);
       const was = await where();
+      await tick(page, 1.1);
+      assert.equal(await page.locator('.agf-line').textContent(), LOADING);
       release();
       // The same address is the same module: this is over when the page's own request is.
       await page.evaluate(() => import('/ant-garden/feed/game.js'));
       await page.waitForFunction(() => document.querySelector('link[href="feed/game.css"]')?.sheet, null, { polling: 50 });
       await page.waitForTimeout(300);
       assert.equal(await page.locator('.agf-stage svg').count(), 0);
+      assert.equal(await page.locator('.agf-line').textContent(), '', 'the loading line stayed');
       assert.deepEqual(await where(), was);
       await play(page); // and Play still works
     });
   }
+
+  for (const width of [320, 1280]) {
+    it(`a slow load says so after a second, moves nothing, and stops saying it when the game opens, ${width}px`, async (t) => {
+      const { context, page } = await open(t, { viewport: { width, height: 900 } });
+      let release;
+      const held = new Promise((resolve) => { release = resolve; });
+      await context.route(/feed\/game\.js/, async (r) => { await held; await r.fallback(); });
+      const height = () => page.locator('.agf').evaluate((el) => Math.round(el.getBoundingClientRect().height * 10) / 10);
+      const line = () => page.locator('.agf-line').textContent();
+      const closed = await height();
+      await playButton(page).click();
+      await tick(page, 0.9);
+      assert.equal(await line(), '');
+      await tick(page, 0.2);
+      assert.equal(await line(), LOADING);
+      assert.equal(await height(), closed);
+      release();
+      await focusOn(page, 'Drop a seed');
+      assert.equal(await line(), '');
+    });
+  }
+
+  it('a quick load never says it is loading', async (t) => {
+    const { page } = await open(t);
+    await play(page);
+    await tick(page, 2);
+    assert.ok(!(await said(page)).includes(LOADING));
+  });
 
   it('the button is plainly out of use with no seeds left: it does not lift under the pointer', async (t) => {
     const { page } = await open(t);
@@ -994,6 +1031,11 @@ describe('W67 page (Playwright)', () => {
       }
       await until(page, OVER);
       await check('ended');
+      if (scale === 1) { // letters are up to this much wider on some computers
+        const wider = await page.addStyleTag({ content: '.agf-end * { letter-spacing: 0.5px !important; }' });
+        await check('ended, in wider letters');
+        await wider.evaluate((el) => el.remove());
+      }
       await page.locator('.agf-again').click();
       // The longest line there is, which one seed at a time never says.
       await page.evaluate(() => { document.querySelector('.agf-line').textContent = 'An ant is bringing a seed back to the nest.'; });

@@ -297,7 +297,7 @@ html[data-motion="full"] .ant .lb { animation: ag-step 0.7s ease-in-out infinite
 /* with JavaScript, the same room closed, playing and ended, so nothing below moves */
 .agf[data-mood] .agf-panel { min-height: 8.5rem; }
 @media (max-width: 560px) { .agf[data-mood] .agf-panel { min-height: 8.75rem; } }
-@media (max-width: 374.98px) { .agf[data-mood] .agf-panel { min-height: 12.75rem; } } /* two rows of buttons at the end */
+@media (max-width: 374.98px) { .agf[data-mood] .agf-panel { min-height: 13.25rem; } } /* room for two rows of buttons at the end */
 .agf-line { font-family: var(--fredoka); font-weight: 500; font-size: 1.1875rem; color: var(--leaf-text); }
 .agf-intro + .agf-line:not(:empty) { margin-top: 12px; }
 @media (max-width: 560px) { .agf-line { font-size: 1.0625rem; } } /* one row on a phone */

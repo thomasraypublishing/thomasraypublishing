@@ -48,4 +48,9 @@
 html .agf .agf-drop[aria-disabled="true"] { background: transparent; border-color: var(--rule); color: var(--ink-2); box-shadow: none; transform: none; cursor: default; }
 .agf-end { display: grid; justify-items: center; gap: 6px; }
 .agf-end h3 { font-size: 1.5rem; }
-@media (max-width: 374.98px) { .agf-line { min-height: 3.3em; } } /* a line can take two rows */
+@media (max-width: 374.98px) {
+  .agf-line { min-height: 3.3em; } /* a line can take two rows */
+  /* so the ending keeps its height even where wider letters wrap a line */
+  .agf-end h3 { font-size: 1.25rem; }
+  .agf-end .status { font-size: 1rem; }
+}
