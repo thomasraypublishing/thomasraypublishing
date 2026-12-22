@@ -1,10 +1,11 @@
 /* ========================================================================
    motion.js — the site's one motion policy, shared by every page.
-   Motion is OPT-IN on html[data-motion="full"], an attribute only this
-   module sets. So the settled page is what you get with no JavaScript,
-   before this module runs (first paint), under ?static=1 (the CI render),
+   Motion is OPT-IN on html[data-motion="full"], an attribute set first by
+   paw-head.js, before first paint, and kept up to date here. So the settled
+   page is what you get with no JavaScript, under ?static=1 (the CI render),
    under Reduce Motion, and when the visitor has paused motion on the site.
-   Stylesheets key their ambient animations off the attribute; scripts read
+   Stylesheets key their animations off the attribute, and looping ones also
+   wait for the Pause button (data-motion-control, quiet.js); scripts read
    isStatic() at use time, so a live preference change takes effect without
    a reload and onMotionChange() lets running systems settle themselves.
 
@@ -89,8 +90,12 @@ export function settleGsap({ keep = () => false, clear = [], clearProps = 'opaci
   if (clear.length) g.set(clear.join(', '), { clearProps });
 }
 
+// What the listeners were last told.
+let applied = '';
+
 function apply() {
   const state = motionState();
+  applied = `${state} ${paused}`;
   document.documentElement.dataset.motion = state;
   listeners.forEach((fn) => { try { fn(state); } catch { /* one listener must not break the rest */ } });
 }
@@ -100,6 +105,13 @@ reduceQuery.addEventListener('change', apply);
 // A choice made in another tab of the site applies here too.
 window.addEventListener('storage', (e) => {
   if (e.key === STORAGE_KEY || e.key === null) { paused = readPaused(); apply(); }
+});
+// Back or Forward can show this page again from memory, as it was left.
+// Compared with `applied`, not the attribute: paw-head.js may rewrite that first.
+window.addEventListener('pageshow', (e) => {
+  if (!e.persisted) return;
+  paused = readPaused();
+  if (`${motionState()} ${paused}` !== applied) apply();
 });
 
 window.__trpMotion = Object.freeze({

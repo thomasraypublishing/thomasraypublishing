@@ -158,7 +158,9 @@ function initReveals() {
 }
 
 /* ========================================================================
-   3. Self-typing transcript in the #chat-rooms demo pane.
+   3. Self-typing transcript in the #chat-rooms demo pane. The real lines
+      stay in the page and readable throughout; the typing happens in an
+      aria-hidden copy laid over them (trade-rc.css, .typer-copy).
    ======================================================================== */
 
 function initTyper() {
@@ -168,45 +170,57 @@ function initTyper() {
   // Deep-linked past it already? Leave the static transcript alone.
   if (pane.getBoundingClientRect().top < window.innerHeight) return;
 
-  const lines = Array.from(pane.querySelectorAll('.ln'));
-  const scripts = lines.map((ln) => {
+  const copy = document.createElement('div');
+  copy.className = 'typer-copy';
+  copy.setAttribute('aria-hidden', 'true');
+  const scripts = Array.from(pane.querySelectorAll('.ln'), (real) => {
+    const ln = real.cloneNode(true);
     const last = ln.lastChild;
-    const isText = last && last.nodeType === Node.TEXT_NODE;
-    return { ln, node: isText ? last : null, text: isText ? last.nodeValue : '' };
+    const node = last && last.nodeType === Node.TEXT_NODE ? last : null;
+    const text = node ? node.nodeValue : '';
+    if (node) node.nodeValue = '';
+    ln.style.visibility = 'hidden';
+    copy.appendChild(ln);
+    return { ln, node, text };
   });
-  lines.forEach((ln) => { ln.style.visibility = 'hidden'; });
-  scripts.forEach((s) => { if (s.node) s.node.nodeValue = ''; });
+  pane.appendChild(copy);
+  pane.classList.add('is-typing');
 
+  let done = false;
+  let io = null;
   // The whole transcript, at once: the settled state, and where a pause
   // arriving mid-typing lands (the typing auto-starts and runs past five
   // seconds, so it is the site's motion policy's business).
   const showAll = () => {
-    lines.forEach((ln) => { ln.style.visibility = ''; });
-    scripts.forEach((s) => { if (s.node) s.node.nodeValue = s.text; });
+    done = true;
+    if (io) io.disconnect();
+    copy.remove();
+    pane.classList.remove('is-typing');
   };
 
   const play = async () => {
     for (const s of scripts) {
-      if (isStatic()) { showAll(); return; }
+      if (done) return;
       s.ln.style.visibility = '';
       if (s.node) {
         for (let i = 0; i <= s.text.length; i++) {
-          if (isStatic()) { showAll(); return; }
+          if (done) return;
           s.node.nodeValue = s.text.slice(0, i);
           await wait(24);
         }
       }
       await wait(s.node ? 380 : 520);
     }
+    showAll();
   };
 
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      io.disconnect();
-      if (isStatic()) showAll(); else play();
-    });
-  }, { threshold: 0.4 });
+  // A margin in pixels, not a share of the pane: with enlarged text the pane
+  // can be far taller than the screen, and a share of it never comes into view.
+  io = new IntersectionObserver((entries) => {
+    if (done || !entries.some((entry) => entry.isIntersecting)) return;
+    io.disconnect();
+    if (isStatic()) showAll(); else play();
+  }, { rootMargin: '0px 0px -96px 0px' });
   io.observe(pane);
   onMotionChange((state) => { if (state !== 'full') showAll(); });
 }
@@ -257,6 +271,7 @@ function initDither() {
       let t0 = null;
 
       const step = (ts) => {
+        if (isStatic()) { canvas.remove(); return; }
         if (t0 === null) t0 = ts;
         const p = Math.min((ts - t0) / dur, 1);
         const cut = p * 64;
@@ -293,7 +308,7 @@ function initDither() {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         io.disconnect();
-        start();
+        if (!isStatic()) start();
       });
     }, { threshold: 0.35 });
     io.observe(img);

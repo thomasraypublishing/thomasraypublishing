@@ -17,7 +17,8 @@
    This file's own jobs, on the OLD document:
    1. `click` (capture): remember the tap origin.
    2. `pageswap`: decide whether this nav gets 'paw', then persist the
-      origin (sessionStorage) for paw-head.js. */
+      origin (sessionStorage) for paw-head.js.
+   3. `click` (bubble): let an in-page link glide under full motion. */
 
 import { motionState } from './motion.js';
 
@@ -25,11 +26,17 @@ const ORIGIN_KEY = 'trp-paw-origin';
 
 let pendingOrigin = null;
 
-document.addEventListener('click', (event) => {
-    if (event.defaultPrevented || event.button !== 0) return;
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+// The link a plain click will follow in this tab, or null.
+function plainLink(event) {
+    if (event.defaultPrevented || event.button !== 0) return null;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return null;
     const anchor = event.target instanceof Element ? event.target.closest('a[href]') : null;
-    if (!anchor || anchor.target === '_blank') return;
+    return anchor && anchor.target !== '_blank' ? anchor : null;
+}
+
+document.addEventListener('click', (event) => {
+    const anchor = plainLink(event);
+    if (!anchor) return;
     try {
         if (new URL(anchor.href, window.location.href).origin !== window.location.origin) return;
     } catch {
@@ -49,6 +56,20 @@ document.addEventListener('click', (event) => {
     }
     pendingOrigin = { x: originX / window.innerWidth, y: originY / window.innerHeight };
 }, true);
+
+// Smooth scrolling is on only while the browser starts this one jump (address,
+// focus and Back stay its own), never in a stylesheet: there, ScrollTrigger
+// measures mid-glide and pins it inline past Pause. On window, so it runs last.
+window.addEventListener('click', (event) => {
+    const root = document.documentElement;
+    const anchor = plainLink(event);
+    if (!anchor || !anchor.hash || root.dataset.motion !== 'full') return;
+    if (anchor.href.split('#')[0] !== window.location.href.split('#')[0]) return;
+    if (!document.getElementById(anchor.hash.slice(1))) return;
+    root.style.scrollBehavior = 'smooth';
+    // Two frames: the jump starts in the first one's layout.
+    requestAnimationFrame(() => requestAnimationFrame(() => root.style.removeProperty('scroll-behavior')));
+});
 
 window.addEventListener('pageswap', (event) => {
     if (!event.viewTransition) return;

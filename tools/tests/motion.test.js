@@ -284,7 +284,7 @@ describe('motion (Playwright)', () => {
   });
 
   describe('gate: Hush Hush Snap Snap only animates in html[data-motion="full"]', () => {
-    it('ring/capture/hero animations and scroll-behavior key off data-motion', async () => {
+    it('ring/capture/hero animations key off data-motion, and scroll-behavior is auto in every state', async () => {
       const { context, page, errors } = await newPage(browser, site.url, {
         viewport: { width: 1280, height: 900 },
       });
@@ -309,13 +309,12 @@ describe('motion (Playwright)', () => {
             assert.notEqual(result.ring, 'none', `ring should animate when data-motion="full"`);
             assert.notEqual(result.capture, 'none', `img.capture should animate when data-motion="full"`);
             assert.notEqual(result.hero, 'none', `hero photo should animate when data-motion="full"`);
-            assert.equal(result.scroll, 'smooth', `scroll-behavior should be smooth when data-motion="full"`);
           } else {
             assert.equal(result.ring, 'none', `ring should be settled when data-motion=${JSON.stringify(state)}`);
             assert.equal(result.capture, 'none', `img.capture should be settled when data-motion=${JSON.stringify(state)}`);
             assert.equal(result.hero, 'none', `hero photo should be settled when data-motion=${JSON.stringify(state)}`);
-            assert.equal(result.scroll, 'auto', `scroll-behavior should be auto when data-motion=${JSON.stringify(state)}`);
           }
+          assert.equal(result.scroll, 'auto', `scroll-behavior should be auto when data-motion=${JSON.stringify(state)}: only a click asks for a glide`);
         }
         assert.deepEqual(errors, [], `page/console error(s) during the gate sequence:\n  ${errors.join('\n  ')}`);
       } finally {

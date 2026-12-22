@@ -135,14 +135,13 @@ stop it.
     fonts) held 400ms so `load` fires late. Every delayed arrival asserts
     that something was held and that `load` really fired after the hold, so
     a hold that matches nothing fails instead of passing vacuously. That
-    delay made the old code fail: Chromium animated the arrival
-    jump and ScrollTrigger's start-up refresh cancelled it, leaving the
-    page at the top (with the guard removed from `paw-head.js` the Play and
-    `thedevice/` arrivals fail; the short Tools scroll finishes inside the
-    hold, so there it only proves the late-load path runs). It also checks
-    `paw-head.js` releases its hold so scroll-behavior is `smooth` again
-    and a rail link on `play/` still glides, and that `?static=1` lands the
-    same way with scroll-behavior `auto`.
+    delay made the old code fail: Chromium animated the arrival jump and
+    ScrollTrigger's start-up refresh cancelled it, leaving the page at the
+    top. No stylesheet asks for smooth scrolling any more, so an arrival
+    never glides. It also checks that an arrival leaves no scroll-behavior
+    on the page, that a rail link on `play/` still glides on a click
+    (`paw-reveal.js` asks for it for that one jump), and that `?static=1`
+    lands the same way.
   - *split: landing doors, wing pages, and old-link forwarding*: the home
     page was split into a doors-only landing page plus `play/`, `tools/` and
     `social/`. The three doors sit fully inside the first screen with no
@@ -205,9 +204,9 @@ stop it.
     `:active` under Reduce Motion, and shrinks under full motion, which
     proves the check can fail.
   - *gate*: on the Hush Hush Snap Snap page, the ring/capture/hero
-    animations and `scroll-behavior` only run when
-    `html[data-motion="full"]` — every other value (absent, `static`,
-    `reduced`, `paused`) settles.
+    animations only run when `html[data-motion="full"]`; every other value
+    (absent, `static`, `reduced`, `paused`) settles. `scroll-behavior` is
+    `auto` in every state.
   - *live*: emulating `prefers-reduced-motion: reduce` on each landing
     (the home page and the Play, Tools and Social pages included; no reload)
     lands on `data-motion="reduced"` and 0 running animations.
@@ -312,6 +311,10 @@ stop it.
   when the craft pass wired them into every public page. A second test
   fails if any page loads a module that is not on the list.
 
+- **`w40.test.js`** — smooth scrolling comes only from a click on an in-page link under full motion: never from a stylesheet, an arrival, Back, Pause or Reduce Motion.
+
+- **`w41.test.js`** — Trade RC in Chromium and WebKit: no overflow at 320px with doubled text, no dithered portrait after Pause, the typing demo's text stays readable once, and no label on a plain `div` or `span`.
+
 - **`site-rules.test.js`** — rules for the whole site, read from the files
   in under a second. The visit-counter tag, its one token and both CSP
   entries are on every public page and never on `reset-password.html` or
@@ -332,6 +335,10 @@ stop it.
   same order, with its dates and search data in agreement.
 
 - **`w65.test.js`** (W65): Pomagotchi's Hide & Seek, the rules without a browser and the card in Chromium and WebKit on a paused clock.
+- **`w49.test.js`** — the sky's clock never goes back, a page restored by Back reads the stored motion choice, and card tilt returns after Play.
+
+- **`w55.test.js`** — in Chromium and WebKit: nothing loops on a page whose scripts failed to load, and every page that loops shows its Pause button. Every looping rule in a stylesheet must wait for `data-motion-control`.
+
 - **`craft.test.js`** — in Chromium and WebKit: scroll reveals settle and
   clean up after themselves, press and hover feedback really moves, the paw
   reveal and the page's own reveal never run together, and every transition
@@ -340,6 +347,8 @@ stop it.
   craft files. Baseline selectors name the nearest id and
   then classes. Change a selector when an element moves, never a timing,
   and delete an entry only when its element or fade was removed on purpose.
+
+- **`w44.test.js`** — The Device's stars stop on Pause; its stones and the Hush Hush Snap Snap demo button keep keyboard focus and their look while unavailable; the trophy label; Ant Garden never hides painted content.
 
 ## Adding a route or a product
 

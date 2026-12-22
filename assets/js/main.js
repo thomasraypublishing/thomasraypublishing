@@ -100,12 +100,15 @@ function bootChapters() {
   if (chapters || !hasScrollTrigger) return;
   chapters = initChapters({ atmosphere, motion });
 }
+// Pointer tilt: desktop only, one set of listeners at a time.
+function bootTilt() {
+  if (tiltTeardown || !hasScrollTrigger || !hasSplitText || !finePointer || mobile) return;
+  tiltTeardown = initTilt();
+}
 if (!settled) {
   bootChapters();
-  if (hasScrollTrigger && hasSplitText) {
-    initReveals();
-    if (finePointer && !mobile) tiltTeardown = initTilt();
-  }
+  if (hasScrollTrigger && hasSplitText) initReveals();
+  bootTilt();
 }
 
 // 4. The WebGL sky — lazy, optional, last. Any failure keeps the CSS sky.
@@ -151,7 +154,8 @@ if (settled) {
 // settles every running system without a reload: the sky stops on its
 // current frame, scroll choreography finishes, pointer tilt lets go, the
 // chapter palette stays (a colour change, not motion), and the CSS gate
-// stills the rest. The reverse change boots what a settled start skipped.
+// stills the rest. The reverse change boots what a settled start skipped
+// and gives pointer tilt back.
 const REVEAL_TARGETS = [
   '.hero .eyebrow .line', '.hero .eyebrow .mono', '.hero p.lede', '.hero .doors .door',
   '.hero .specimens .specimen', '.hero .wing-hero__aside', '.chapter-head > *',
@@ -161,6 +165,7 @@ const REVEAL_TARGETS = [
 onMotionChange((state) => {
   if (state === 'full') {
     bootChapters();
+    bootTilt();
     bootSky();
     atmosphere.play();
     return;

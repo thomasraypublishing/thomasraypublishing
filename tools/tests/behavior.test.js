@@ -1127,7 +1127,7 @@ describe('behavior (Playwright)', () => {
       });
     }
 
-    it('the arrival hold is released afterwards: scroll-behavior is smooth again and in-page links glide', async () => {
+    it('after a #fragment arrival no scroll-behavior is left on the page, and in-page links glide on a click', async () => {
       const { context, page } = await arrive('play/index.html#books');
       try {
         await assertLanded(page, 'books', 'play/#books');
@@ -1136,8 +1136,8 @@ describe('behavior (Playwright)', () => {
           inline: document.documentElement.style.scrollBehavior,
           computed: getComputedStyle(document.documentElement).scrollBehavior,
         }));
-        assert.notEqual(state.inline, 'auto', `inline scroll-behavior is still "auto" - the hold was never released`);
-        assert.equal(state.computed, 'smooth', 'computed scroll-behavior should be smooth under full motion');
+        assert.equal(state.inline, '', 'inline scroll-behavior should be empty after an arrival');
+        assert.equal(state.computed, 'auto', 'computed scroll-behavior should be auto; paw-reveal.js asks for a glide only on a click');
 
         const start = await page.evaluate(() => window.scrollY);
         // The chapter rail (visible from 1260 px wide) holds the in-page links.

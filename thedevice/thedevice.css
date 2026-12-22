@@ -43,7 +43,6 @@
 /* ---------- Base ---------- */
 
 *, *::before, *::after { box-sizing: border-box; }
-html[data-motion="full"] { scroll-behavior: smooth; } /* motion is opt-in; see assets/js/motion.js */
 
 body {
   margin: 0;
@@ -119,9 +118,9 @@ html[data-motion="full"] .skip-link {
   background-size: 340px 340px;
 }
 /* the drift is opt-in with the rest of the site's motion */
-html[data-motion="full"] .starlayer.s1 { animation: drift-a 160s linear infinite; }
-html[data-motion="full"] .starlayer.s2 { animation: drift-b 240s linear infinite; }
-html[data-motion="full"] .starlayer.s3 { animation: drift-c 320s linear infinite; }
+html[data-motion="full"]:where([data-motion-control]) .starlayer.s1 { animation: drift-a 160s linear infinite; }
+html[data-motion="full"]:where([data-motion-control]) .starlayer.s2 { animation: drift-b 240s linear infinite; }
+html[data-motion="full"]:where([data-motion-control]) .starlayer.s3 { animation: drift-c 320s linear infinite; }
 @keyframes drift-a { to { background-position: -190px 190px; } }
 @keyframes drift-b { to { background-position: 260px -260px; } }
 @keyframes drift-c { to { background-position: -340px -340px; } }
@@ -145,7 +144,7 @@ main, header.mast, footer.foot { position: relative; z-index: 1; }
   opacity: 0.15;
   filter: saturate(1.15) brightness(0.85);
 }
-html[data-motion="full"] .cosmos .webb-glow { animation: webb-drift 140s ease-in-out infinite alternate; }
+html[data-motion="full"]:where([data-motion-control]) .cosmos .webb-glow { animation: webb-drift 140s ease-in-out infinite alternate; }
 @keyframes webb-drift {
   from { transform: translate3d(-1.6%, -1%, 0) scale(1); }
   to { transform: translate3d(1.6%, 1.2%, 0) scale(1.07); }
@@ -382,7 +381,7 @@ img.glass {
   transform: scale(1.06);
   box-shadow: 0 0 22px var(--dv-glow);
 }
-.brick:disabled { cursor: default; }
+.brick:disabled, .brick[aria-disabled="true"] { cursor: default; }
 .brick.b-pink { background: var(--dv-pink); } .brick.b-lav { background: var(--dv-lav); }
 .brick.b-mint { background: var(--dv-mint); } .brick.b-peach { background: var(--dv-peach); }
 .brick.b-sky { background: var(--dv-sky); } .brick.b-lemon { background: var(--dv-lemon); }
@@ -663,7 +662,6 @@ h1, h2, h3, .lede { overflow-wrap: break-word; }
 /* ---------- Reduced motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   .starlayer { animation: none !important; }
   .pyramid-btn.consulting .glass { animation: none; }
   .cosmos .webb-glow { animation: none; }
