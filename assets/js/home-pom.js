@@ -1,9 +1,9 @@
 /* home-pom.js — the Pomeranian on the home page: where she looks, and what
    a tap does. She looks at the door that is pointed at, focused or pressed,
-   whose moon lights and, for Play, sets her tail wagging. A tap on her makes
-   her hop, a tap on the planet rolls it under her, and a tap on a moon sends
-   it once round the ring; each time her eyes turn starry, as in the app.
-   From the keyboard, or where she is small, the three take turns.
+   whose moon lights and, for Play, sets her tail wagging. A tap anywhere on
+   the picture does one of three things at random: she hops, the planet rolls
+   under her, or a moon flies once round the ring; each time her eyes turn
+   starry, as in the app. The keyboard gets the same three.
 
    Every class, look and lit moon comes from show(), so a door and a trick
    can overlap and she still ends at rest. The page's motion policy
@@ -29,7 +29,7 @@ if (pom) {
   /* ---- What she shows ---- */
   let door = null; // the door she is looking at
   let gaze = null; // or [x, y, tilt], from a trick or a mouse over her
-  let lit = null; // the moon a trick or the mouse has lit
+  let lit = null; // the moon a trick has lit
   let flying = null; // the moon in flight
   let joy = false;
   let wag = false;
@@ -185,14 +185,13 @@ if (pom) {
   const WORDS = { hop: 'Her eyes sparkle.', roll: 'The planet glows.', ride: 'A moon lights up.' };
 
   let mouse = null; // where a mouse rests on the picture, if one does
-  // Her eyes follow it, and the moon it is over lights.
+  // Her eyes follow it.
   function hover() {
-    lit = mouse && scene.clientWidth >= 300 ? moonAt(mouse) : null;
     gaze = mouse && [(mouse[0] - 310) / 260, Math.max(-0.6, (mouse[1] - 150) / 240), 0];
     show();
   }
   function rest() {
-    busy = null; flying = null; joy = false; wag = false; glow = false;
+    busy = null; lit = null; flying = null; joy = false; wag = false; glow = false;
     said.textContent = '';
     hover();
   }
@@ -209,26 +208,18 @@ if (pom) {
     const b = scene.getBoundingClientRect();
     return [(e.clientX - b.left) / b.width * 600, (e.clientY - b.top) / b.height * 430];
   };
-  const moonAt = ([x, y]) => Object.keys(riders).find((k) => { const [mx, my] = onRing(start(k)); return Math.hypot(mx - x, my - y) < 32; });
-  let turn = 0;
-  function pick(e) {
-    // Aimed: a real press, on a picture big enough. A screen reader or switch may press the exact middle instead.
-    const b = button.getBoundingClientRect();
-    const middle = Math.hypot(e.clientX - b.left - b.width / 2, e.clientY - b.top - b.height / 2) <= 2;
-    if (e.detail && !middle && scene.clientWidth >= 300) {
-      const p = spot(e), key = moonAt(p);
-      if (key) return ['ride', key];
-      return [Math.hypot((p[0] - 310) / 135, (p[1] - 160) / 122) < 1 ? 'hop' : 'roll'];
-    }
-    const n = turn;
-    turn += 1;
-    return n % 3 === 2 ? ['ride', Object.keys(riders)[Math.floor(n / 3) % 3]] : [['hop', 'roll'][n % 3]];
+  // Never the same one twice running, so that every tap is seen to do something new.
+  const any = (list) => list[Math.floor(Math.random() * list.length)];
+  let last = null;
+  function pick() {
+    last = any(Object.keys(TRICKS).filter((k) => k !== last));
+    return [last, any(Object.keys(riders))];
   }
 
-  button.addEventListener('click', async (e) => {
+  button.addEventListener('click', async () => {
     if (busy) return;
     const mine = {};
-    const [trick, key] = pick(e);
+    const [trick, key] = pick();
     busy = mine; gaze = null; lit = null;
     said.textContent = WORDS[trick];
     try {

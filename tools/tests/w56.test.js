@@ -5,8 +5,9 @@
    door at any width or at 200% text; the door pointed at, focused or
    pressed lights its moon and turns her head; and Pause, Reduce Motion and
    ?static=1 leave a still picture. Beside the picture is one button (W79):
-   pressed on her, the planet or a moon, by finger, mouse or keyboard, it
-   answers, and afterwards everything is exactly as it was. */
+   pressed by finger, mouse or keyboard it does one of three things at
+   random, and afterwards everything is exactly as it was. The planet is
+   sunset by day and violet by night, by the visitor's clock. */
 
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
@@ -177,6 +178,43 @@ const hold = (page) => page.waitForFunction(() => {
 const release = (page) => page.evaluate(() => window.__held.forEach((a) => a.play()));
 const said = (page) => page.locator('.pomtap-said').textContent();
 const hears = (page, words) => page.waitForFunction((w) => document.querySelector('.pomtap-said').textContent === w, words, { polling: 'raf', timeout: 8000 });
+/** Runs in each page first. The next press gives what window.__want names, by choosing the two random
+    numbers it draws; a test that does not ask is answered at random. window.__hour is the visitor's clock. */
+const steer = () => {
+  let last = null;
+  window.addEventListener('click', (e) => {
+    const want = window.__want;
+    if (!want || !e.target.matches?.('.pomtap')) return;
+    window.__want = null;
+    const left = ['her', 'planet', 'moon'].filter((k) => k !== last);
+    const moon = ['play', 'tools', 'social'].indexOf(want);
+    last = moon < 0 ? want : 'moon';
+    if (!left.includes(last)) throw new Error(`${want} twice running cannot happen`);
+    const dice = [(left.indexOf(last) + 0.5) / left.length, (Math.max(0, moon) + 0.5) / 3];
+    const real = Math.random;
+    Math.random = () => dice.shift() ?? real();
+    setTimeout(() => { Math.random = real; });
+  }, true);
+  const { getHours } = Date.prototype;
+  Date.prototype.getHours = function hours() { return window.__hour ?? getHours.call(this); };
+};
+const wants = (page, what) => page.evaluate((w) => { window.__want = w; }, what);
+/** The colours on the screen: the middle of the planet, and a flower, which is drawn as a copy. */
+const painted = async (page) => {
+  const clip = await page.locator('.pomscene').boundingBox();
+  const shot = (await page.screenshot({ clip })).toString('base64');
+  return page.evaluate(async (data) => {
+    const img = new Image();
+    img.src = `data:image/png;base64,${data}`;
+    await img.decode();
+    const c = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height });
+    const pen = c.getContext('2d');
+    pen.drawImage(img, 0, 0);
+    const at = (x, y) => [...pen.getImageData(Math.round(x / 600 * img.width), Math.round(y / 430 * img.height), 1, 1).data].slice(0, 3);
+    const [[r, , b], [fr, fg]] = [at(300, 325), at(457.5, 281)];
+    return [r > b + 25 ? 'sunset' : b > r + 25 ? 'violet' : `planet ${at(300, 325)}`, fg > fr + 25 ? 'mint' : fr > fg + 25 ? 'yellow' : `flower ${at(457.5, 281)}`];
+  }, shot);
+};
 const HER = 'Her eyes sparkle.';
 const PLANET = 'The planet glows.';
 const MOON = 'A moon lights up.';
@@ -207,6 +245,7 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
       async function home(query, { init, ...options }, run) {
         const { context, page, errors } = await newPage(browser, site.url, { viewport: size(1280), ...options });
         try {
+          await page.addInitScript(steer);
           if (init) await page.addInitScript(init);
           await page.goto(`${site.url}/index.html${query}`, { waitUntil: 'load' });
           assert.equal(await page.locator('.hero--landing .pomscene .pom').count(), 1, 'the scene is not in the header');
@@ -391,13 +430,14 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
         assert.deepEqual(bad, []);
       });
 
-      it('pressed on her, the planet and each moon: each answers in its own way, and she ends exactly as she was', async () => {
+      it('pressed on her, the planet or a moon: all three motions, wherever it lands, and she ends exactly as she was', async () => {
         await home('', {}, async (page) => {
           await page.mouse.move(2, 400);
           const rest = await everything(page);
           assert.equal(rest.tricks, 0);
-          for (const [what, words] of [['her', HER], ['planet', PLANET], ['tools', MOON], ['play', MOON]]) {
-            const [x, y] = await spotOf(page, what);
+          for (const [what, words, place] of [['her', HER, 'planet'], ['tools', MOON, 'her'], ['planet', PLANET, 'social'], ['play', MOON, 'planet']]) {
+            const [x, y] = await spotOf(page, place);
+            await wants(page, what);
             await page.mouse.click(x, y);
             await leave(page);
             await hears(page, words);
@@ -430,6 +470,7 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
         for (const viewport of [{ width: 1280, height: 800 }, { width: 1366, height: 768 }, { width: 1440, height: 900 }, { width: 1024, height: 768 }, { width: 820, height: 1000 }, { width: 390, height: 812 }, { width: 320, height: 640 }]) {
           await home('', { viewport }, async (page) => {
             await page.evaluate(() => document.fonts.ready);
+            await wants(page, 'her');
             await page.locator('.pomtap').evaluate((b) => b.click());
             const [top, bar] = await page.evaluate(() => {
               const pom = document.querySelector('.pom');
@@ -445,9 +486,10 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
       });
 
       it('a moon in flight leaves from its place, passes behind her and comes back to its place', async () => {
-        await home('', {}, async (page) => {
-          for (const k of DOORS) {
+        for (const k of DOORS) {
+          await home('', {}, async (page) => {
             const [x, y] = await spotOf(page, k);
+            await wants(page, k);
             await page.mouse.click(x, y);
             await leave(page);
             await hold(page);
@@ -471,13 +513,14 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
             assert.deepEqual([seen.behind, seen.infront, seen.drawnUnderHer], [true, true, true], k);
             for (const [i, end] of seen.ends.entries()) assert.ok(Math.hypot(end[0] - seen.home[0], end[1] - seen.home[1]) < 1, `${k} ${i ? 'lands' : 'leaves'} ${end} away from its place ${seen.home}`);
             await hears(page, '');
-          }
-        });
+          });
+        }
       });
 
       it('no star of the burst is cut off at the edge of the picture', async () => {
         await home('', {}, async (page) => {
           const [x, y] = await spotOf(page, 'her');
+          await wants(page, 'her');
           await page.mouse.click(x, y);
           await hold(page);
           const cut = await page.evaluate(() => {
@@ -498,16 +541,39 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
         });
       });
 
-      it('a press at the exact middle, as a screen reader or switch may send it, takes the tricks in turn', async () => {
+      it('the three motions and the three moons come at random, never the same motion twice running, wherever it is pressed', async () => {
         await home('?static=1', {}, async (page) => {
-          for (const words of [HER, PLANET, MOON]) {
-            await page.locator('.pomtap').evaluate((b) => {
-              const r = b.getBoundingClientRect();
-              b.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1, clientX: Math.round(r.left + r.width / 2), clientY: Math.round(r.top + r.height / 2) }));
-            });
-            assert.equal(await said(page), words);
-            await hears(page, '');
+          for (const place of ['her', 'planet', 'social', 'keyboard']) {
+            const [x, y] = place === 'keyboard' ? [0, 0] : await spotOf(page, place);
+            const got = await page.evaluate(([clientX, clientY]) => Array.from({ length: 120 }, () => {
+              document.querySelector('.pomtap').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: clientX ? 1 : 0, clientX, clientY }));
+              const now = [document.querySelector('.pomtap-said').textContent, document.querySelector('.pomscene .moon.on')?.classList[1]];
+              window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); // ends the answer early
+              return now;
+            }), [x, y]);
+            const count = (i, v) => got.filter((g) => g[i] === v).length;
+            // About 40 of each: fewer than 15 would not happen in a lifetime of runs.
+            for (const words of [HER, PLANET, MOON]) assert.ok(count(0, words) >= 15, `${place}: "${words}" ${count(0, words)} of 120`);
+            for (const k of DOORS) assert.ok(count(1, `moon--${k}`) >= 1, `${place}: the ${k} moon never`);
+            assert.equal(got.filter((g, i) => i && g[0] === got[i - 1][0]).length, 0, `${place}: the same twice running`);
+            assert.ok(new Set(got.map((g, i) => (i ? got[i - 1][0] + g[0] : ''))).size === 7, `${place}: they come in a fixed order`);
           }
+        });
+      });
+
+      it('the planet is sunset by day and violet by night, by the visitor\u2019s clock', async () => {
+        const DAY = ['sunset', 'mint'];
+        const NIGHT = ['violet', 'yellow'];
+        for (const [hour, sky] of [[0, NIGHT], [6, NIGHT], [7, DAY], [12, DAY], [18, DAY], [19, NIGHT], [23, NIGHT]]) {
+          await home('?static=1', { init: `window.__hour = ${hour};` }, async (page) => assert.deepEqual(await painted(page), sky, `${hour} o'clock`));
+        }
+        // On a phone, with motion; and a page left open changes when it is looked at again.
+        await home('', { viewport: size(390), init: 'window.__hour = 12;' }, async (page) => {
+          assert.deepEqual((await painted(page))[0], 'sunset');
+          await page.evaluate(() => { window.__hour = 20; document.dispatchEvent(new Event('visibilitychange')); });
+          assert.deepEqual((await painted(page))[0], 'violet', 'looked at again in the evening');
+          await page.evaluate(() => { window.__hour = 9; window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
+          assert.deepEqual((await painted(page))[0], 'sunset', 'shown again from memory in the morning');
         });
       });
 
@@ -515,6 +581,7 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
         await home('', { viewport: { width: 1280, height: 640 } }, async (page) => {
           await page.evaluate(() => window.scrollTo({ top: 100000, behavior: 'instant' }));
           await page.waitForFunction(() => document.querySelector('.pomscene').classList.contains('is-off'), null, { polling: 'raf' });
+          await wants(page, 'her');
           await page.locator('.pomtap').evaluate((b) => b.click());
           const now = await everything(page);
           assert.deepEqual([now.said, now.joy, now.tricks, now.puffs], [HER, true, 0, 0]);
@@ -527,6 +594,7 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
           const again = () => page.evaluate(() => { window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
           for (const what of ['her', 'planet', 'social']) {
             const [x, y] = await spotOf(page, what);
+            await wants(page, what);
             await page.mouse.click(x, y);
             await hold(page);
             await again();
@@ -543,7 +611,7 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
         });
       });
 
-      it('from the keyboard: one Tab stop with a ring round her; Enter and Space take the tricks in turn', async () => {
+      it('from the keyboard: one Tab stop with a ring round her; Enter and Space both play', async () => {
         await home('?static=1', {}, async (page) => {
           const ring = () => page.locator('.pomscene .focus').evaluate((f) => getComputedStyle(f).opacity);
           assert.equal(await ring(), '0');
@@ -554,7 +622,8 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
           assert.deepEqual(drawn.map((d) => d[1]), ['9px', '3px']);
           assert.notEqual(drawn[0][0], drawn[1][0]);
           const lit = [];
-          for (const [key, words] of [['Enter', HER], ['Space', PLANET], ['Enter', MOON], ['Space', HER], ['Enter', PLANET], ['Enter', MOON]]) {
+          for (const [key, words, what] of [['Enter', HER, 'her'], ['Space', PLANET, 'planet'], ['Enter', MOON, 'play'], ['Space', HER, 'her'], ['Space', MOON, 'tools']]) {
+            await wants(page, what);
             await page.keyboard.press(key);
             await hears(page, words);
             lit.push(...(await look(page)).lit);
@@ -566,11 +635,12 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
         });
       });
 
-      it('on a phone she is too small to aim at: taps take the tricks in turn, wherever they land', async () => {
+      it('on a phone each of the three plays under a finger, and a second tap meanwhile changes nothing', async () => {
         await home('', { viewport: size(375), hasTouch: true }, async (page) => {
           const rest = await everything(page);
           const [x, y] = await spotOf(page, 'planet');
-          for (const words of [HER, PLANET, MOON]) {
+          for (const [words, what] of [[HER, 'her'], [PLANET, 'planet'], [MOON, 'social']]) {
+            await wants(page, what);
             await page.touchscreen.tap(x, y);
             await hears(page, words);
             // A second tap while she is busy changes nothing.
@@ -589,6 +659,7 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
             const rest = await everything(page);
             for (const [what, change] of [['her', { joy: true, said: HER }], ['planet', { joy: true, glow: true, said: PLANET }], ['social', { joy: true, lit: ['social'], said: MOON }]]) {
               const [x, y] = await spotOf(page, what);
+              await wants(page, what);
               await page.mouse.click(x, y);
               await leave(page);
               const now = await everything(page);
@@ -610,6 +681,7 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
             await home('', { viewport: { width: 1280, height: 640 } }, async (page) => {
               const rest = await everything(page);
               const [x, y] = await spotOf(page, what);
+              await wants(page, what);
               await page.mouse.click(x, y);
               await leave(page);
               await hold(page);
@@ -638,6 +710,7 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
           assert.deepEqual(social.lit, ['social']);
           await door(page, 'social').evaluate((d) => d.blur());
           await settled(page);
+          await wants(page, 'her');
           await page.locator('.pomtap').evaluate((b) => b.click());
           await hold(page);
           await door(page, 'social').focus();
@@ -657,6 +730,7 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
           await leave(page);
           await settled(page);
           const [x, y] = await spotOf(page, 'planet');
+          await wants(page, 'planet');
           await page.mouse.click(x, y);
           await door(page, 'tools').hover();
           await page.waitForFunction(() => document.querySelector('.moon--tools').classList.contains('on'), null, { polling: 'raf', timeout: 2000 });
@@ -667,16 +741,17 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
         });
       });
 
-      it('under a mouse her head follows it and the moon it is over lights; moving off puts her back', async () => {
+      it('under a mouse her head follows it, a trick included; moving off puts her back', async () => {
         await home('', {}, async (page) => {
           const rest = await everything(page);
           const [x, y] = await spotOf(page, 'social');
           await page.mouse.move(x, y);
           await settled(page);
           const over = await look(page);
-          assert.deepEqual(over.lit, ['social']);
+          assert.deepEqual(over.lit, []); // a lit moon would promise that a press there is about that moon
           assert.notEqual(over.head, rest.head);
           // A press there, and when it is over she is still looking at the mouse.
+          await wants(page, 'social');
           await page.mouse.click(x, y);
           await hears(page, MOON);
           await hears(page, '');
@@ -866,6 +941,7 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
           const box = await page.locator('.pomscene .pom').boundingBox();
           assert.ok(box && box.width > 100, 'she is not shown');
           assert.equal(await page.locator('.pomtap').evaluate((b) => getComputedStyle(b).display), 'none', 'a button that could do nothing');
+          assert.equal(await page.locator('#hp-base stop').first().evaluate((c) => getComputedStyle(c).stopColor), 'rgb(230, 219, 255)', 'not violet');
           assert.equal(await page.locator('.pomscene .head').evaluate((h) => getComputedStyle(h).animationName), 'none');
           assert.equal(await page.locator('.pomscene .torso').evaluate((h) => getComputedStyle(h).animationName), 'none');
           assert.equal(await page.locator('.pomscene .eyes').evaluate((h) => getComputedStyle(h).animationName), 'none');

@@ -37,6 +37,25 @@
 .pomscene .focus :last-child { stroke: var(--ginger); stroke-width: 3px; }
 .pomtap:focus-visible ~ .pomscene .focus { opacity: 1; }
 
+/* The planet's colours. Violet by night, and without JavaScript; sunset by
+   day (index.html's first script asks the visitor's clock). */
+.pomscene .world { /* night */
+    --g: #8E7BFF; --t: #3A2C98;
+    --b0: #E6DBFF; --b1: #B6A2FF; --b2: #806AE6; --b3: #4F3DB4; --b4: #2A2070; --b5: #100C2C;
+    --s0: #D9CCFF; --s1: #4A37B0; --s2: #9FD8F2; --s3: #362A90; --s4: #A58EFF;
+    --c0: #2B1F78; --c1: #DCD0FF; --e0: #FFFFFF; --e1: #A9B8FF; --e2: #5AE0E0;
+    --r0: #FFC46B; --r1: #FF9257; --r2: #EE5F98; --h0: #FFF3D6; --h1: #FFD0A8; --h2: #FFB9CF;
+    --k0: #FFD9B0; --k1: #FF9E72; --k2: #C2557E; --f0: #FFFFFF; --f1: #FFD36B;
+}
+html[data-sky="day"] .pomscene .world {
+    --g: #F7A978; --t: #5B3E9E;
+    --b0: #FFE0B5; --b1: #FBB07E; --b2: #E9765F; --b3: #A54A83; --b4: #4B2A73; --b5: #1B1440;
+    --s0: #FFD9A8; --s1: #C6487A; --s2: #FFB98C; --s3: #7A3488; --s4: #F08A72;
+    --c0: #7C2F6E; --c1: #FFD7AE; --e0: #FFF1D8; --e1: #FF9C86; --e2: #8C6BFF;
+    --r0: #FFC078; --r1: #FF7E86; --r2: #9A7BFF; --h0: #FFF0D8; --h1: #FFC9B8; --h2: #DACBFF;
+    --k0: #CDBBFF; --k1: #8B72F0; --k2: #4F3BB8; --f0: #FFF0C2; --f1: #8FF0D0;
+} /* day ends */
+
 /* The fade is on the planet alone, so that a hop is never cut off at the top. */
 .pomscene .world {
     position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible;
