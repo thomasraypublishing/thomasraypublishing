@@ -109,11 +109,11 @@
 
         <aside class="card-callout" aria-label="The short version">
             <h2 id="the-short-version">The short version<a class="legal-anchor" href="#the-short-version" aria-label="Link to section: The short version"><span aria-hidden="true">#</span></a></h2>
-            <p>Every Thomas Ray Publishing app is built to be usable by people with disabilities &mdash; full VoiceOver coverage, Dynamic Type at every size including AX1&ndash;AX5, Reduce Motion support, color-independent information, and Switch / Voice Control compatibility. If something is broken or missing, email <a href="mailto:contact@thomasraypublishing.com">contact@thomasraypublishing.com</a> and we'll fix it as a priority issue.</p>
+            <p>We want every Thomas Ray Publishing app to be usable by people with disabilities. No app is there yet in every part. This page says what we aim for and lists the gaps we know about. If something is broken or missing, email <a href="mailto:contact@thomasraypublishing.com">contact@thomasraypublishing.com</a> and we'll fix it as a priority issue.</p>
         </aside>
 
         <h2 id="1-our-commitment">1. Our commitment<a class="legal-anchor" href="#1-our-commitment" aria-label="Link to section: 1. Our commitment"><span aria-hidden="true">#</span></a></h2>
-        <p>Thomas Ray Publishing LLC ("TRP") designs every app and the marketing website and tests them against the <a href="https://www.w3.org/TR/WCAG22/">Web Content Accessibility Guidelines (WCAG) 2.2 Level AA</a> and Apple's accessibility frameworks. Accessibility is not a feature we add at the end &mdash; it is a TRP Prime Directive that governs the first line of code we write for each app:</p>
+        <p>Thomas Ray Publishing LLC ("TRP") designs every app and the marketing website and tests them against the <a href="https://www.w3.org/TR/WCAG22/">Web Content Accessibility Guidelines (WCAG) 2.2 Level AA</a> and Apple's accessibility frameworks. These are the goals we build toward in each app. Section 3 says where an app falls short:</p>
         <ul>
             <li>VoiceOver labels, hints, and traits on every interactive element.</li>
             <li>Dynamic Type at all sizes, including the accessibility-size variants AX1&ndash;AX5.</li>
@@ -139,20 +139,20 @@
         <h3>3.1 Pomagotchi</h3>
         <p><strong>Target: WCAG 2.2 AA &middot; Self-assessed May 2026; not independently certified.</strong></p>
         <ul>
-            <li>Full VoiceOver coverage for pet status, accessory closet, mini-games, dog-show competitions, shop, settings, and the photo booth.</li>
-            <li>Dynamic Type supported through AX5 across all primary surfaces. Custom illustrations include text alternatives.</li>
+            <li>VoiceOver labels on the main iPhone screens. Puff Pop has its own VoiceOver actions. Known gap: the Apple Watch games do not work with VoiceOver yet.</li>
+            <li>Dynamic Type works on some screens. Known gap: some labels on the home screen and in the mailbox stay one size. Custom illustrations include text alternatives.</li>
             <li>Reduce Motion: heavy parallax, bounce animations, and atmospheric particles fall back to static or fade transitions.</li>
             <li>Interactive widgets (Feed / Play) expose accessibility labels through App Intents.</li>
             <li>Pom Coin balance, stat indicators, and trophies use redundant text labels alongside color cues.</li>
-            <li><em>Known limitation:</em> The Trading Card 3D tilt effect is decorative; it auto-disables under Reduce Motion. We are exploring an additional "Static cards only" toggle for users who want it independently.</li>
+            <li><em>Known limitation:</em> The Trading Card tilts as you move your phone, and Reduce Motion does not stop it yet.</li>
         </ul>
 
         <h3>3.2 The Device &mdash; Cosmic Pyramid</h3>
         <p><strong>Target: WCAG 2.2 AA &middot; Self-assessed May 2026; not independently certified.</strong></p>
         <ul>
-            <li>Full VoiceOver coverage for the pyramid interaction, reading flow, gallery, and onboarding.</li>
-            <li>Dynamic Type supported through AX5; prediction narratives are presented in scrollable views that reflow at every text size.</li>
-            <li>Reduce Motion replaces the cosmic-pulse animation with a calm fade; haptic intensity is reduced under Reduce Motion.</li>
+            <li>VoiceOver labels in the reading flow, gallery and onboarding. Known gap: the memory game cannot be played by ear. Quick Reading gives you a reading without it.</li>
+            <li>Past Readings follows your text size. Known gap: words on the stones stay one size, and some screens break at the largest sizes. Tap a stone to see it larger.</li>
+            <li>Reduce Motion calms several animations. It does not change vibration; you can turn Haptic Feedback off in the app's Settings.</li>
             <li>Live Activity and widget surfaces have plain-text fallbacks.</li>
             <li><em>Known limitation:</em> Sound effects are integral to the atmosphere; we are adding optional captions for sound cues in a future release.</li>
         </ul>
@@ -201,10 +201,7 @@
 
         <h2 id="6-how-we-test">6. How we test<a class="legal-anchor" href="#6-how-we-test" aria-label="Link to section: 6. How we test"><span aria-hidden="true">#</span></a></h2>
         <ul>
-            <li>VoiceOver runs on every screen as part of pre-release QA on iPhone, iPad, and Mac.</li>
-            <li>Dynamic Type is tested at AX5 on the smallest supported device (iPhone SE class) and on the largest (iPhone 17 Pro Max, iPad Pro).</li>
-            <li>Color contrast is automatically checked with Xcode's Accessibility Inspector and the Stark plug-in.</li>
-            <li>External keyboard, Switch Control, and Voice Control flows are exercised on iPadOS for any app shipping a non-trivial form or list.</li>
+            <li>We test with VoiceOver and larger text sizes while building each app. We have not yet run a full accessibility audit of every app.</li>
             <li>Every page of the marketing website is checked with axe-core each time the site changes.</li>
         </ul>
 
