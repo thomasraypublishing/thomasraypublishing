@@ -582,7 +582,8 @@ describe('W67 page (Playwright)', () => {
     });
     await play(page);
     await finish(page);
-    assert.equal(await page.evaluate(() => window.__focusWhenSaid.at(-1)), 'Three seeds, carried home: Drop more seeds');
+    const ends = (await page.evaluate(() => window.__focusWhenSaid)).filter((line) => line.startsWith('Three seeds'));
+    assert.deepEqual(ends, ['Three seeds, carried home: Drop more seeds']);
   });
 
   it('a visitor who has moved to another control is not pulled back when the last seed is home', async (t) => {
