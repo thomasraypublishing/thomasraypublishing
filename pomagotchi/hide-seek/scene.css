@@ -167,7 +167,7 @@
   .hs-spot[data-spot="bookshelf"] { --w: 17cqw; --x: 4%; --b: 27%; }
   .hs-spot[data-spot="curtain"] { --w: 22cqw; --x: 24.5%; --b: 29.5%; --tx: 26%; }
   .hs-spot[data-spot="couch"] { --w: 29cqw; --x: 52%; --b: 21%; --tx: 17%; z-index: 3; }
-  .hs-spot[data-spot="table"] { --w: 21cqw; --x: 34.5%; --b: 4%; }
+  .hs-spot[data-spot="table"] { --w: 21cqw; --x: 31%; --b: 4%; }
   .hs-spot[data-spot="plant"] { --w: 12.500cqw; --x: 84%; --b: 23%; }
 }
 

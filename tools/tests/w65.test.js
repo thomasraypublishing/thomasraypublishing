@@ -794,11 +794,15 @@ describe('W65 page (Playwright)', () => {
         spot.removeAttribute(`data-${state}`);
       }
     }
+    // One tap area over another would count a tap on the couch as the table.
+    spots.forEach((a, i) => spots.slice(i + 1).forEach((b) => {
+      if (meet(box(a), box(b))) out.push(`the ${a.dataset.spot} and ${b.dataset.spot} buttons overlap`);
+    }));
     const portraits = [...document.querySelectorAll('.hs-portrait')].map((el) => el.offsetWidth - el.offsetHeight);
     return { out, portraits };
   });
   for (const [name, get] of [['Chromium', () => browser], ['WebKit', () => safari]]) {
-    it(`${name}: no clue and no find covers another spot's name, and the portraits are round`, async (t) => {
+    it(`${name}: nothing covers another spot or its name, and the portraits are round`, async (t) => {
       for (const width of [320, 375, 700, 1280]) {
         const { page } = await open(t, { viewport: { width, height: 900 }, reducedMotion: 'reduce', engine: get() });
         await play(page);
