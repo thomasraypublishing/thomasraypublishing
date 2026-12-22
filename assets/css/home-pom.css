@@ -53,9 +53,9 @@ html[data-motion="full"] .pomscene .pom { --x: var(--gx, 0); --y: var(--gy, .12)
 .pomscene .moon.on .halo { opacity: .28; }
 
 html[data-motion="full"] .pom :is(.head, .face, .ears, .mane) { transition: transform .55s cubic-bezier(.2, .8, .2, 1); }
-html[data-motion="full"] .pom .torso { animation: pom-breathe 4.2s ease-in-out infinite; }
-html[data-motion="full"] .pom .eyes { animation: pom-blink 5.4s linear infinite; }
-html[data-motion="full"] .pom.wag .tail { animation: pom-wag .34s ease-in-out infinite alternate; }
+html[data-motion="full"] .pom .torso { animation: pom-breathe 4.2s ease-in-out infinite; animation-play-state: var(--loops, paused); }
+html[data-motion="full"] .pom .eyes { animation: pom-blink 5.4s linear infinite; animation-play-state: var(--loops, paused); }
+html[data-motion="full"] .pom.wag .tail { animation: pom-wag .34s ease-in-out infinite alternate; animation-play-state: var(--loops, paused); }
 html[data-motion="full"] .pomscene .moon { transition: transform .5s cubic-bezier(.34, 1.56, .64, 1); }
 html[data-motion="full"] .pomscene .halo { transition: opacity .3s; }
 html[data-motion="full"] .pomscene.is-off * { animation-play-state: paused !important; }
