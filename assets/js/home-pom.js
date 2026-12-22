@@ -30,13 +30,17 @@ if (pom) {
   let door = null; // the door she is looking at
   let gaze = null; // or [x, y, tilt], from a trick or a mouse over her
   let lit = null; // the moon a trick or the mouse has lit
+  let flying = null; // the moon in flight
   let joy = false;
   let wag = false;
   let glow = false;
 
   function show() {
     const key = door ? /door--(\w+)/.exec(door.className)?.[1] : lit;
-    for (const [k, g] of Object.entries(riders)) g.firstElementChild.classList.toggle('on', k === key);
+    for (const [k, g] of Object.entries(riders)) {
+      g.classList.toggle('fly', k === flying);
+      g.firstElementChild.classList.toggle('on', k === key);
+    }
     pom.classList.toggle('wag', wag || Boolean(door && key === 'play'));
     pom.classList.toggle('joy', joy);
     world.classList.toggle('lit', glow);
@@ -111,7 +115,7 @@ if (pom) {
       const [a, far, size] = [-Math.PI * (0.02 + 0.096 * i), 150 + (i % 3) * 26, 0.8 + (i % 3) * 0.3];
       puff(`<path d="${STAR}" fill="${COLOURS[i % 4]}"/>`, [
         { transform: 'translate(310px, 170px) scale(.2)', opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.7 },
-        { transform: `translate(${310 + Math.cos(a) * far}px, ${176 + Math.sin(a) * far * 0.92}px) scale(${size}) rotate(150deg)`, opacity: 0 },
+        { transform: `translate(${310 + Math.cos(a) * far}px, ${176 + Math.sin(a) * far * 0.78}px) scale(${size}) rotate(150deg)`, opacity: 0 },
       ], { duration: 1150, delay: 180, easing: 'cubic-bezier(.15, .7, .3, 1)' });
     }
     for (let i = 0; i < 10; i += 1) {
@@ -155,7 +159,7 @@ if (pom) {
     },
     async ride(key) { // round behind her and back, while she watches
       const from = start(key);
-      lit = key; show();
+      lit = key; flying = key; show();
       const flight = move(riders[key], Array.from({ length: 49 }, (_, i) => {
         const t = from + (Math.PI * 2 * i) / 48, [x, y] = onRing(t);
         return { transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${(0.9 + 0.2 * Math.sin(t)).toFixed(3)})` };
@@ -168,7 +172,7 @@ if (pom) {
       };
       follow();
       await end(flight);
-      joy = true; wag = true; show();
+      flying = null; joy = true; wag = true; show();
       await wait(900);
     },
   };
@@ -180,10 +184,17 @@ if (pom) {
   };
   const WORDS = { hop: 'Her eyes sparkle.', roll: 'The planet glows.', ride: 'A moon lights up.' };
 
-  function rest() {
-    busy = null; gaze = null; lit = null; joy = false; wag = false; glow = false;
-    said.textContent = '';
+  let mouse = null; // where a mouse rests on the picture, if one does
+  // Her eyes follow it, and the moon it is over lights.
+  function hover() {
+    lit = mouse && scene.clientWidth >= 300 ? moonAt(mouse) : null;
+    gaze = mouse && [(mouse[0] - 310) / 260, Math.max(-0.6, (mouse[1] - 150) / 240), 0];
     show();
+  }
+  function rest() {
+    busy = null; flying = null; joy = false; wag = false; glow = false;
+    said.textContent = '';
+    hover();
   }
   function stop() {
     if (!busy) return;
@@ -201,7 +212,10 @@ if (pom) {
   const moonAt = ([x, y]) => Object.keys(riders).find((k) => { const [mx, my] = onRing(start(k)); return Math.hypot(mx - x, my - y) < 32; });
   let turn = 0;
   function pick(e) {
-    if (e.detail && scene.clientWidth >= 300) { // big enough to aim at
+    // Aimed: a real press, on a picture big enough. A screen reader or switch may press the exact middle instead.
+    const b = button.getBoundingClientRect();
+    const middle = Math.hypot(e.clientX - b.left - b.width / 2, e.clientY - b.top - b.height / 2) <= 2;
+    if (e.detail && !middle && scene.clientWidth >= 300) {
       const p = spot(e), key = moonAt(p);
       if (key) return ['ride', key];
       return [Math.hypot((p[0] - 310) / 135, (p[1] - 160) / 122) < 1 ? 'hop' : 'roll'];
@@ -218,24 +232,33 @@ if (pom) {
     busy = mine; gaze = null; lit = null;
     said.textContent = WORDS[trick];
     try {
-      if (isStatic()) { STILLS[trick](key); show(); await wait(1800); } else await TRICKS[trick](key);
-    } catch { return; } // stop() has already put everything back
+      if (isStatic() || scene.classList.contains('is-off')) { STILLS[trick](key); show(); await wait(1800); } else await TRICKS[trick](key);
+    } catch { // cancelled by stop(), which has put everything back; anything else must not leave the button dead
+      if (busy === mine) stop();
+      return;
+    }
     if (busy === mine) rest();
   });
-  // Under a mouse her eyes follow, and the moon it is over lights.
   button.addEventListener('pointermove', (e) => {
-    if (busy || e.pointerType === 'touch') return;
-    const p = spot(e);
-    lit = scene.clientWidth >= 300 ? moonAt(p) : null;
-    gaze = [(p[0] - 310) / 260, Math.max(-0.6, (p[1] - 150) / 240), 0];
-    show();
+    if (e.pointerType === 'touch') return;
+    mouse = spot(e);
+    if (!busy) hover();
   });
-  button.addEventListener('pointerleave', () => { if (!busy) rest(); });
-  button.hidden = false;
+  button.addEventListener('pointerleave', () => {
+    mouse = null;
+    if (!busy) hover();
+  });
+  // Large text can leave no room for the picture: then there is no button either, for Tab or a screen reader.
+  const room = () => {
+    button.hidden = !scene.clientWidth;
+    if (button.hidden) stop();
+  };
+  room();
+  new ResizeObserver(room).observe(scene);
 
   onMotionChange((state) => { if (state !== 'full') stop(); });
   // Back from a wing page can restore this page mid-look.
-  window.addEventListener('pageshow', (e) => { if (e.persisted) { stop(); look(keyboardDoor()); } });
+  window.addEventListener('pageshow', (e) => { if (e.persisted) { stop(); pointed = null; mouse = null; hover(); look(keyboardDoor()); } });
 
   // Nothing animates while she is out of sight.
   new IntersectionObserver((entries) => {

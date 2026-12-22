@@ -55,7 +55,7 @@ const look = (page) => page.evaluate(() => {
 
 /** What the Pom's box runs into: catalogue line, headline and introduction line boxes, and doors.
     The planet, its ring, the moons and a lit moon's halo must stay clear of the text too: pale and
-    purple words on orange or green cannot be read. */
+    purple words cannot be read on them. So must a moon in flight, all the way round. */
 const collisions = (page) => page.evaluate(() => {
   const pom = document.querySelector('.pomscene .pom').getBoundingClientRect();
   if (!pom.width || !pom.height) return [];
@@ -112,6 +112,20 @@ const collisions = (page) => page.evaluate(() => {
       const body = moon.querySelector('.body').getBoundingClientRect();
       if (body.left < r.right && body.right > r.left && body.top < r.bottom && body.bottom > r.top) out.push(`lit ${lit} moon behind ${name}`);
     }
+    // In flight it rides at 0.93 of the ring and is drawn larger in front than behind.
+    const grows = (t) => 0.9 + 0.2 * Math.sin(t);
+    moon.parentNode.classList.add('fly');
+    moon.classList.add('on');
+    const halo = moon.querySelector('.halo').getBoundingClientRect().width / 2 / grows(Number(moon.parentNode.dataset.at));
+    moon.classList.remove('on');
+    moon.parentNode.classList.remove('fly');
+    for (let i = 0; i < 72; i += 1) {
+      const t = i * Math.PI / 36;
+      const p = new DOMPoint(0.93 * Math.cos(t), 0.93 * Math.sin(t)).matrixTransform(ring[1].getScreenCTM());
+      for (const [name, r] of text) {
+        if (Math.hypot(Math.max(r.left - p.x, 0, p.x - r.right), Math.max(r.top - p.y, 0, p.y - r.bottom)) < halo * grows(t)) out.push(`flying ${lit} moon behind ${name}`);
+      }
+    }
     moon.classList.remove('on');
   }
   // The button lies over the text's boxes: it must never be what is under a word or a door.
@@ -145,6 +159,7 @@ const everything = async (page) => ({
     return {
       pose: scene.querySelector('.pom').getAttribute('style') || '',
       moved: ['.pom', '.world', '.turn', '.foot'].map(css),
+      flying: scene.querySelectorAll('.fly').length,
       moons: [...scene.querySelectorAll('.rider')].map((g) => { const r = g.querySelector('.body').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; }),
       puffs: scene.querySelector('.puffs').childElementCount,
       tricks: document.getAnimations().filter((a) => a.effect.target.closest('.pomscene') && !(a instanceof CSSAnimation) && !(a instanceof CSSTransition)).length,
@@ -152,6 +167,14 @@ const everything = async (page) => ({
     };
   }),
 });
+/** Holds a trick 0.45 s in, so that it can be looked at however slow the computer is. */
+const hold = (page) => page.waitForFunction(() => {
+  const tricks = document.getAnimations().filter((a) => a.effect.target.closest('.pomscene') && !(a instanceof CSSAnimation) && !(a instanceof CSSTransition));
+  tricks.forEach((a) => { a.pause(); a.currentTime = 450; });
+  window.__held = tricks;
+  return tricks.length > 0;
+}, null, { polling: 'raf', timeout: 8000 });
+const release = (page) => page.evaluate(() => window.__held.forEach((a) => a.play()));
 const said = (page) => page.locator('.pomtap-said').textContent();
 const hears = (page, words) => page.waitForFunction((w) => document.querySelector('.pomtap-said').textContent === w, words, { polling: 'raf', timeout: 8000 });
 const HER = 'Her eyes sparkle.';
@@ -208,7 +231,7 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
 
       it('layout: no sideways scroll, and she covers no headline, introduction or door, 320 to 1920', async () => {
         const bad = {};
-        for (const width of WIDTHS) {
+        for (const width of [...WIDTHS, 1080]) { // 1080: where a flying moon comes nearest to the introduction
           await home('?static=1', { viewport: size(width) }, async (page) => {
             await page.evaluate(() => document.fonts.ready);
             const box = await page.locator('.pomscene .pom').boundingBox();
@@ -244,10 +267,15 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
         for (const width of [...WIDTHS, 390, 400, 912, 1100].sort((x, y) => x - y)) {
           await home('?static=1', { viewport: size(width) }, async (page) => {
             for (const percent of [125, 150, 175, 200]) {
-              await page.evaluate((p) => { document.documentElement.style.fontSize = `${p}%`; return document.fonts.ready; }, percent);
+              await page.evaluate(async (p) => {
+                document.documentElement.style.fontSize = `${p}%`;
+                await document.fonts.ready;
+                for (let i = 0; i < 3; i += 1) await new Promise(requestAnimationFrame);
+              }, percent);
               const gone = !await page.locator('.pomscene .pom').boundingBox().then((box) => box && box.width > 0);
               if (gone) hidden[percent].push(width);
-              if (await page.locator('.pomtap').isVisible() === gone) bad[`${width} at ${percent}%`] = ['the button and the picture do not come and go together'];
+              // Not isVisible(): a button of no size is invisible, yet Tab and a screen reader still reach it.
+              if (await page.locator('.pomtap').evaluate((b) => getComputedStyle(b).display === 'none') !== gone) bad[`${width} at ${percent}%`] = ['the button and the picture do not come and go together'];
               const hit = await collisions(page);
               if (hit.length) bad[`${width} at ${percent}%`] = hit;
             }
@@ -373,8 +401,10 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
             await page.mouse.click(x, y);
             await leave(page);
             await hears(page, words);
-            await page.waitForTimeout(450);
+            await hold(page);
+            await settled(page);
             const mid = await everything(page);
+            await release(page);
             assert.ok(mid.tricks > 0, `${what}: nothing moves`);
             if (what === 'her') {
               assert.ok(mid.joy && mid.puffs > 5 && mid.moved[0] !== 'none', `her: ${JSON.stringify(mid)}`);
@@ -384,7 +414,7 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
               assert.deepEqual([mid.moons, mid.lit], [rest.moons, []]);
             } else {
               const order = ['play', 'tools', 'social'];
-              assert.deepEqual(mid.lit, [what]);
+              assert.deepEqual([mid.lit, mid.flying], [[what], 1]);
               assert.deepEqual(order.filter((k, i) => String(mid.moons[i]) !== String(rest.moons[i])), [what], 'only that moon flies');
             }
             if (what !== 'her') await page.waitForFunction(() => document.querySelector('.pom').classList.contains('joy'), null, { polling: 'raf', timeout: 8000 });
@@ -414,22 +444,102 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
         assert.deepEqual(bad, []);
       });
 
-      it('a moon in flight passes behind her and comes back to where it started', async () => {
+      it('a moon in flight leaves from its place, passes behind her and comes back to its place', async () => {
         await home('', {}, async (page) => {
-          const [x, y] = await spotOf(page, 'social');
-          await page.mouse.click(x, y);
-          const seen = await page.evaluate(async () => {
-            const body = document.querySelector('.moon--social .body');
-            const pom = document.querySelector('.pom').getBoundingClientRect();
-            const at = [];
-            while (document.querySelector('.pomtap-said').textContent && !document.querySelector('.pom').classList.contains('joy')) {
+          for (const k of DOORS) {
+            const [x, y] = await spotOf(page, k);
+            await page.mouse.click(x, y);
+            await leave(page);
+            await hold(page);
+            await settled(page);
+            const seen = await page.evaluate((key) => {
+              const [scene, [flight]] = [document.querySelector('.pomscene'), window.__held];
+              const [pom, body] = [scene.querySelector('.pom'), scene.querySelector(`.moon--${key} .body`)];
+              const at = (ms) => { flight.currentTime = ms; const r = body.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+              const box = pom.getBoundingClientRect();
+              const path = Array.from({ length: 53 }, (_, i) => at(i * 50 - (i === 52 ? 0.01 : 0)));
+              const out = {
+                behind: path.some(([a, b]) => a > box.left + box.width * 0.3 && a < box.right - box.width * 0.3 && b < box.bottom - box.height * 0.1),
+                infront: path.some(([a, b]) => a > box.left && a < box.right && b > box.bottom),
+                drawnUnderHer: Boolean(scene.querySelector('.world').compareDocumentPosition(pom) & Node.DOCUMENT_POSITION_FOLLOWING),
+                ends: [path[0], path.at(-1)],
+              };
+              flight.cancel();
               const r = body.getBoundingClientRect();
-              at.push([r.left + r.width / 2, r.top + r.height / 2]);
-              await new Promise(requestAnimationFrame);
+              return { ...out, home: [r.left + r.width / 2, r.top + r.height / 2] };
+            }, k);
+            assert.deepEqual([seen.behind, seen.infront, seen.drawnUnderHer], [true, true, true], k);
+            for (const [i, end] of seen.ends.entries()) assert.ok(Math.hypot(end[0] - seen.home[0], end[1] - seen.home[1]) < 1, `${k} ${i ? 'lands' : 'leaves'} ${end} away from its place ${seen.home}`);
+            await hears(page, '');
+          }
+        });
+      });
+
+      it('no star of the burst is cut off at the edge of the picture', async () => {
+        await home('', {}, async (page) => {
+          const [x, y] = await spotOf(page, 'her');
+          await page.mouse.click(x, y);
+          await hold(page);
+          const cut = await page.evaluate(() => {
+            const frame = document.querySelector('.pomscene').getBoundingClientRect();
+            const out = [];
+            for (const a of window.__held.filter((h) => h.effect.target.closest('.puffs'))) {
+              const { delay, duration } = a.effect.getComputedTiming();
+              for (let i = 1; i < 20; i += 1) {
+                a.currentTime = delay + duration * i / 20;
+                const r = a.effect.target.getBoundingClientRect();
+                if (Number(getComputedStyle(a.effect.target).opacity) > 0.02 && (r.top < frame.top || r.left < frame.left || r.right > frame.right)) out.push([a.effect.target.innerHTML.slice(0, 12), i, Math.round(frame.top - r.top)]);
+              }
             }
-            return { behind: at.some(([a, b]) => a > pom.left && a < pom.right && b < pom.top + pom.height * 0.85), left: Math.min(...at.map(([a]) => a)) < pom.left, frames: at.length };
+            return [window.__held.length, out];
           });
-          assert.ok(seen.frames > 10 && seen.behind && seen.left, JSON.stringify(seen));
+          assert.ok(cut[0] > 20, `${cut[0]} movements`);
+          assert.deepEqual(cut[1], []);
+        });
+      });
+
+      it('a press at the exact middle, as a screen reader or switch may send it, takes the tricks in turn', async () => {
+        await home('?static=1', {}, async (page) => {
+          for (const words of [HER, PLANET, MOON]) {
+            await page.locator('.pomtap').evaluate((b) => {
+              const r = b.getBoundingClientRect();
+              b.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1, clientX: Math.round(r.left + r.width / 2), clientY: Math.round(r.top + r.height / 2) }));
+            });
+            assert.equal(await said(page), words);
+            await hears(page, '');
+          }
+        });
+      });
+
+      it('pressed from the keyboard while she is off screen, nothing moves out of sight', async () => {
+        await home('', { viewport: { width: 1280, height: 640 } }, async (page) => {
+          await page.evaluate(() => window.scrollTo({ top: 100000, behavior: 'instant' }));
+          await page.waitForFunction(() => document.querySelector('.pomscene').classList.contains('is-off'), null, { polling: 'raf' });
+          await page.locator('.pomtap').evaluate((b) => b.click());
+          const now = await everything(page);
+          assert.deepEqual([now.said, now.joy, now.tricks, now.puffs], [HER, true, 0, 0]);
+        });
+      });
+
+      it('shown again from memory in the middle of a trick, or with a mouse left on her, she is at rest', async () => {
+        await home('', {}, async (page) => {
+          const rest = await everything(page);
+          const again = () => page.evaluate(() => { window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
+          for (const what of ['her', 'planet', 'social']) {
+            const [x, y] = await spotOf(page, what);
+            await page.mouse.click(x, y);
+            await hold(page);
+            await again();
+            await settled(page);
+            assert.deepEqual(await everything(page), rest, `${what}, with the mouse still there`);
+            await leave(page);
+          }
+          const [x, y] = await spotOf(page, 'social');
+          await page.mouse.move(x, y);
+          assert.notDeepEqual(await everything(page), rest);
+          await again();
+          await settled(page);
+          assert.deepEqual(await everything(page), rest, 'only pointed at');
         });
       });
 
@@ -502,7 +612,7 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
               const [x, y] = await spotOf(page, what);
               await page.mouse.click(x, y);
               await leave(page);
-              await page.waitForTimeout(400);
+              await hold(page);
               assert.ok((await everything(page)).tricks > 0, `${what}: nothing to stop`);
               await act(page);
               // At once, not when the trick would have ended by itself.
@@ -518,6 +628,25 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
             });
           }
         }
+      });
+
+      it('a door reached by keyboard during a trick has her attention, and keeps it when the trick ends', async () => {
+        await home('', {}, async (page) => {
+          await door(page, 'social').focus();
+          await settled(page);
+          const social = await look(page);
+          assert.deepEqual(social.lit, ['social']);
+          await door(page, 'social').evaluate((d) => d.blur());
+          await settled(page);
+          await page.locator('.pomtap').evaluate((b) => b.click());
+          await hold(page);
+          await door(page, 'social').focus();
+          await release(page);
+          assert.equal(await said(page), HER, 'the trick is still running');
+          await hears(page, '');
+          await settled(page);
+          assert.deepEqual(await look(page), social);
+        });
       });
 
       it('a door pointed at during a trick has her attention, and keeps it when the trick ends', async () => {
@@ -547,6 +676,12 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
           const over = await look(page);
           assert.deepEqual(over.lit, ['social']);
           assert.notEqual(over.head, rest.head);
+          // A press there, and when it is over she is still looking at the mouse.
+          await page.mouse.click(x, y);
+          await hears(page, MOON);
+          await hears(page, '');
+          await settled(page);
+          assert.deepEqual(await look(page), over);
           await leave(page);
           await settled(page);
           assert.deepEqual(await everything(page), rest);
@@ -730,7 +865,7 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
           assert.equal(await page.locator('.pomscene .pom').count(), 1, 'the scene is not in the header');
           const box = await page.locator('.pomscene .pom').boundingBox();
           assert.ok(box && box.width > 100, 'she is not shown');
-          assert.equal(await page.locator('.pomtap').isVisible(), false, 'a button that could do nothing');
+          assert.equal(await page.locator('.pomtap').evaluate((b) => getComputedStyle(b).display), 'none', 'a button that could do nothing');
           assert.equal(await page.locator('.pomscene .head').evaluate((h) => getComputedStyle(h).animationName), 'none');
           assert.equal(await page.locator('.pomscene .torso').evaluate((h) => getComputedStyle(h).animationName), 'none');
           assert.equal(await page.locator('.pomscene .eyes').evaluate((h) => getComputedStyle(h).animationName), 'none');
@@ -747,7 +882,7 @@ describe('w56: the Pomeranian on her planet (home page)', () => {
             return;
           }
           assert.equal(await page.locator('.pomscene').isVisible(), false);
-          assert.equal(await page.locator('.pomtap').isVisible(), false);
+          assert.equal(await page.locator('.pomtap').evaluate((b) => getComputedStyle(b).display), 'none');
         });
       });
 

@@ -74,6 +74,8 @@ html[data-motion="full"] .pomscene .pom { --x: var(--gx, 0); --y: var(--gy, .12)
 .pomscene .halo { opacity: 0; }
 .pomscene .moon { transform-box: fill-box; transform-origin: center; }
 .pomscene .moon.on { transform: scale(1.35); }
+/* Smaller in flight: at the ring's far left its glow would reach the introduction. */
+.pomscene .fly .moon.on { transform: scale(1.15); }
 .pomscene .moon.on .halo { opacity: .9; }
 
 html[data-motion="full"] .pom :is(.head, .face, .ears, .mane) { transition: transform .55s cubic-bezier(.2, .8, .2, 1); }
@@ -98,8 +100,8 @@ html[data-motion="full"] .pomscene.is-off * { animation-play-state: paused !impo
 @media (max-width: 374px) { .pomscene, .pomtap { width: 148px; } }
 @media (max-width: 359px) { .pomscene, .pomtap { top: 14px; width: 112px; } }
 
-/* Where the planet is behind a door, its focus ring would be orange on
-   orange: a band of page colour carries the ring over it. */
+/* Where the planet is behind a door, the door's focus ring would run over
+   its bright surface: a band of page colour carries the ring over it. */
 .hero--landing .door:focus-visible { box-shadow: 0 0 0 8px var(--paper); }
 
 /* Reduce Motion: a change of moon is immediate, not the sheet's 0.01ms transition. */
