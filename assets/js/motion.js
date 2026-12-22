@@ -18,7 +18,11 @@
 
 const STORAGE_KEY = 'trp-motion';
 const params = new URLSearchParams(window.location.search);
-const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+const REDUCE = '(prefers-reduced-motion: reduce)';
+const reduceQuery = window.matchMedia(REDUCE);
+// For listening only, never read: in Chromium, reading `matches` just after the
+// setting changes uses up that object's 'change' event, and the page would keep moving.
+const reduceChange = window.matchMedia(REDUCE);
 const staticParam = params.has('static');
 const listeners = new Set();
 let remembers = true; // false once the browser has refused to store the choice
@@ -102,7 +106,7 @@ function apply() {
 }
 
 apply();
-reduceQuery.addEventListener('change', apply);
+reduceChange.addEventListener('change', apply);
 // A choice made in another tab of the site applies here too.
 window.addEventListener('storage', (e) => {
   if (e.key === STORAGE_KEY || e.key === null) { paused = readPaused(); apply(); }
