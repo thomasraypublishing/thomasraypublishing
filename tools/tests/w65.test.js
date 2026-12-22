@@ -1051,6 +1051,7 @@ describe('W65 page (Playwright)', () => {
           }
           shares[id] = Math.round((100 * seen[0]) / seen[1]);
         }
+        t.diagnostic(`${width}px: ${JSON.stringify(shares)}`);
         const off = Object.entries(shares).filter(([, share]) => !(share >= 50 && share <= 75));
         assert.deepEqual(off, [], `${width}px: ${JSON.stringify(shares)}`);
       }));
