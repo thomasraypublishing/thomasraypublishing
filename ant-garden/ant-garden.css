@@ -8,7 +8,8 @@
    - ink #F3F0FA and ink2 #BDB7D3 on #0F0C1F / #123423 / card #1A1535: >= 9:1
    - green TEXT is #8CDC94 (>= 9:1 on every surface here). #4A9E50 is a
      FILL and ring colour only; button ink #0F0C1F on #4A9E50 is >= 5.5:1.
-   Earth tones appear only inside the real captures.
+   Earth tones appear only inside the green case: the real captures, and the
+   garden of Feed the Colony, which is drawn from the app's own artwork.
    ======================================================================== */
 
 :root {
@@ -110,7 +111,7 @@ h2 em { font-style: normal; color: var(--leaf-text); }
   font-family: var(--fredoka); font-weight: 500; font-size: 1rem;
   text-decoration: none; border-radius: 999px;
   background: var(--leaf); color: var(--bg);
-  border: 1.5px solid var(--leaf);
+  border: 1.5px solid var(--leaf); cursor: pointer;
   box-shadow: 0 8px 24px -6px rgba(74, 158, 80, 0.5);
 }
 .btn:hover { background: var(--leaf-text); border-color: var(--leaf-text); color: var(--bg); }
@@ -282,6 +283,21 @@ html[data-motion="full"] .ant .lb { animation: ag-step 0.7s ease-in-out infinite
   border: 1px solid var(--rule); border-radius: 999px; padding: 4px 12px 4px 8px;
 }
 .moods svg { width: 14px; height: 14px; fill: var(--leaf-text); }
+
+/* ---------- Feed the Colony: the closed card (open: feed/game.css) ---------- */
+
+/* never taller than the window can show with its button */
+.agf { max-width: max(352px, min(900px, (100svh - 11rem) * 1.5)); margin-inline: auto; scroll-margin-block: 8px; }
+.feed [hidden] { display: none; }
+.agf-stage { position: relative; overflow: hidden; aspect-ratio: 3 / 2; border-radius: 14px; box-shadow: 0 0 0 3px #14502A; }
+@media (max-width: 560px) and (min-height: 420px) { .agf-stage { aspect-ratio: 4 / 5; } }
+.agf-poster img { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; border-radius: 0; box-shadow: none; }
+.agf-poster { display: block; height: 100%; }
+.agf-panel { margin-top: 18px; text-align: center; }
+.agf-line { font-family: var(--fredoka); font-weight: 500; font-size: 1.1875rem; color: var(--leaf-text); }
+.agf-intro + .agf-line:not(:empty) { margin-top: 12px; }
+@media (max-width: 560px) { .agf-line { font-size: 1.0625rem; } } /* one row on a phone */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- Colony + night ---------- */
 

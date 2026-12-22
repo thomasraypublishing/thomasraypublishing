@@ -339,6 +339,7 @@ stop it.
 - **`w49.test.js`** — the sky's clock never goes back, a paused sky is redrawn after a resize, a page restored by Back reads the stored motion choice (or keeps its own when the browser stores nothing), and card tilt returns after Play.
 - **`w65.test.js`** (W65): Pomagotchi's Hide & Seek, the rules without a browser and the card in Chromium and WebKit on a paused clock.
 - **`w66.test.js`** (W66): The Device's memory game and the reading it ends in, in Chromium and WebKit on a paused clock.
+- **`w67.test.js`** (W67): Aunt Martha's Feed the Colony, the rules without a browser and the card in Chromium and WebKit on a paused clock.
 - **`w73.test.js`** (W73): the top bar settles wherever the page stops, in Chromium and WebKit.
 - **`w74.test.js`** (W74): turning Reduce Motion on or off always reaches the page, in Chromium and WebKit.
 

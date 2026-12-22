@@ -1,0 +1,57 @@
+/* ========================================================================
+   game.css: Feed the Colony while it is open. Loaded when Play is pressed;
+   the closed card is styled in ant-garden.css. The app's own colours, one
+   set for each time of day and one for Increase Contrast, are all here and
+   nowhere else. Nothing here moves: scene.js draws each frame.
+   ======================================================================== */
+
+.agf[data-mood="day"] {
+  --agf-ant: #6A1E17; --agf-ant-light: #A12F26; --agf-barn: #D3382E; --agf-barn-shadow: #861D1C;
+  --agf-cream: #F3E8C5; --agf-grass: #98CE58; --agf-grass-mid: #6AAC45; --agf-hill: #A9D670;
+  --agf-hill-deep: #2F8040; --agf-husk: #D2B07A; --agf-rim: #F4C37C; --agf-sand: #F8EED2;
+  --agf-sand-ivory: #FBF3C4; --agf-sand-ochre: #E1AA5B; --agf-siding: #4F7FA6; --agf-siding-line: #111512;
+  --agf-sky-high: #62BFEF; --agf-sky-low: #FFE97A; --agf-tunnel: #B08050; --agf-white: #FFFCF2;
+  --agf-tunnel-edge: #A4774A;
+}
+.agf[data-mood="dusk"] {
+  --agf-ant: #2A0D10; --agf-ant-light: #54191C; --agf-barn: #B83A3A; --agf-barn-shadow: #6A1E2A;
+  --agf-cream: #EFC7A6; --agf-grass: #6FB44A; --agf-grass-mid: #5A9D40; --agf-hill: #88CF55;
+  --agf-hill-deep: #2E7A3C; --agf-husk: #B48C7C; --agf-rim: #FF8A70; --agf-sand: #ECBC92;
+  --agf-sand-ivory: #F4D0AA; --agf-sand-ochre: #A7787E; --agf-siding: #3D6A8C; --agf-siding-line: #141117;
+  --agf-sky-high: #6B4E8C; --agf-sky-low: #F58A86; --agf-tunnel: #5E3A3E; --agf-white: #FCEBDF;
+  --agf-tunnel-edge: #57363A;
+}
+.agf[data-mood="night"] {
+  --agf-ant: #3B1410; --agf-ant-light: #6E2A1E; --agf-barn: #7A2E3A; --agf-barn-shadow: #3E1A2C;
+  --agf-cream: #CDB58C; --agf-grass: #2E6E45; --agf-grass-mid: #24573A; --agf-hill: #306E4C;
+  --agf-hill-deep: #1C4A33; --agf-husk: #A88C68; --agf-rim: #F9C97A; --agf-sand: #FBD985;
+  --agf-sand-ivory: #FDE8B4; --agf-sand-ochre: #716C89; --agf-siding: #0D6977; --agf-siding-line: #0B0A12;
+  --agf-sky-high: #1E2A5E; --agf-sky-low: #3A4F9A; --agf-tunnel: #1B1830; --agf-white: #F1E6CC;
+  --agf-tunnel-edge: #19162D;
+}
+.agf[data-mood="contrast"] {
+  --agf-ant: #140707; --agf-ant-light: #2E0F0C; --agf-barn: #B0201A; --agf-barn-shadow: #4A0A08;
+  --agf-cream: #FFFFFF; --agf-grass: #6E6A3A; --agf-grass-mid: #4E5A2A; --agf-hill: #8C8C5A;
+  --agf-hill-deep: #2E4526; --agf-husk: #3E2E1C; --agf-rim: #FFE9A8; --agf-sand: #FFFBEF;
+  --agf-sand-ivory: #FFFFFF; --agf-sand-ochre: #C9B79A; --agf-siding: #0F6178; --agf-siding-line: #000000;
+  --agf-sky-high: #1E4E7A; --agf-sky-low: #9CC7E8; --agf-tunnel: #9C7B5A; --agf-white: #FFFFFF;
+  --agf-tunnel-edge: #9C7B5A;
+}
+
+.agf-stage { background: var(--agf-sand); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.agf-stage[data-ready] { cursor: pointer; }
+.agf-stage svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+
+/* the same room for a game and for its ending, so nothing below moves */
+.agf[data-open] .agf-panel { min-height: 8.5rem; }
+.agf-line { min-height: 1.65em; }
+.agf-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 18px; margin-top: 12px; }
+.agf-hint { color: var(--ink-2); }
+.agf-drop[aria-disabled="true"] { background: transparent; border-color: var(--rule); color: var(--ink-2); box-shadow: none; transform: none; cursor: default; }
+.agf-end { display: grid; justify-items: center; gap: 6px; }
+.agf-end h3 { font-size: 1.5rem; }
+@media (max-width: 560px) { .agf[data-open] .agf-panel { min-height: 8.75rem; } }
+@media (max-width: 374.98px) { /* a line can take two rows, and so do the last buttons */
+  .agf[data-open] .agf-panel { min-height: 12.75rem; }
+  .agf-line { min-height: 3.3em; }
+}

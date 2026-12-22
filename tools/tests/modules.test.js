@@ -54,6 +54,10 @@ const MODULES = [
   'trade-rc/trade-rc.js',
   'hush-hush-snap-snap/hhss.js',
   'ant-garden/ant-garden.js',
+  'ant-garden/feed/art.js',
+  'ant-garden/feed/game.js',
+  'ant-garden/feed/logic.js',
+  'ant-garden/feed/scene.js',
   'apps/colophon/colophon.js',
 ];
 
