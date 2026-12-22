@@ -151,6 +151,9 @@
 .hs-spot[data-wrong] { cursor: default; }
 .hs-spot[data-wrong] .hs-art { filter: grayscale(0.85) brightness(0.55); }
 .hs-spot[data-wrong] .hs-cross { display: inline-block !important; }
+/* the two outer names take their cross towards the middle of the room */
+.hs-spot[data-wrong][data-spot="bookshelf"] .hs-tag { left: calc(50% + 0.5em); }
+.hs-spot[data-wrong][data-spot="plant"] .hs-tag { left: calc(50% - 0.5em); }
 
 @media (hover: hover) {
   .hs-spot:not([data-wrong], [data-found], [data-peek]):hover .hs-art { filter: drop-shadow(0 0 1.1cqw rgba(255, 240, 200, 0.75)); }

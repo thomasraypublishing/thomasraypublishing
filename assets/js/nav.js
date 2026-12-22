@@ -255,7 +255,9 @@ export function initNav({ motion }) {
   if (nav) {
     let last = false;
     window.addEventListener('scroll', () => {
-      const scrolled = window.scrollY > 24;
+      // Slimming the bar moves the page 10px, so one line for both ways could
+      // flip it for ever; it grows back only at the very top (W73).
+      const scrolled = window.scrollY > (last ? 0 : 24);
       if (scrolled !== last) { last = scrolled; nav.classList.toggle('condensed', scrolled); }
     }, { passive: true });
     const publish = () => document.documentElement.style.setProperty('--nav-h', nav.offsetHeight + 'px');

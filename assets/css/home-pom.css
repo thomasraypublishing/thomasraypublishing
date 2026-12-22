@@ -72,7 +72,7 @@ html[data-motion="full"] .pomscene.is-off * { animation-play-state: paused !impo
     .pomscene .ring { stroke-width: 2.4; }
 }
 /* The narrowest phones: smaller, below the catalogue line and right of the headline. */
-@media (max-width: 359px) { .pomscene { top: 14px; width: 120px; } }
+@media (max-width: 359px) { .pomscene { top: 14px; width: 112px; } }
 
 /* Where the planet is behind a door, its focus ring would be orange on
    orange: a band of page colour carries the ring over it. */

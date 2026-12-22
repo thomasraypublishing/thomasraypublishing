@@ -1113,6 +1113,9 @@ describe('W65 page (Playwright)', () => {
       assert.deepEqual(await bad(), [], `${width}px`);
       await page.evaluate(() => document.querySelectorAll('.hs-spot').forEach((el) => el.setAttribute('data-wrong', '')));
       assert.deepEqual(await bad(), [], `${width}px, crossed out`);
+      // Linux draws each letter up to half a pixel wider: Bookshelf ran off the picture there.
+      await page.addStyleTag({ content: '.hs-tag { letter-spacing: 0.5px !important; }' });
+      assert.deepEqual(await bad(), [], `${width}px, crossed out, each letter half a pixel wider`);
     }
   });
 
